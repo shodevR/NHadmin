@@ -1,0 +1,132 @@
+﻿@using NHBackendMigration.Constant
+@model IEnumerable<EngagePopup>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css">
+<script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+
+<div class="page-title btnAndTitle">
+    <h4>Engage Popups</h4>
+    <button id="addEngageBtn" class="btn btn-primary">Add Popup</button>
+</div>
+<hr>
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <input id="searchBox" class="form-control" placeholder="Search Title..." value="@ViewBag.Search" />
+    </div>
+  
+
+    <div class="col-md-3">
+        <select id="moduleFilter" class="form-control">
+            <option value="">All Modules</option>
+
+            @foreach (EngageModule module in Enum.GetValues(typeof(EngageModule)))
+            {
+                <option value="@((int)module)"
+                        selected="@(ViewBag.ModuleType != null && (int)ViewBag.ModuleType == (int)module)">
+                    @module
+                </option>
+            }
+        </select>
+    </div>
+
+</div>
+    <div class="col-md-2">
+        <button class="btn btn-info" onclick="applyFilter()">Filter</button>
+    </div>
+</div>
+
+<table id="engageTable"
+       class="table table-bordered table-striped text-center align-middle">
+
+    <thead class="table-dark">
+        <tr>
+            <th>Thumbnail</th>
+            <th>Title</th>
+            <th>Module</th>
+            <th>CountryOrigin</th>
+            <th>Status</th>
+            <th style="width:200px;">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td><img src="@item.Thumbnail" width="70" height="50" /></td>
+                <td>@item.Title</td>
+                <td>@item.ModuleType</td>
+                <td>@item.CountryEnum.ToString()</td>
+                <td>
+                    <span class="badge @(item.StatusFlag ? "bg-success" : "bg-secondary")">
+                        @(item.StatusFlag ? "Active" : "Inactive")
+                    </span>
+                </td>
+                <td>
+                    <button class="btn btn-warning btn-sm editEng" data-id="@item.Id">Edit</button>
+                    <button class="btn btn-danger btn-sm deleteEng" data-id="@item.Id">Delete</button>
+                    <button class="btn btn-sm toggleEng @(item.StatusFlag ? "btn-success" : "btn-secondary")"
+                            data-id="@item.Id">
+                        @(item.StatusFlag ? "Disable" : "Enable")
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="modal fade" id="modalForm">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+    function applyFilter() {
+        const s = $("#searchBox").val();
+        const m = $("#moduleFilter").val(); // now sends enum int value
+        window.location.href = `/Common/EngageList?search=${s}&moduleType=${m}&page=1`;
+    }
+
+    $(document).ready(function () {
+        $("#engageTable").DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 20, 50],
+            columnDefs: [
+                { orderable: false, targets: [0, 4] } // Thumbnail + Actions no sorting
+            ]
+        });
+    });
+
+    $("#addEngageBtn").click(() => loadModal("/Common/EngageCreateEdit"));
+    $(document).on("click", ".editEng", e => loadModal(`/Common/EngageCreateEdit?id=${$(e.currentTarget).data("id")}`));
+
+    function loadModal(url) {
+        $("#modalContent").load(url, () => $("#modalForm").modal("show"));
+    }
+
+    $(document).on("submit", "#engageForm", e => {
+        e.preventDefault();
+        var formData = new FormData(e.target);
+
+        $.ajax({
+            url: "/Common/SaveEngage",
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: () => location.reload()
+        });
+    });
+
+    $(document).on("click", ".toggleEng", e =>
+        $.post("/Common/ToggleEngage", { id: $(e.currentTarget).data("id") }, () => location.reload())
+    );
+
+    $(document).on("click", ".deleteEng", e =>
+        confirm("Delete this Popup?") &&
+        $.post("/Common/DeleteEngage", { id: $(e.currentTarget).data("id") }, () => location.reload())
+    );
+</script>

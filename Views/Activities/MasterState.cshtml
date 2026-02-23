@@ -1,0 +1,269 @@
+﻿@{
+    ViewBag.Title = "State Master";
+
+}
+<style>
+    .table-responsive {
+        width: 100%;
+    }
+
+        /* Make both tables use fixed layout and full width */
+        .table-responsive .table {
+            table-layout: fixed;
+            width: 100%;
+            margin: 0;
+            border-collapse: collapse;
+        }
+
+        /* Set explicit column widths to ensure alignment */
+        .table-responsive th:nth-child(1),
+        .scroll_this td:nth-child(1) {
+            width: 10%;
+        }
+
+        .table-responsive th:nth-child(2),
+        .scroll_this td:nth-child(2) {
+            width: 20%;
+        }
+
+        .table-responsive th:nth-child(3),
+        .scroll_this td:nth-child(3) {
+            width: 20%;
+        }
+
+        .table-responsive th:nth-child(4),
+        .scroll_this td:nth-child(4) {
+            width: 15%;
+        }
+
+        .table-responsive th:nth-child(5),
+        .scroll_this td:nth-child(5) {
+            width: 15%;
+        }
+
+        .table-responsive th:nth-child(6),
+        .scroll_this td:nth-child(6) {
+            width: 20%;
+        }
+
+    /* Make the scrollable area limited in height */
+    .scroll_this {
+        max-height: 300px; /* Adjust height as needed */
+        overflow-y: auto;
+    }
+
+    /* Optional: prevent header table bottom border and body top border from doubling */
+    .table-responsive thead tr th {
+        border-bottom: none;
+    }
+
+    
+</style>
+
+
+<div class="page-title">
+    <h3 class="breadcrumb-header">State Master for India</h3>
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-12">
+            <form id="ActivitiesStateForm">
+                <div class="col-md-3">
+                    <label for="CountryId">Country Name*</label>
+                    <select class="form-control" id="CountryId" onchange="getStateList(this.value)">
+                        <option label="Select Country" value="0" selected>Select Country</option>
+                        @foreach (var country in ViewBag.CountryList)
+                        {
+                            <option value="@country.ID">@country.Name</option>
+                        }
+                    </select>
+                </div>
+
+                @* <div class="col-md-3">
+                <label for="StateType">State Type</label>
+                    <select class="form-control" id="StateType">
+                        <option value="State">State</option>
+                        <option value="Union Territory">Union Territory</option>
+                    </select>
+                </div> *@
+
+                <div class="col-md-3">
+                    <label for="StateName">State Name*</label>
+                    <input class="form-control" id="StateName" placeholder="State Name" autocomplete="off" required />
+                    <input type="hidden" id="StateId" value="0" />
+                </div>
+                <div class="col-md-3">
+                    <label for="StateSlug">State Slug</label>
+                    <input class="form-control" id="StateSlug" placeholder="State Slug" autocomplete="off" />
+                </div>
+                <div class="col-md-3" style="margin-top: 4px;">
+                    <br />
+                    <button type="submit" id="save" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 10%;">Reset</button>
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="col-md-12">
+            <br />
+            <div class="panel panel-white">
+                <div class="panel-heading clearfix">
+                    <h4 class="panel-title">Activities State List</h4>
+                </div>
+                <div class="panel-body">
+                    <div class="table-responsive">
+
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w10">S.NO</th>
+                                    <th class="w10">ID</th>
+                                    <th class="w15">Name</th>
+                                    <th class="w15">Slug</th>
+                                    <th class="w15">Actions</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <div class="scroll_this">
+                            <table class="table">
+                                <tbody id="sttloist">
+                                    <tr>
+                                        <td style="font-weight: 700;font-size: 20px;" colspan="5" class="text-center">Select Country Name</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+
+    </div><!-- Row -->
+</div>
+
+@section scripts {
+
+    <script>
+        $(document).ready(function () 
+        {
+            // Save or Update Activities State
+            $("#ActivitiesStateForm").submit(function (e) {
+                e.preventDefault();
+                var Id = parseInt($("#StateId").val(), 10) || 0;
+                var name = $("#StateName").val().trim();
+                var slug = $("#StateSlug").val();
+                var CountryId = parseInt($("#CountryId").val(), 10) || 0;
+
+                if (CountryId == 0) {
+                    alert('Please Select Country!...');
+                    return;
+                }
+                if (name == '') {
+                    alert('State Name can not empty!...');
+                    return;
+                }
+                $("#save").prop("disabled", true);
+                $.ajax({
+                    url: "/Activities/SaveActivitiesState",
+                    type: "POST",
+                    data: { Id: Id, Name: name, Slug: slug, CountryId: CountryId },
+                    success: function (response) {
+                        if (response.status === "success") {
+                            alert(response.message);
+                            getStateList(CountryId)
+                            resetForm();
+                        }
+                        else 
+                        {
+                            alert(response.message);
+                        }
+                        $("#save").prop("disabled", false);
+                    },
+                    error: function () {
+                        $("#save").prop("disabled", false);
+                        alert("Something went wrong while saving the data.");
+                    }
+                });
+            });
+        });
+
+        function getStateList(countryId) {
+            if (countryId==0)
+            {
+                var stateTableBody = $("#sttloist");
+                stateTableBody.empty(); // Clear existing rows
+
+                var noDataRow = `
+                <tr>
+                            <td style="font-weight: 700;font-size: 20px;" colspan="5" class="text-center">State not available</td>
+                </tr>`;
+                stateTableBody.append(noDataRow);
+                return;
+                
+            }
+
+            let id = parseInt(countryId);
+            $.ajax({
+                url: "/Activities/GetActivitiesStateListByCountryId?CountryId=" + id,
+                type: "GET",
+                success: function (data) {
+                    var stateTableBody = $("#sttloist");
+                    stateTableBody.empty(); // Clear existing rows
+
+                    if (data.length === 0) {
+                        var noDataRow = `
+                            <tr>
+                                        <td style="font-weight: 700;font-size: 20px;" colspan="5" class="text-center">State not available</td>
+                            </tr>
+                        `;
+                        stateTableBody.append(noDataRow);
+                        return;
+                    }
+                    $.each(data, function (index, state) {
+                        var statusText = state.statusFlag ? "Active" : "Inactive";
+                        var row = `
+                            <tr>
+                                <td class="w10">${index + 1}</td>
+                                <td class="w10">${state.id}</td>
+                                <td class="w15">${state.name}</td>
+                                <td class="w15">${state.slug}</td>
+                                <td class="w15">
+                                    <button class="btn btn-sm btn-warning" onclick="editActivitiesState(${state.id}, '${state.name}', '${state.slug}')">Edit</button>
+                                </td>
+                            </tr>
+                        `;
+                        stateTableBody.append(row);
+                    });
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error fetching states:", error);
+                }
+            });
+        }
+
+
+        // Edit Activities Type
+        function editActivitiesState(id, name, slug) {
+            $("#StateId").val(id);
+            $("#StateName").val(name);
+            $("#StateSlug").val(slug);
+            $("#save").text("Update");
+            // Scroll to top smoothly
+            $("html, body").animate({ scrollTop: 0 }, "slow");
+        }
+
+        // Reset Form
+        function resetForm() 
+        {
+            $("#StateId").val("0");
+            $("#StateName").val("");
+            $("#StateSlug").val("");
+            $("#save").text("Save");
+        }
+    </script>
+}

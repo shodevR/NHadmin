@@ -1,0 +1,187 @@
+﻿@{
+    ViewBag.Title = "House Rules";
+    var staycationId = ViewBag.StaycationId;
+    var houseRuleId = ViewBag.HouseRuleId;
+    var HouseRuleData = ViewBag.HouseRuleData;
+    // var HouseRuleEnt = new HouseRule();
+    // if (houseRuleId != null && houseRuleId != 0)
+    // {
+    //     HouseRuleEnt = NHBackendMigration.Controllers.StaycationController.GetHouseRuleById(houseRuleId);
+    // }
+}
+
+<div id="main-wrapper">
+    <div class="">
+        @if (staycationId != 0)
+        {
+            <div class="row" ng-if="isshowtabs">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                        <li role="presentation"><a href="/Staycation/Create?StaycationId=@staycationId" id="basicDetails">Basic Details</a></li>
+                        <li role="presentation"><a href="/Staycation/Description?StaycationId=@staycationId" id="description">Description</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomOption?StaycationId=@staycationId" id="roomOption">Room Option</a></li>
+                        <li role="presentation" class="active"><a href="/Staycation/HouseRule?StaycationId=@staycationId" id="houseRule">House Rules</a></li>
+                        <li role="presentation"><a href="/Staycation/MealsMap?StaycationId=@staycationId" id="mealsMap">Map Meals</a></li>
+                        <li role="presentation"><a href="/Staycation/StaycationFacilityMap?StaycationId=@staycationId" id="facilityMap">Map Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomFacilityMap?StaycationId=@staycationId&RoomId=0" id="roomfacilityMap">Map Room Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/Images?StaycationId=@staycationId" id="images">Images</a></li>
+                        <li role="presentation"><a href="/Staycation/PropertyImages?StaycationId=@staycationId" id="propertyimages"> Property Images</a></li>
+                        <li role="presentation"><a href="/Staycation/BuyingPrice?StaycationId=@staycationId" id="buyingPrice">Buying Price</a></li>
+                        <li role="presentation"><a href="/Staycation/SellingPrice?StaycationId=@staycationId" id="sellingPrice">Selling Price</a></li>
+                    </ul>
+                    <br>
+                </div>
+            </div>
+        }
+        <div class="page-title">
+            <h3 class="breadcrumb-header">Edit House Rule</h3>
+        </div>
+        <input type="hidden" id="HouseRuleId" value="@HouseRuleData.HouseRuleId" name="HouseRuleId" />
+            <div class="row">
+                <div class="col-md-3 m-b-lg">
+                    <label>Check-In</label>
+                </div>
+                <div class="col-md-9 m-b-lg">
+                <textarea id="CheckIn" name="CheckIn">@HouseRuleData.CheckIn</textarea>
+                </div>             
+                <div class="col-md-3 m-b-lg">
+                    <label>Check-Out</label>
+                </div>
+                <div class="col-md-9 m-b-lg">
+                <textarea id="CheckOut" name="CheckOut">@HouseRuleData.CheckOut</textarea>
+                </div>
+                <div class="col-md-3 m-b-lg">
+                    <label>Cancellation/Prepayment</label>
+                </div>
+                <div class="col-md-9 m-b-lg">
+                <textarea id="CancellationPolicy" name="CancellationPolicy">@HouseRuleData.CancellationPolicy</textarea>
+                </div>
+                <div class="col-md-3 m-b-lg">
+                    <label>Refundable Damage Deposit</label>
+                </div>
+                <div class="col-md-9 m-b-lg">
+                <textarea id="RefundableDeposit" name="RefundableDeposit">@HouseRuleData.RefundableDeposit</textarea>
+                </div>
+                <div class="col-md-3 m-b-lg">
+                    <label>Children & Beds</label>
+                </div>
+                <div class="col-md-9 m-b-lg">
+                <textarea id="ChildrenBeds" name="ChildrenBeds">@HouseRuleData.ChildrenBeds</textarea>
+                </div>
+                <div class="col-md-3 m-b-lg">
+                    <label>Age Restrictions</label>
+                </div>
+                <div class="col-md-9 m-b-lg">
+                <textarea id="AgeRestriction" name="AgeRestriction">@HouseRuleData.AgeRestriction</textarea>
+                </div>
+                <div class="col-md-3 m-b-lg">
+                    <label>Pets</label>
+                </div>
+                <div class="col-md-9 m-b-lg">
+                <textarea id="PetsAllowed" name="PetsAllowed">@HouseRuleData.PetsAllowed</textarea>
+                </div>
+                <br />
+            <div class="col-md-3 m-b-lg">
+                <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveDescriptions()">@(staycationId == 0 ? "Save" : "Update")</button>
+                </div>
+            </div>
+    </div>
+</div>
+
+
+@section scripts {
+    <link href="~/Content/summernote.min.css" rel="stylesheet" />
+    <script src="~/Scripts/summernote.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#CheckIn').summernote({
+                height: 100, // Set editor height
+                minHeight: null, // Set minimum height of editor
+                maxHeight: null, // Set maximum height of editor
+                focus: true, // Set focus to editable area after initializing
+                placeholder: 'CheckIn'
+            });
+            $('#CheckOut').summernote({
+                height: 100, // Set editor height
+                minHeight: null, // Set minimum height of editor
+                maxHeight: null, // Set maximum height of editor
+                focus: true, // Set focus to editable area after initializing
+                placeholder: 'CheckOut'
+            });
+            $('#CancellationPolicy').summernote({
+                height: 100, // Set editor height
+                minHeight: null, // Set minimum height of editor
+                maxHeight: null, // Set maximum height of editor
+                focus: true, // Set focus to editable area after initializing
+                placeholder: 'CancellationPolicy'
+            });
+            $('#RefundableDeposit').summernote({
+                height: 100, // Set editor height
+                minHeight: null, // Set minimum height of editor
+                maxHeight: null, // Set maximum height of editor
+                focus: true, // Set focus to editable area after initializing
+                placeholder: 'RefundableDeposit'
+            });
+            $('#ChildrenBeds').summernote({
+                height: 200, // Set editor height
+                minHeight: null, // Set minimum height of editor
+                maxHeight: null, // Set maximum height of editor
+                focus: true, // Set focus to editable area after initializing
+                placeholder: 'Children & Beds'
+            });
+            $('#AgeRestriction').summernote({
+                height: 50, // Set editor height
+                minHeight: null, // Set minimum height of editor
+                maxHeight: null, // Set maximum height of editor
+                focus: true, // Set focus to editable area after initializing
+                placeholder: 'Age Restriction'
+            });
+            $('#PetsAllowed').summernote({
+                height: 50, // Set editor height
+                minHeight: null, // Set minimum height of editor
+                maxHeight: null, // Set maximum height of editor
+                focus: true, // Set focus to editable area after initializing
+                placeholder: 'Pets Allowed'
+            });
+
+            var staycationId = '@ViewBag.StaycationId';
+
+            window.SaveDescriptions = function ()
+            {
+                var staycationId = parseInt('@ViewBag.StaycationId');
+                 let requestData = {
+                                     HouseRuleId: $("#HouseRuleId").val(),
+                                     StaycationId: staycationId,
+                                     CheckIn: $("#CheckIn").val(),
+                                     CheckOut: $("#CheckOut").val(),
+                                     CancellationPolicy: $("#CancellationPolicy").val(),
+                                     RefundableDeposit: $("#RefundableDeposit").val(),
+                                     ChildrenBeds: $("#ChildrenBeds").val(),
+                                     AgeRestriction: $("#AgeRestriction").val(),
+                                     PetsAllowed: $("#PetsAllowed").val(),
+                                     Status: true
+                                   };
+                $.ajax({
+                    url: "/Staycation/AddOrUpdateHouseRule",
+                    type: "POST",
+                    dataType: "json",  // ✅ Expect JSON response
+                    data: requestData,
+                    success: function (result) {
+                         if (result.status.toLowerCase() === "success") {
+                            alert(result.message);
+                            window.location.href = "/Staycation/HouseRule?StaycationId=" + result.data.staycationId;
+                        } else {
+                            alert(result.message);
+                        }
+                       // if (result.status = "success") //GetStaycationRooms(staycationId);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error:", xhr.responseText);
+                        alert("Error saving House Rule.");
+                    }
+                });
+            };
+        });
+
+    </script>
+}

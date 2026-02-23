@@ -1,0 +1,107 @@
+﻿@{
+    ViewBag.Title = "Manage Visa Country Images";
+    var countries = ViewBag.Countries as List<NHBackendMigration.Models.TP_CountryMaster>;
+}
+
+<h2 class="mb-4">Upload / Update Country Image</h2>
+
+
+
+<form asp-action="ManageVisaCountryImages" method="post" enctype="multipart/form-data" class="mb-5">
+    <div class="mb-3">
+        <label class="form-label">Select Country</label>
+        <select name="CountryId" class="form-select" required>
+            <option value="">-- Select Country --</option>
+            @foreach (var country in countries)
+            {
+                <option value="@country.ID">@country.Name</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Choose Image</label>
+        <input type="file" name="File" class="form-control" accept="image/*" required />
+    </div>
+    <button type="submit" class="btn btn-primary" id="saveBtn">Save</button>
+</form>
+
+<hr />
+
+<h3 class="mb-3">Uploaded Images</h3>
+
+@if (Model != null && Model.Count > 0)
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Country</th>
+                <th>Image</th>
+                <th>Link</th>
+                <th>Copy</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.CountryName</td>
+                    <td>
+                        <img src="@item.ImagePath" alt="image" style="max-height: 100px;" class="img-thumbnail" />
+                    </td>
+                    <td>
+                        <input type="text" id="link-@item.id" value="@item.ImagePath" readonly class="form-control" />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-outline-secondary" onclick="copyToClipboard('link-@item.id')">Copy</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-info">No images uploaded yet.</div>
+}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+        if (localStorage.getItem("showSuccessMessage") === "true") {
+            alert("Data saved successfully!");
+            localStorage.removeItem("showSuccessMessage");
+        }
+
+        $('#saveBtn').on('click', function (e) {
+            var country = $('select[name="CountryId"]').val();
+            var file = $('input[name="File"]').val();
+
+            if (country === "" || file === "") {
+                e.preventDefault();
+                alert("Please select a country and upload an image.");
+                return false;
+            }
+            localStorage.setItem("showSuccessMessage", "true");
+
+            $(this).prop('disabled', true);
+            $(this).closest('form').submit();
+        });
+    });
+
+    function copyToClipboard(id) {
+        var copyText = document.getElementById(id);
+        copyText.select();
+        document.execCommand("copy");
+        alert("Copied: " + copyText.value);
+    }
+</script>
+
+
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        alert("@TempData["Error"]");
+    </script>
+}

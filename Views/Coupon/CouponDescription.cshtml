@@ -1,0 +1,263 @@
+﻿@{
+    ViewBag.Title = "Category Master";
+    var CouponId = ViewBag.CouponId;
+}
+
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .table-responsive {
+        margin-top: 10px;
+    }
+
+</style>
+
+<div id="main-wrapper">
+    <div class="">
+        
+        <div class="row">
+            <div class="col-md-12">
+                <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                    <li role="presentation" class=""><a href="/Coupon/Create?CouponId=@CouponId">Basic Details</a></li>
+                    <li role="presentation" class="active"><a href="/Coupon/CouponDescription?CouponId=@CouponId">Description</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Coupon Description List</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <div class="scroll_this" style="padding-bottom: 10px">
+
+                                <input type="hidden" id="CouponId" name="CouponId" value="@CouponId" />
+
+                                <div id="couponDescriptionContainer">
+
+                                    <div class="row coupon-detail-item">
+                                        <input type="hidden" name="Id"  />
+
+                                        <div class="col-md-8">
+                                            <label>Field Name</label>
+                                            <input class="form-control" name="FieldName" placeholder="Enter Field Name" required />
+                                        </div>
+
+                                        <div class="col-md-2">
+                                            <br />
+                                            <button type="button" class="btn btn-danger remove-detail">Remove</button>
+                                        </div>
+
+                                        <div class="col-md-12" style="margin-top: 10px;">
+                                            <label>Field Value</label>
+                                            <textarea class="form-control fieldValueEditor" name="FieldValue" required> </textarea>
+                                        </div>
+
+                                    </div>
+                                    <hr />
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <button type="button" class="btn btn-primary" id="AddMoreDescriptionBtn" onclick="addEmptyDescriptionField()">Add More Description +</button>
+                <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveDescription()">Save</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+@section scripts {
+    <script>
+
+
+        const couponId = parseInt($("#CouponId").val(), 10) || 0;
+
+        $(document).ready(function () {
+            loadCouponDescription();
+
+             $('.fieldValueEditor').summernote({
+                height: 200,
+                placeholder: 'Enter Field Value here...'
+            });
+        });
+
+        function loadCouponDescription() {
+
+            $.ajax({
+                url: "/Coupon/GetCouponDescriptionByCouponId?couponId=" + couponId,
+                type: "GET",
+                success: function (res) 
+                {
+                    if (res.status !== "success") {
+                        alert(res.message);
+                        return;
+                    }
+
+                    buildDescriptionUI(res.data);
+                },
+                error: function () {
+                    alert("Failed to load description.");
+                }
+            });
+        }
+
+
+        function buildDescriptionUI(list) {
+            $("#couponDescriptionContainer").empty();
+            list.forEach(item => addDescriptionRow(item));
+        }
+
+        function addDescriptionRow(item = {}) {
+
+            const id = item.id || 0;
+            const fieldName = item.fieldName || "";
+            const fieldValue = item.fieldValue || "";
+
+            const index = $(".coupon-detail-item").length + 1;
+
+            const rowHtml = `
+                <div class="coupon-detail-item" data-row="${index}">
+
+                    <input type="hidden" name="Id" value="${id}" />
+
+                    <div class="col-md-8">
+                        <label>Field Name</label>
+                        <input class="form-control fieldNameInput"
+                               value="${fieldName}" placeholder="Enter Field Name" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <br />
+                        <button type="button" class="btn btn-danger remove-detail" onclick="removeDescriptionRow(this)">
+                            Remove
+                        </button>
+                    </div>
+
+                    <div class="col-md-12" style="margin-top: 10px;">
+                        <label>Field Value</label>
+                        <textarea class="form-control fieldValueEditor">${fieldValue}</textarea>
+                    </div>
+
+                </div>
+                
+            `;
+
+            $("#couponDescriptionContainer").append(rowHtml);
+
+            // Initialize Summernote for this row
+            $("#couponDescriptionContainer .fieldValueEditor").last().summernote({
+                height: 200,
+                placeholder: 'Enter Field Value...'
+            });
+        }
+
+        function removeDescriptionRow(btn) {
+            if (!confirm("Are you sure you want to remove this field?")) return;
+
+            $(btn).closest(".coupon-detail-item").next("hr").remove();
+            $(btn).closest(".coupon-detail-item").remove();
+        }
+
+
+        function addEmptyDescriptionField() {
+            addDescriptionRow();
+        }
+
+        function cleanSummernote(value) {
+            const cleaned = value.trim();
+            return (cleaned === "<p><br></p>" || cleaned === "<p></p>" || cleaned === "")
+                ? ""
+                : cleaned;
+        }
+
+        function SaveDescription() {
+
+            debugger;
+            const $btn = $("#submitButton");
+            
+            const dataList = [];
+
+            $(".coupon-detail-item").each(function () {
+                debugger;
+                const id = parseInt($(this).find("input[name='Id']").val()) || 0;
+                const fieldName = $(this).find(".fieldNameInput").val().trim();
+                let fieldValue = cleanSummernote($(this).find(".fieldValueEditor").summernote("code"));
+
+                if (fieldName !== "" && fieldValue !== "") {
+                    dataList.push({
+                        Id: id,
+                        CouponId: couponId,
+                        FieldName: fieldName,
+                        FieldValue: fieldValue
+                    });
+                }
+            });
+
+            const payload = { CouponId: couponId, Data: dataList };
+
+            $btn.prop("disabled", true).text("Saving...");
+            $('#AddMoreDescriptionBtn').prop('disabled', true);
+
+            $.ajax({
+                url: "/Coupon/SaveCouponDescription",
+                type: "POST",
+                data: JSON.stringify(payload),
+                contentType: "application/json",
+                success: function (res) {
+                    alert(res.message);
+
+                    if (res.status === "success") {
+                        loadCouponDescription();
+                    }
+                },
+                error: function () {
+                    alert("Error saving coupon description.");
+                },
+                complete: function () {
+                    $btn.prop("disabled", false).text("Save");
+                    $('#AddMoreDescriptionBtn').prop('disabled', false);
+
+                }
+            });
+        }
+
+    </script>
+}

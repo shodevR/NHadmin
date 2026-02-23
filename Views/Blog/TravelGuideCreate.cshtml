@@ -1,0 +1,336 @@
+﻿@model NHBackendMigration.ViewModel.TravelGuideDTO
+
+@{
+	ViewBag.Title = (@Model.TravelGuideId == 0) ? "Travel Guide Create" : "Travel Guide Update";
+}
+<style>
+	#pageNext, #pagePre, #StateOption {
+		display: none;
+	}
+
+	.panel {
+		padding: 12px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 12px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+		padding: 10px;
+	}
+
+	.twobtn_dis {
+		display: flex;
+		margin-bottom: 15px;
+	}
+
+		.twobtn_dis button {
+			margin-left: 5%;
+		}
+</style>
+<div class="page-title btnAndTitle">
+	<p class="breadcrumb-header">@ViewData["Title"]</p>
+</div>
+@if (Model.TravelGuideId != 0)
+{
+	<div class="row" ng-if="isshowtabs">
+		<div class="col-md-12">
+			<ul class="nav nav-pills" role="tablist" id="TravelGuidetabl">
+				<li role="presentation" class="active"><a href="/Blog/TravelGuideCreate?TravelGuideId=@Model.TravelGuideId">Basic Details</a></li>
+				<li role="presentation" class=""><a href="/Blog/TravelGuideDescription?TravelGuideId=@Model.TravelGuideId">Description</a></li>
+
+
+			</ul>
+		</div>
+	</div>
+}
+<div class="col-12">
+
+	<form id="travelForm" method="post" enctype="multipart/form-data">
+		@if (Model.TravelGuideId != 0)
+		{
+			<input type="hidden" id="TravelGuideId" name="TravelGuideId" value="@Model.TravelGuideId" />
+		}
+
+		<!-- Title -->
+		<div class="form-group" style="padding-top:50px">
+			<label for="Title">Title</label>
+			<input type="text" class="form-control" id="Title" name="Title" value="@Model.Title" required />
+		</div>
+		<div class="row">
+			<div class="col-md-3">
+				<label class="control-label">Country Origin</label>
+				<select class="form-control" id="CountryEnum" name="CountryEnum">
+					@foreach (var type in ViewBag.CountryEnum)
+					{
+						<option value="@type.Value" selected="@(type.Value == Model.CountryEnum ? "selected" : null)">
+							@type.Text
+						</option>
+					}
+				</select>
+			</div>
+			<div class="col-md-3">
+				<label class="control-label">Country</label>
+
+
+				<select class="form-control" id="CountryId" name="CountryId" onchange="GetCityList()">
+					<option value="0">-- Select Country --</option>
+					@if (ViewBag.CountryList != null)
+					{
+						foreach (var cn in ViewBag.CountryList)
+						{
+							<option value="@cn.ID" selected="@(cn.ID == Model.CountryId ? "selected" : null)">
+								@cn.Name
+							</option>
+						}
+					}
+				</select>
+			</div>
+
+
+			<div class="col-md-3">
+
+				<div class="form-group">
+					<label>City</label>
+					<select class="form-control" id="CityId" name="CityId">
+						<option value="0">Please Select a City</option>
+						@if (ViewBag.city != null)
+						{
+							foreach (var cn in ViewBag.city)
+							{
+								<option value="@cn.Id" selected="@(cn.Id == Model.CityId ? "selected" : null)">
+									@cn.Name
+								</option>
+							}
+						}
+					</select>
+				</div>
+			</div>
+			<div class="col-md-3">
+
+				<div class="form-group">
+					<label for="TimeToRead">Time to Read (Minutes)</label>
+					<input type="number" class="form-control" id="TimeToRead" required name="TimeToRead" value="@Model.TimeToRead" min="0" />
+				</div>
+			</div>
+
+			<div class="col-md-2">
+
+				<!-- Published Status -->
+				<div class="form-group">
+					<label for="IsPublished">Published</label>
+					@Html.CheckBoxFor(m => m.IsPublished)
+				</div>
+
+			</div>
+
+		</div>
+
+		<div class="row">
+
+			<div class="col-md-3">
+				<!-- Banner Image -->
+				<div class="form-group">
+					<label for="BannerImage">Banner Image</label>
+					<input type="file" class="form-control" id="BannerImage" name="BannerImage" />
+					@if (!string.IsNullOrEmpty(Model.BannerImage))
+					{
+						<img src="@Model.BannerImage" alt="Current Banner" width="100" height="100" />
+					}
+				</div>
+			</div>
+			<div class="col-md-3">
+
+				<!-- Banner Alt Text -->
+				<div class="form-group">
+					<label for="BannerAltText">Banner Alt Text</label>
+					<input type="text" class="form-control" id="BannerAltText" name="BannerAltText" value="@Model.BannerAltText" />
+				</div>
+			</div>
+			<div class="col-md-3">
+
+				<!-- Thumbnail Image -->
+				<div class="form-group">
+					<label for="Thumbnail">Thumbnail Image</label>
+					<input type="file" class="form-control" id="ThumbnailImage" name="ThumbnailImage" />
+					@if (!string.IsNullOrEmpty(Model.ThumbnailImage))
+					{
+						<img src="@Model.ThumbnailImage" alt="Current Thumbnail" width="100" height="100" />
+					}
+				</div>
+			</div>
+			<div class="col-md-3">
+
+				<!-- Thumbnail Alt Text -->
+				<div class="form-group">
+					<label for="ThumbnailAltText">Thumbnail Alt Text</label>
+					<input type="text" class="form-control" id="ThumbnailAltText" name="ThumbnailAltText" value="@Model.ThumbnailAltText" />
+				</div>
+			</div>
+
+		</div>
+		<div class="row">
+			<div class="col-md-12">
+
+				<!-- Short Description -->
+				<div class="form-group">
+					<label for="ShortDescription">Short Description</label>
+					<textarea class="form-control" required id="ShortDescription" name="ShortDescription">@Model.ShortDescription</textarea>
+				</div>
+			</div>
+			<div class="col-md-12">
+				<div class="form-group">
+					<label for="Slug">Slug</label>
+					<input type="text" class="form-control" id="Slug" name="Slug" value="@Model.Slug" />
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="form-group">
+					<input type="hidden" id="Tags" name="Tags" />
+					<label class="control-label">Tags</label>
+					<select class="form-control" id="Tagsddl" multiple>
+						@if (ViewBag.Tags != null)
+						{
+							foreach (var cn in ViewBag.Tags)
+							{
+								@if (Model.Tags != null && ($",{Model.Tags},").Contains($",{cn.RegionId.ToString()},"))
+								{
+									<option selected="selected" value="@cn.RegionId">@cn.RegionName</option>
+								}
+								else
+								{
+									<option value="@cn.RegionId">@cn.RegionName</option>
+								}
+							}
+						}
+					</select>
+				</div>
+			</div>
+
+			<div class="col-md-12">
+
+				<!-- Submit Button -->
+				<button type="submit" class="btn btn-primary">Save Travel Guide</button>
+			</div>
+		</div>
+	</form>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+	$(document).ready(function () {
+		$('#Tagsddl').change(function () {
+			var CityId = $(this).val();
+			$("#Tags").val(CityId);
+		});
+
+		// Handle form submission
+		$('#travelForm').on('submit', function (event) {
+			event.preventDefault();
+			let TravelGuideId = $('#TravelGuideId').val();
+			let posturl = '/Blog/SaveTravelGuide';
+			
+			
+			// Add validation (if needed)
+			if ($('#Title').val() === "") {
+				alert("Title is required.");
+				return false;
+			}
+			 // Country Enum
+			var CountryEnum = document.getElementById("CountryEnum").value;
+			if (CountryEnum == "0"|| CountryEnum == "") {
+				alert('Select Origin');
+				return;
+			}
+
+			if (TravelGuideId) {
+				posturl = '/Blog/UpdateTravelGuide';
+			}
+
+			// Set hidden Tags input from selected values
+			const selectedTags = $('#Tagsddl').val();
+			$('#Tags').val(selectedTags ? selectedTags.join(',') : '');
+
+			 // Check if no tags are selected
+			if (selectedTags.length === 0) {
+				alert('Please select at least one tag.');
+				return;
+			}
+
+			// You can use AJAX to send form data to the server
+			var formData = new FormData(this);
+			$.ajax({
+				url: posturl, // Change the action URL
+				type: 'POST',
+				data: formData,
+				contentType: false,
+				processData: false,
+				success: function (response) {
+					debugger
+					if (response.status=='success') {
+
+						alert(response.message);
+						// if (TravelGuideId) {
+						//     window.location.href = "/TravelGuide/Create?TravelGuideId=" + TravelGuideId;
+
+						// }
+						window.location.href="/Blog/TravelGuideIndex";
+
+					} else {
+						alert(response.message);
+
+					}
+				},
+				error: function () {
+					alert('An error occurred.');
+				}
+			});
+		});
+
+
+	});
+	function GetCityList(id) {
+		var CountryId = { CountryId: $("#CountryId").val() };
+		$.ajax({
+			type: "POST",
+			url: '@Url.Action("GetCityList", "Home")',
+			dataType: "json",
+			data: CountryId,
+			cache: false,
+			success: function (data) {
+				debugger;
+
+				var s = '<option value="0">Please Select a City</option>';
+				for (var i = 0; i < data.length; i++) {
+					s += '<option value="' + data[i].id + '">' + data[i].name + '</option>';
+				}
+				$("#CityId").html(s);
+			}
+		});
+
+	}
+</script>
+
+
+
+
+

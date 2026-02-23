@@ -1,0 +1,77 @@
+﻿@{
+    var bookings = Model as IEnumerable<dynamic>;
+    int serial = 1;
+}
+
+<style>
+    thead {
+        background-color: #0f075f;
+       
+    } 
+    .table > thead > tr > th {
+        border-bottom: 1px solid #E6E8EB;
+        color: #f5f5f5;
+    }
+</style>
+<div class="row">
+    <div class="col-md-2 text-start">
+        <button onclick="window.location.href='/Common/UserDetails'" type="button" class="btn btn-primary">Back To User Details</button>
+    </div>
+   
+</div>
+
+<h2>Bookings</h2>
+<table class="table table-bordered table-striped">
+
+    <thead>
+        <tr>
+            <th >S.No.</th>
+            <th >Booking</th>
+            <th >Temp</th>
+            <th >Status</th>
+            <th >Time</th>
+            <th >IP</th>
+            <th >Payment</th>
+            <th >BookingRef</th>
+            <th>BookingsDetails</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (bookings != null && bookings.Any())
+        {
+            foreach (var item in bookings)
+            {
+                <tr>
+                    <td>@serial</td>
+                    <td>@item.BookingId</td>
+                    <td>@item.TempId</td>
+                    <td>@item.BookingStatus</td>
+                    <td>@item.BookingTime</td>
+                    <td>@item.IpAddress</td>
+                    <td>@item.PaymentMethod</td>
+                    <td>@item.BookingRefId</td>
+                    <td>
+                        <button type="button" class="btn btn-primary" onclick="ShowUserBookingDetails(@item.BookingId)">Booking Details</button>
+                    </td>
+                </tr>
+                serial++;
+            }
+        }
+        else
+        {
+            <tr><td colspan="8">No data found.</td></tr>
+        }
+    </tbody>
+</table>
+<script> 
+    function ShowUserBookingDetails(BookingId) {
+        if (!BookingId || BookingId === 0) {
+            alert('BookingId is invalid!');
+            return; 
+        } 
+
+        // Redirect to the controller action *
+        const url = `/Common/ShowUserBookingDetails?BookingId=${BookingId}`;
+        window.location.href = url;
+    } 
+</script> 

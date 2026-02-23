@@ -1,0 +1,507 @@
+﻿@{
+	ViewData["Title"] = "Booking List";
+}
+<div class="">
+
+	<div class="page-title">
+		<h3 class="breadcrumb-header">Bookings</h3>
+	</div>
+
+	<div class="row">
+		<div class="col-md-2">
+			<label>Date Filter</label>
+			<select class="form-control" id="IsTravelDate">
+				<option label="Booking Date" value="0" selected="selected">Booking Date</option>
+				<option label="Travel Date" value="1">Travel Date</option>
+			</select>
+		</div>
+		<div class="col-md-2">
+			<label>From Date</label>
+			<input type="text" class="form-control" id="dt1" autocomplete="off" />
+		</div>
+		<div class="col-md-2">
+			<label>To Date</label>
+			<input type="text" class="form-control" id="dt2" autocomplete="off" />
+		</div>
+		<div class="col-md-2">
+			<label>RefNo</label>
+			<input type="text" class="form-control" id="RefNo" placeholder="Ref No." autocomplete="off" />
+		</div>
+		<div class="col-md-2">
+			<label>Service Name</label>
+			<input type="text" class="form-control" id="ServiceName" placeholder="ServiceName" autocomplete="off" />
+		</div>
+
+		<div class="col-md-3">
+			<br />
+			<button class="btn btn-primary" onclick="Search(1)">Search</button>
+			<button class="btn btn-warning" onclick="openExportBookingModal()">Export</button>
+		</div>
+	</div>
+	<br />
+	<div class="row panel ">
+		<div class="panel-body">
+			<table class="table table-striped table-bordered">
+				<thead>
+					<tr>
+						<th>Ref No</th>
+						<th>Booking Time</th>
+						<th>Customer</th>
+						<th>Total Cost</th>
+						<th>Discount</th>
+						<th>Total Selling</th>
+						<th>Payment Method</th>
+					</tr>
+				</thead>
+				<tbody id="bookingTableBody"></tbody>
+				<tfoot>
+					<tr>
+						<td colspan="7">
+							Page Size:
+							<select id="pageSizeSelector" onchange="onPageSizeChange()">
+								<option value="10">10</option>
+								<option value="25">25</option>
+								<option value="50">50</option>
+								<option value="100">100</option>
+							</select>
+							<div id="paginationControls" style="display: inline-block; margin-left: 20px;"></div>
+						</td>
+					</tr>
+				</tfoot>
+			</table>
+		</div>
+
+	</div><!-- Row -->
+</div>
+<!-- Modal -->
+<div class="modal fade" id="ChangeBookingStatus" role="dialog">
+	<div class="modal-dialog modal-sm">
+
+		<!-- Modal content-->
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+				<h4 class="modal-title">Change Booking</h4>
+			</div>
+			<div class="modal-body">
+				<select class="form-control" id="BookingStatus">
+					<option value="Booked" selected="selected">Booked</option>
+					<option value="Cancellation Pending">Cancellation Pending</option>
+					<option value="In Process">In Process</option>
+					<option value="Cancelled">Cancelled</option>
+					<option value="Rejected">Rejected</option>
+				</select>
+				<input type="hidden" id="statusBookingid" />
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary" onclick="SaveBookingStatus()">Save</button>
+				<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+			</div>
+		</div>
+
+	</div>
+</div>
+<div class="modal fade" id="ExportBookings" role="dialog">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<form id="exportForm">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal">&times;</button>
+					<h4 class="modal-title">Export Booking</h4>
+				</div>
+				<div class="modal-body row">
+					<div class="col-md-6">
+						<label>From Date</label>
+						<input type="text" class="form-control" id="dtexport1" name="FromDate" required />
+					</div>
+					<div class="col-md-6">
+						<label>To Date</label>
+						<input type="text" class="form-control" id="dtexport2" name="ToDate" required />
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="submit" class="btn btn-primary">Export</button>
+					<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
+@* <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js" integrity="sha512-KZmyTq3PLx9EZl0RHShHQuXtrvdJ+m35tuOiwlcZfs/rE7NZv29ygNA8SFCkMXTnYZQK2OX0Gm2qKGfvWEtRXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script> *@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+	 $(document).ready(function () {
+	 Search(1);
+	 });
+	let dt1, dt2;
+	let dtexport1, dtexport2;
+
+
+
+	document.addEventListener('DOMContentLoaded', function () {
+		const dt2Input = document.getElementById('dt2');
+		const dtexport2Input = document.getElementById('dtexport2');
+
+		dt2 = flatpickr(dt2Input, {
+			dateFormat: "d-M-Y",
+			minDate: "today"
+		});
+		dtexport2 = flatpickr(dtexport2Input, {
+			dateFormat: "d-M-Y",
+			minDate: "today"
+		});
+
+		dt1 = flatpickr("#dt1", {
+			dateFormat: "d-M-Y",
+			onChange: function (selectedDates) {
+				if (!selectedDates.length) return;
+
+				const startDate = new Date(selectedDates[0]);
+				const minDate = new Date(startDate);
+				const maxDate = new Date(startDate);
+				maxDate.setDate(startDate.getDate() + 30);
+
+				const dt2SelectedDate = dt2.selectedDates[0];
+
+				if (!dt2SelectedDate || dt2SelectedDate < minDate) {
+					dt2.setDate(minDate, true);
+				} else if (dt2SelectedDate > maxDate) {
+					dt2.setDate(maxDate, true);
+				}
+
+				dt2.set('minDate', minDate);
+				dt2.set('maxDate', maxDate);
+			}
+		});
+
+		dtexport1 = flatpickr("#dtexport1", {
+			dateFormat: "d-M-Y",
+			onChange: function (selectedDates) {
+				if (!selectedDates.length) return;
+
+				const startDate = new Date(selectedDates[0]);
+				const minDate = new Date(startDate);
+				const maxDate = new Date(startDate);
+				maxDate.setDate(startDate.getDate() + 30);
+
+				const dtexport2SelectedDate = dtexport2.selectedDates[0];
+
+				if (!dtexport2SelectedDate || dtexport2SelectedDate < minDate) {
+					dtexport2.setDate(minDate, true);
+				} else if (dtexport2SelectedDate > maxDate) {
+					dtexport2.setDate(maxDate, true);
+				}
+
+				dtexport2.set('minDate', minDate);
+				dtexport2.set('maxDate', maxDate);
+			}
+		});
+
+				var cdate = new Date();
+				dt2.setDate(cdate); // Set To Date
+
+				var fromDate = new Date(cdate);
+				fromDate.setDate(cdate.getDate() - 30);
+				dt1.setDate(fromDate); // Set From Date
+
+				dtexport2.setDate(cdate); // Set To Date
+
+				var fromDate = new Date(cdate);
+				fromDate.setDate(cdate.getDate() - 30);
+				dtexport1.setDate(fromDate); // Set From Date
+
+	});
+
+	let currentPage = 1;
+	let pageSize = 10; // You can make this dynamic if needed
+	function onPageSizeChange() {
+		currentPage = 1;
+		Search(currentPage); // reload data with new page size
+	}
+	function Search(page = 1) {
+		debugger
+
+		const datetype = document.getElementById("IsTravelDate").value;
+		const fromdate = document.getElementById("dt1").value;
+		const todate = document.getElementById("dt2").value;
+		const refno = document.getElementById("RefNo").value || "";
+		const serviceName = document.getElementById("ServiceName").value || "";
+		pageSize = document.getElementById("pageSizeSelector").value;
+		currentPage = page; // Update current page
+
+		$.ajax({
+			url: '/home/GetBookings',
+			method: 'GET',
+			data: {
+				datetype: datetype,
+				fromdate: fromdate,
+				todate: todate,
+				refno: refno,
+				serviceName: serviceName,
+				page: currentPage,
+				pageSize: pageSize
+			},
+			dataType: 'json',
+			success: function (response) {
+				debugger
+				const imagesList = response.items;
+				const totalCount = response.totalCount;
+
+				renderBookingTable(imagesList);
+				renderPagination(totalCount, pageSize);
+			},
+			error: function (xhr, status, error) {
+				console.error("Failed to load Activity:", error);
+			}
+		});
+	}
+	function renderBookingTable(BookingData) {
+		const tbody = document.getElementById("bookingTableBody");
+		tbody.innerHTML = ""; // Clear previous rows
+
+		BookingData.forEach(sn => {
+			debugger
+			const bookingId = sn.bookingId;
+			const detailId = `Table${bookingId}`;
+
+			// Summary row
+			const summaryRow = document.createElement("tr");
+			summaryRow.style.cursor = "pointer";
+			summaryRow.setAttribute("data-id", detailId);
+			summaryRow.onclick = () => toggleDetailRow(detailId);
+
+			summaryRow.innerHTML = `
+				<td>
+					<i id="c${detailId}" class="fa fa-plus"></i>
+					${sn.bookingRefId}
+					<a target="_blank" href="${sn.bookingUrl}">
+						<i class="fa fa-eye"></i>
+						${sn.IsOfflineBooking == 1 ? '<small>Manual Booking</small>' : ''}
+					</a>
+				</td>
+				<td>${sn.bookingTime}</td>
+				<td>${(sn.gender === "Male" ? "Mr." : sn.gender === "Female" ? "Ms." : "")} ${sn.firstName} ${sn.lastName}</td>
+				<td>${sn.finalPrice}</td>
+				<td>${sn.discount}</td>
+				<td>${sn.finalPrice - sn.discount}</td>
+				<td>${sn.paymentMethod}</td>
+			`;
+
+			// Detail row
+			const detailRow = document.createElement("tr");
+			detailRow.id = detailId;
+			detailRow.style.display = "none";
+
+			// Filter services for this booking
+			const services = BookingData.filter(sd => sd.bookingId === sn.bookingId);
+			const serviceRows = services.map(sd => {
+				const bookingColor = sd.bookingStatus.includes('Cancel') ? 'red' :
+									 sd.bookingStatus.includes('Booked') ? 'green' : 'yellow';
+
+				return `
+					<tr>
+						<td><b><i class="fa ${sd.moduleType === 'Tour' ? 'fa-binoculars' : 'fa-globe'}"></i> ${sd.moduleType}</b></td>
+						<td><b>${sd.serviceName}</b></td>
+						<td>
+							<div style="background:${bookingColor}; color:white; padding:3px; border-radius:9px;">
+								${sd.bookingStatus}
+							</div>
+							<br><a class="btn btn-default" href="javascript:void(0)" onclick="openBookingStatusModal('${sd.bookingId}','${sd.bookingStatus}')">Change Status</a>
+						</td>
+						<td><b>${sd.travelDate}</b></td>
+
+						<td><b>${sd.discount}</b></td>
+						<td><b>${sd.finalPrice-sd.discount}</b></td>
+
+					</tr>
+					<tr>
+						<td colspan="1"></td>
+						<td colspan="1">
+							<span>${sd.optionName}</span>
+							${sd.Type === "Tour" ? `<br><i class="fa fa-car"></i> ${sd.TransferName}` : ""}
+						</td>
+						<td colspan="1"></td>
+						<td colspan="1">
+							${sd.noOfAdult > 0 ? `${sd.noOfAdult} Adult ` : ""}
+							${sd.noOfChild > 0 ? `${sd.noOfChild} Child ` : ""}
+
+						</td>
+						<td colspan="1"></td>
+						<td><b>${sd.finalPrice - sd.discount}</b></td>
+
+					</tr>
+				`;
+			}).join("");
+
+			const detailHTML = `
+				<td colspan="7" style="padding:0;">
+					<table class="table table-bordered">
+						<thead>
+							<tr><td colspan="8"><b>Service Details</b></td></tr>
+							<tr>
+								<th>Type</th>
+								<th>Service</th>
+								<th>Booking Status</th>
+								<th>Travel Details</th>
+
+								<th>Discount</th>
+								<th>Selling</th>
+
+							</tr>
+						</thead>
+						<tbody>${serviceRows}</tbody>
+					</table>
+					<table class="table table-bordered">
+						<thead>
+							<tr><td colspan="6"><b>Booking Details</b></td></tr>
+							<tr>
+								<th>Customer Name</th>
+								<th>Customer Email</th>
+								<th>Customer Phone</th>
+								<th>Customer Country</th>
+								<th>Payment Method</th>
+								<th>Payment Reference</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>${sn.gender} ${sn.firstName} ${sn.lastName}</td>
+								<td>${sn.customerEmail}</td>
+								<td>${sn.countryCode} ${sn.customerMobileNumber}</td>
+								<td>${sn.customerCountry}</td>
+								<td>${sn.paymentMethod}</td>
+								<td>${sn.paymentId}</td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+			`;
+
+			detailRow.innerHTML = detailHTML;
+
+			// Append rows to table
+			tbody.appendChild(summaryRow);
+			tbody.appendChild(detailRow);
+		});
+	}
+
+	// Toggle display of detail row
+	function toggleDetailRow(detailId) {
+		const detailRow = document.getElementById(detailId);
+		const icon = document.getElementById(`c${detailId}`);
+		const isVisible = detailRow.style.display === "table-row";
+		detailRow.style.display = isVisible ? "none" : "table-row";
+		icon.className = isVisible ? "fa fa-plus" : "fa fa-minus";
+	}
+
+	function renderPagination(totalCount, pageSize) {
+		const totalPages = Math.ceil(totalCount / pageSize);
+		let paginationHtml = '';
+
+		// Show current page info (optional)
+		paginationHtml += ` <span style="margin: 0 10px;">Page ${currentPage} of ${totalPages}</span> `;
+
+		// Previous button
+		if (currentPage > 1) {
+			paginationHtml += `<a href="javascript:void(0)" class="btn btn-primary" onclick="Search(${currentPage - 1})">Previous</a>`;
+		}
+
+		// Next button
+		if (currentPage < totalPages) {
+			paginationHtml += `<a href="javascript:void(0)" class="btn btn-primary" onclick="Search(${currentPage + 1})">Next</a>`;
+		}
+
+		document.getElementById("paginationControls").innerHTML = paginationHtml;
+	}
+
+	function openBookingStatusModal(bookingid,status) {
+		debugger
+		document.getElementById("BookingStatus").value = status;
+		document.getElementById("statusBookingid").value = bookingid;
+		$('#ChangeBookingStatus').modal('show');
+	}
+	function SaveBookingStatus() {
+		debugger
+		var BookingStatus = document.getElementById("BookingStatus").value;
+		var statusBookingid = document.getElementById("statusBookingid").value;
+		if (BookingStatus == undefined || BookingStatus == "") {
+			alert('Select Booking Status');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("bookingid", statusBookingid);
+		formData.append("status", BookingStatus);
+		$.ajax({
+			url: "/home/ChangeBookingStatus",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					 document.getElementById("BookingStatus").value='';
+					$("#ChangeBookingStatus").modal("hide");
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function openExportBookingModal() {
+			$('#ExportBookings').modal('show');
+		}
+
+	$(document).ready(function () {
+			$('#exportForm').on('submit', function (e) {
+				e.preventDefault();
+
+				var formData = {
+					DateType: $('#IsTravelDate').val(),
+					FromDate: $('#dtexport1').val(),
+					ToDate: $('#dtexport2').val()
+				};
+
+				$.ajax({
+					url: '/Home/ExportBookingsToExcel',
+					type: 'POST',
+					data: formData,
+					xhrFields: {
+						responseType: 'blob'
+					},
+					success: function (data, status, xhr) {
+						debugger
+						var blob = new Blob([data], {
+							type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+						});
+
+						var downloadUrl = URL.createObjectURL(blob);
+						var a = document.createElement("a");
+						a.href = downloadUrl;
+
+						var filename = "Bookings.xlsx";
+						var disposition = xhr.getResponseHeader('Content-Disposition');
+						// if (disposition && disposition.indexOf('filename=') !== -1) {
+						// 	filename = disposition.split('filename=')[1].replace(/['"]/g, "");
+						// }
+
+						a.download = filename;
+						document.body.appendChild(a);
+						a.click();
+						a.remove();
+
+						// ✅ Hide modal after download starts
+						$('#ExportBookings').modal('hide');
+					},
+					error: function () {
+						alert("Failed to export. Please try again.");
+					}
+				});
+			});
+		});
+</script>

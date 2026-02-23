@@ -1,0 +1,223 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-title">
+    <h3 class="breadcrumb-header" id="packageTitle">Create Staycation Feature</h3>
+</div>
+<div class="row">
+    @*  <form id="staycationFeatureForm"> *@
+    <div class="col-md-12">
+        <div class="row">
+            <div class="col-md-3">
+                <input type="hidden" id="FeatureId" />
+                <div class="form-group">
+                    <label for="FeatureName">Feature Name</label>
+                    <input type="text" class="form-control" id="FeatureName" placeholder="Enter Feature Name" required />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label for="Icon">Upload Icon</label>
+                    <input type="file" id="Icon" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <button class="btn btn-primary" id="saveBtn">Save</button>
+                <button type="reset" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+            </div>
+        </div>
+
+
+    </div>
+    @*     </form> *@
+    <div class="col-md-12">
+        <br />
+        <div class="panel panel-white">
+            <div class="panel-heading clearfix">
+                <h4 class="panel-title">Staycation Feature List</h4>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table" id="staycationFeature">
+                        <thead>
+                            <tr>
+                                <th>S.NO</th>
+                                <th>Feature Name</th>
+                                <th>Icon</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded here via AJAX -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @*     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> *@
+    <script>
+        $(document).ready(function () {
+            debugger;
+            loadStaycationFeature(); // Load Data when Page Loads
+
+        });
+
+        let UploadImage = [];
+         let isSubmitting = false;
+          $("#saveBtn").click(async function () {
+
+                // Prevent multiple submissions
+                if (isSubmitting) {
+                    return;
+                }
+                var featureName = $("#FeatureName").val().trim();
+                if(featureName=="")
+                {
+                    alert("Feature Name cannot be empty.");
+                    return;
+                }
+                // await UploadImage(); // Ensure PDFs are uploaded before saving
+                let file;
+                let $fileInput = $('#Icon');
+                let files = $fileInput[0].files;
+                    if (files.length > 0) {
+                     file = files[0];
+                    }
+                let formData = new FormData();
+                formData.append('FeatureId', parseInt($("#FeatureId").val()) || 0);
+                formData.append('FeatureName', $("#FeatureName").val());
+                formData.append('Icon', file);
+                formData.append('Status', true);
+
+                // $.each(files, function (i, file) {
+                // formData.append('files', file);
+                //  });
+
+                let Feature = {  // Use a new variable (avoid using 'Package' which may conflict)
+                    FeatureId: parseInt($("#FeatureId").val()) || 0,
+                    FeatureName: $("#FeatureName").val(),
+                    IconName:  file,
+                    Status: true
+                };
+
+                console.log("Sending Data:", JSON.stringify(Feature)); // Debugging
+                // Lock submission
+                isSubmitting = true;
+                $.ajax({
+                    url: "/Staycation/SaveStaycationFeature",
+                    type: "POST",
+                    async:false,
+                    // dataType: 'json',
+                    // data: Feature,
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        console.log("Response:", response);
+                        if (response.status === "success") {
+                            alert("Staycation Feature Saved successfully!");
+                           loadStaycationFeature();
+                           resetForm();
+                        } else {
+                            alert(response.message);
+                        }
+                        isSubmitting = false;
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error:", error);
+                        alert("An error occurred while saving the Feature.");
+                        isSubmitting = false;
+                    }
+                });
+            });
+
+
+        // Load Package Types
+        function loadStaycationFeature() {
+            $.ajax({
+                url: "/Staycation/GetStaycationFeature",
+                type: "GET",
+                success: function (data) {
+                    var rows = "";
+                    $.each(data, function (index, item) {
+                        rows += `<tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.featureName}</td>
+                                    <td class="w25"><img height="50px" width="50px"  src="https://blueberrydatastorage.blob.core.windows.net/adminpanel/${item.icon}" /></td>
+                                    <td id="cBtn${item.featureId}" style="width: 10%;">
+                                        <button class="${item.status === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}"
+                                        onclick="changeStatus(${item.featureId}, '${item.status}')">
+                                        ${item.status}
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning" onclick="editStaycationFeature(${item.featureId})">Edit</button>
+                                    </td>
+                                </tr>`;
+                    });
+                    $("#staycationFeature tbody").html(rows);
+                }
+            });
+        }
+
+        // Edit Package Type
+        function editStaycationFeature(id) {
+            $.ajax({
+                url: "/Staycation/GetStaycationFeatureById?id=" + id,
+                type: "GET",
+                success: function (data) {
+                    $("#FeatureId").val(data.data.featureId);
+                    $("#FeatureName").val(data.data.featureName);
+                    $("#saveBtn").text("Update");
+                }
+            });
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#FeatureId").val("");
+            $("#FeatureName").val("");
+            $("#saveBtn").text("Save");
+            $('#Icon').val("");
+        }
+        function changeStatus(Id, currentStatus) {
+            // Convert string status to boolean
+            const newStatus = currentStatus === "Active" ? false : true;
+            const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this Staycation Feature?`;
+
+            if (!confirm(msg)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Staycation/UpdateStaycationFeatureStatus',
+                type: 'POST',
+                data: { Id: Id, NewStatus: newStatus },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") {
+                        updateStatusInDOM(Id, newStatus);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating the staycation Type status.');
+                }
+            });
+        }
+        function updateStatusInDOM(staycationId, newStatus)
+        {
+            const statusElement = document.getElementById(`cBtn${staycationId}`);
+            const newStatusText = newStatus ? 'Active' : 'In-Active';
+
+            statusElement.innerHTML = `<button class="${newStatusText === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${staycationId}, '${newStatusText}')">${newStatusText}</button>`;
+        }
+    </script>
+}

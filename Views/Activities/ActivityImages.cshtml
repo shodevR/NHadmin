@@ -1,0 +1,513 @@
+﻿@using NHBackendMigration.ViewModel
+@{
+    ViewBag.Title = "Activity Images";
+    var activityId = ViewBag.ActivityId;
+    var ActivityImages = ViewBag.ActivityImages as List<ActivitiesImagesDTO>;
+}
+
+<style>
+    #myModal1, #myModalEditText {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    body.modal-open {
+        overflow: hidden;
+    }
+
+    .modal-content {
+        border: 1px solid #626262 !important;
+        margin-top: 20%;
+    }
+
+    .btn-danger {
+        border-color: #ff0014 !important;
+        background-color: #ff0014 !important;
+        transition: all .2sease-in-out;
+    }
+
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        /* justify-content: stretch; */
+        align-items: center;
+        padding: 10px;
+    }
+</style>
+
+<div>
+    <div class="">
+        @if (activityId != 0)
+        {
+            <div class="row" ng-if="isshowtabs">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Activitytabl">
+                        <li role="presentation" class=""><a href="/Activities/ActivityCreate?activityId=@activityId">Basic Details</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityDescription?ActivityId=@activityId">Description</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityIncludes?ActivityId=@activityId">Includes</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityOptions?ActivityId=@activityId">Options</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityTransfers?ActivityId=@activityId">Transfer</a></li>
+                        <li role="presentation" class="active"><a href="/Activities/ActivityImages?ActivityId=@activityId">Images</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityInclusionExclusion?ActivityId=@activityId">Inclusion/Exclusion</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityBuyingPrice?ActivityId=@activityId">Buying Price</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivitySellingPrice?ActivityId=@activityId">Selling Price</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <div>
+                <p class="breadcrumb-header">Images</p> <span style="font-size: 14px; font-weight: 600; position: relative; top: -11px; color: red;">(Please upload images in .AVIF or .WebP format, with a file size under 200KB.)</span>
+            </div>
+            <button class="btn btn-primary" onclick="addImage()">Add Image+</button>
+        </div>
+
+        <div class="row">
+            <!-- Image uplode Modal -->
+            <div id="myModal1" class="" role="dialog">
+                <div class="modal-dialog">
+                    <!-- Modal content-->
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" onclick="closeImage()">&times;</button>
+                            <h4 class="modal-title">Upload Image</h4>
+                        </div>
+                        <div class="modal-body">
+                            <label>Files </label>
+                            <span style="font-size: 13px; font-weight: 600;">(Please upload images in .AVIF or .WebP format, with a file size under 200KB.)</span>
+                            <input type="file" id="FileUpload1" class="form-control" multiple accept="image/*" />
+                            <br>
+                            <label id="alternattextLable">Alternate Text</label>
+                            <input type="text" id="alternattext" class="form-control" autocomplete="off" />
+                            <br>
+                            <table class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Image Name</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td id="imgName"></td>
+                                        <td id="imgStatus"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" id="saveimgbtn" class="btn btn-success" onclick="SaveImage()">Save Image</button>
+                            <button type="button" id="closeImgMBtn" class="btn btn-default" onclick="closeImage()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @* image list  *@
+            <div class="col-md-12">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th class="w5">S.NO</th>
+                            <th class="w15">Image</th>
+                            <th class="w25">Thumbnail/Banner Image</th>
+                            <th class="w25">Alternate Text/Landing page Banner</th>
+                            <th class="w15">Edit/Home page Banner</th>
+                            <th class="w10">Delete</th>
+                        </tr>
+                    </thead>
+                </table>
+
+                <div class="scroll_this">
+                    <table class="table table-striped table-bordered">
+                        <tbody>
+                            @if (ActivityImages != null && ActivityImages.Any())
+                            {
+                                int i = 1;
+                                foreach (var image in ActivityImages)
+                                {
+                                    <tr>
+                                        <td class="w5">@i</td>
+                                        <td class="w15">
+                                            <img height="100" width="100%" src="https://blueberry.azureedge.net/@image.ImagePath" alt="@image.AlternateText" />
+                                        </td>
+                                        <td class="w25">
+                                            <button class="btn @(image.IsFrontImage == 1 ? "btn-success" : "btn-primary")"
+                                                    onclick="setAsFrontImage(@image.ImageId)"
+                                            @(image.IsFrontImage == 1 ? "disabled" : "")>
+                                                @(image.IsFrontImage == 1 ? "Thumbnail" : "Set as Thumbnail")
+                                            </button>
+
+                                            <button class="btn @(image.IsFrontImage == 2 ? "btn-success" : "btn-primary")"
+                                                    onclick="setAsBannerImage(@image.ImageId)"
+                                            @(image.IsFrontImage == 2 ? "disabled" : "")>
+                                                @(image.IsFrontImage == 2 ? "Banner Image" : "Set as Banner")
+                                            </button>
+
+                                            
+
+                                        </td>
+                                        <td class="w25">
+                                            <p>@image.AlternateText</p>
+                                            <button class="btn @(image.IsLandingPageImage == true ? "btn-success" : "btn-primary")"
+                                                    onclick="setAsLandingPageBannerImage(@image.ImageId)"
+                                                    @(image.IsLandingPageImage == true ? "disabled" : "")>
+                                                @(image.IsLandingPageImage == true ? "Landing page Banner" : "Set as Landing page Banner")
+                                            </button>
+                                        </td>
+                                        <td class="w15">
+                                            <button class="btn btn-sm btn-warning" onclick="openEditText(@image.ImageId, '@image.AlternateText')">Add Text</button>
+
+                                            <button class="btn @(image.IsHomeImage == true ? "btn-success" : "btn-primary")"
+                                                    onclick="setAsHomeBannerImage(@image.ImageId)"
+                                                    @(image.IsHomeImage == true ? "disabled" : "")>
+                                                @(image.IsHomeImage == true ? "Home Banner Image" : "Set as Home Banner")
+                                            </button>
+                                        </td>
+                                        <td class="w10">
+                                            <button class="btn btn-danger" onclick="deleteImage(@image.ImageId)">Delete</button>
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center" style="font-size: 18px; font-weight: 700;">
+                                        No Images found...
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @* alternet text update *@
+            <div id="myModalEditText">
+                <div class="modal-dialog">
+                    <!-- Modal content-->
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" onclick="closeEditText()">&times;</button>
+                            <h4 class="modal-title">Edit Alternate Text</h4>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="imageId" />
+                            <label id="alternattextLable1">Alternate Text</label>
+                            <input type="text" id="alternattext1" class="form-control" autocomplete="off" />
+                            <br>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-success" onclick="saveEditText()">Save Text</button>
+                            <button type="button" class="btn btn-default" onclick="closeEditText()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- Row -->
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function addImage() {
+            $('#myModal1').show();
+            $('body').addClass('modal-open');
+        }
+
+        // Function to close the alternate text edit modal
+        function closeEditText()
+        {
+            $('#imageId').val("");
+            $('#alternattext1').val("");
+
+            $('#myModalEditText').hide();
+            $('body').removeClass('modal-open');
+        }
+
+         function closeImage() {
+            $('#alternattextLable').css({
+                'color': '',
+                'font-weight': ''
+            });
+
+            $('#FileUpload1').val('');
+            $('#alternattext').val('');
+            $('#imgName').text('');
+            $('#imgStatus').text('');
+            $('#myModal1').hide();
+            $('body').removeClass('modal-open');
+        }
+
+        function SaveImage() {
+            let $fileInput = $('#FileUpload1');
+            let files = $fileInput[0].files;
+            let formData = new FormData();
+
+            let alternattext = $('#alternattext').val().trim();
+            if (!alternattext) {
+                alert('Please enter alternate text.');
+                $('#alternattextLable').css({
+                    'color': 'red',
+                    'font-weight': '700'
+                });
+                return;
+            }
+
+            formData.append('ActivityId', '@ViewBag.ActivityId');
+            formData.append('AlternateText', alternattext);
+
+            $.each(files, function (i, file) {
+                formData.append('files', file);
+            });
+
+            let $saveBtn = $('#saveimgbtn');
+            let $CloseImgMBtn = $('#closeImgMBtn');
+            let $imgStatus = $('#imgStatus');
+            let $imgName = $('#imgName');
+
+            $saveBtn.prop('disabled', true);
+            $CloseImgMBtn.prop('disabled', true);
+
+            $.ajax({
+                url: '/Activities/UploadActivityImages',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function () {
+                    $imgStatus.text('Uploading...').css('color', 'blue');
+                    let allFileNames = [];
+                    $.each(files, function (i, file) 
+                    {
+                        allFileNames.push(file.name);
+                    });
+                    $imgName.text(allFileNames.join(', '));
+                },
+                success: function (response) 
+                {
+                    setTimeout(function () {
+                        if (response.status === 1)
+                        {
+                            $imgStatus.text('File(s) uploaded successfully!').css('color', 'green');
+                            setTimeout(function () {
+                                closeImage();
+                                location.reload();
+                            }, 500);
+                        } 
+                        else 
+                        {
+                            $imgStatus.text(response.message).css('color', 'red');
+                        }
+                        $saveBtn.prop('disabled', false);
+                        $CloseImgMBtn.prop('disabled', false);
+                    }, 1000);
+                },
+                error: function ()
+                {
+                    $('#alternattextLable').css({
+                        'color': '',
+                        'font-weight': ''
+                    });
+
+                    $imgStatus.text('Something went wrong, please try again!').css('color', 'red');
+                    $saveBtn.prop('disabled', false);
+                    $CloseImgMBtn.prop('disabled', false);
+                }
+            });
+        };
+
+         // Function to open the alternate text edit modal
+        function openEditText(imageId, alternateText)
+        {
+            $('#imageId').val(imageId);
+            $('#alternattext1').val(alternateText);
+            $('#myModalEditText').show();
+            $('body').addClass('modal-open');
+        }
+
+        // Function to close the alternate text edit modal
+        function closeEditText()
+        {
+            $('#imageId').val("");
+            $('#alternattext1').val("");
+
+            $('#myModalEditText').hide();
+            $('body').removeClass('modal-open');
+        }
+
+        // Function to save edited alternate text using AJAX
+        function saveEditText()
+        {
+            let imageId = $('#imageId').val();
+            let alternateText = $('#alternattext1').val().trim();
+            if (!alternateText)
+            {
+                $('#alternattextLable1').css({
+                    'color': 'red',
+                    'font-weight': '700'
+                });
+                alert('Please enter alternate text.');
+                return;
+            }
+            let ActivityId = @ViewBag.ActivityId;
+
+            $.ajax({
+                url: '/Activities/UpdateAlternateText',
+                type: 'POST',
+                data: { ImageId: imageId, AlternateText: alternateText, ActivityId: ActivityId },
+                success: function (response)
+                {
+                    if (response.status === 'success') {
+                        alert(response.message);
+                        closeEditText();
+                        location.reload();
+                    }
+                    else
+                    {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating alternate text');
+                }
+            });
+        }
+
+         // Function to set an image as the banner image
+        function setAsBannerImage(imageId)
+        {
+            if (!confirm('Are you sure you want to set this as the Banner Image?')) return;
+
+            let ActivityId = @ViewBag.ActivityId; // Added missing packageId
+
+            $.ajax({
+                url: '/Activities/ImageAction',
+                type: 'POST',
+                data: { ImageId: imageId, ImageAction: 'BANNERIMAGE', ActivityId: ActivityId },
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") location.reload();
+                },
+                error: function ()
+                {
+                    alert('An error occurred while setting the banner image.');
+                }
+            });
+        }
+        function setAsHomeBannerImage(imageId)
+        {
+            if (!confirm('Are you sure you want to set this as the Home page Banner Image?')) return;
+
+            let ActivityId = @ViewBag.ActivityId; // Added missing packageId
+
+            $.ajax({
+                url: '/Activities/ImageAction2',
+                type: 'POST',
+                data: { ImageId: imageId, ImageAction: 'HOMEBANNERIMAGE', ActivityId: ActivityId },
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") location.reload();
+                },
+                error: function ()
+                {
+                    alert('An error occurred while setting the banner image.');
+                }
+            });
+        }
+
+
+        function setAsLandingPageBannerImage(imageId)
+        {
+            if (!confirm('Are you sure you want to set this as the Landing Page Banner Image?')) return;
+
+            let ActivityId = @ViewBag.ActivityId; // Added missing packageId
+
+            $.ajax({
+                url: '/Activities/ImageAction3',
+                type: 'POST',
+                data: { ImageId: imageId, ImageAction: 'LANDINGBANNERIMAGE', ActivityId: ActivityId },
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") location.reload();
+                },
+                error: function ()
+                {
+                    alert('An error occurred while setting the banner image.');
+                }
+            });
+        }
+
+        // Function to set an image as the front image
+        function setAsFrontImage(imageId)
+        {
+            if (!confirm('Are you sure you want to set this as the Thumbnail Image?')) return;
+
+            let ActivityId = @ViewBag.ActivityId;
+
+            $.ajax({
+                url: '/Activities/ImageAction',
+                type: 'POST',
+                data: { ImageId: imageId, ImageAction: 'FRONTIMAGE', ActivityId: ActivityId },
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") location.reload();
+                },
+                error: function () {
+                    alert('An error occurred while setting the front image.');
+                }
+            });
+        }
+
+         // Function to delete an image
+        function deleteImage(imageId)
+        {
+            if (!confirm('Are you sure you want to delete this image?')) return;
+
+            let ActivityId = @ViewBag.ActivityId;
+
+            $.ajax({
+                url: '/Activities/ImageAction',
+                type: 'POST',
+                data: { ImageId: imageId, ImageAction: 'DELETE', ActivityId: ActivityId },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") location.reload();
+                },
+                error: function () {
+                    alert('An error occurred while deleting the image.');
+                }
+            });
+        }
+
+    </script>
+}

@@ -1,0 +1,212 @@
+﻿@using NHBackendMigration.Constant
+@model BannerImageApp
+
+@{
+	ViewData["Title"] = Model.Id == 0 ? "Add Banner Image" : "Edit Banner Image";
+	var bannerTypes = Enum.GetValues(typeof(BannerType)).Cast<BannerType>();
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="AddBannerImageApp" method="post" enctype="multipart/form-data">
+	<input type="hidden" asp-for="Id" />
+
+	<div class="form-group col-md-6">
+		<label asp-for="CountryEnum" class="control-label">Country Origin</label>
+		<select asp-for="CountryEnum" class="form-control" id="CountryEnum" asp-items="ViewBag.CountryEnum"></select>
+		<span asp-validation-for="CountryEnum" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="Module" class="control-label">Module</label>
+		<select asp-for="Module" class="form-control" id="Module">
+			<option value="0">All</option>
+			@foreach (var type in bannerTypes)
+			{
+				<option value="@((int)type)">@type</option>
+			}
+		</select>
+		<span asp-validation-for="Module" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="BannerImageFile" class="control-label">Banner Image</label>
+		<input type="file" asp-for="BannerImageFile" class="form-control" />
+		<span asp-validation-for="BannerImageFile" class="text-danger"></span>
+
+		@if (!string.IsNullOrEmpty(Model.BannerImageURL))
+		{
+			<img src='@("https://blueberrydatastorage.blob.core.windows.net/"+Model.BannerImageURL)' alt="Current Banner" style="width: 100px; height: auto; margin-top: 10px;" />
+		}
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="BannerImageAlt" class="control-label">Banner Image Alt</label>
+		<input asp-for="BannerImageAlt" class="form-control" id="BannerImageAlt" />
+		<span asp-validation-for="BannerImageAlt" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="RedirectionModule" class="control-label">Redirection Module</label>
+		<select asp-for="RedirectionModule" class="form-control" id="RedirectionModule">
+			<option value="">Select Redirection Module</option>
+			@foreach (var type in bannerTypes)
+			{
+				<option value="@((int)type)">@type</option>
+			}
+		</select>
+		<span asp-validation-for="RedirectionModule" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="RedirectionTo" class="control-label">Redirection To</label>
+		<select asp-for="RedirectionTo" class="form-control" id="RedirectionTo">
+			<option>Select Redirection To</option>
+			<option value="Listing">Listing</option>
+			<option value="Landing">Landing</option>
+			<option value="Details">Details</option>
+		</select>
+		<span asp-validation-for="RedirectionTo" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="TypeId" class="control-label">TypeId</label>
+		<input asp-for="TypeId" class="form-control" id="TypeId" />
+		<span asp-validation-for="TypeId" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="CountryId" class="control-label">Country</label>
+		<select asp-for="CountryId" class="form-control" id="CountryId">
+			<option value="0">Select Country</option>
+			@foreach (var country in ViewBag.CountryList)
+			{
+				<option value="@country.ID">@country.Name</option>
+			}
+		</select>
+		<span asp-validation-for="CountryId" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="CityId" class="control-label">City</label>
+		<select asp-for="CityId" class="form-control" id="CityId">
+			<option value="0">Select City</option>
+		</select>
+		<span asp-validation-for="CityId" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="Url" class="control-label">Url</label>
+		<input asp-for="Url" class="form-control" id="Url" />
+		<span asp-validation-for="Url" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="Slug" class="control-label">Slug</label>
+		<input asp-for="Slug" class="form-control" id="Slug" />
+		<span asp-validation-for="Slug" class="text-danger"></span>
+	</div>
+
+	<div class="form-group col-md-6">
+		<label asp-for="IsActive" class="control-label">Status</label>
+		<select asp-for="IsActive" class="form-control" id="IsActive">
+			<option value="">-- Select Status --</option>
+			<option value="true">Active</option>
+			<option value="false">Inactive</option>
+		</select>
+		<span asp-validation-for="IsActive" class="text-danger"></span>
+	</div>
+
+	<div class="form-group mt-3 col-md-12 text-right">
+		<button type="submit" class="btn btn-success" id="saveBtn">Save</button>
+		<a asp-action="GetBannerImagesApp" class="btn btn-secondary">Cancel</a>
+	</div>
+</form>
+
+@section Scripts {
+	@await Html.PartialAsync("_ValidationScriptsPartial")
+
+	<script>
+		$(document).ready(function () {
+			var redirectionModule = $('#RedirectionModule').val();
+			$('#CountryId').change(function () {
+			const countryId = $(this).val();
+			redirectionModule = $('#RedirectionModule').val();
+				if (!redirectionModule) {
+					alert("Please select a redirection module.");
+					return;
+				}
+			loadCitiesByCountryId(countryId,"",redirectionModule);
+		});
+		loadCitiesByCountryId(@Model?.CountryId, '@Model?.CityId', redirectionModule);
+		});
+
+			function loadCitiesByCountryId(countryId, selectedCityId = "", module) {
+			const cityDropdown = document.getElementById("CityId");
+			// Clear previous cities
+			cityDropdown.innerHTML = '<option value="0">Select City</option>';
+
+			if (countryId) {
+				fetch(`/common/GetCitiesByCountryIdAndModule?countryId=${countryId}&module=${module}`)
+					.then(response => response.json())
+					.then(data => {
+						if (data && Array.isArray(data.data)) {
+							data.data.forEach(city => {
+								const option = document.createElement("option");
+								option.value = city.id;
+								option.textContent = city.name;
+
+								// Preselect city if it matches
+								if (city.id == selectedCityId) {
+									option.selected = true;
+								}
+
+								cityDropdown.appendChild(option);
+							});
+						}
+					})
+					.catch(() => {
+						alert("Error loading cities.");
+					});
+			}
+		}
+
+
+			$('#saveBtn').on('click', function (e) {
+				e.preventDefault();
+
+				var isNew = $('#Id').val() == 0;
+				var fileInput = $('#BannerImageFile').val();
+				var country = $('#CountryEnum').val();
+				var bannerType = $('#Module').val();
+				var redirectionModule = $('#RedirectionModule').val();
+				var redirectionURL = $('#Url').val();
+				var isActive = $('#IsActive').val();
+
+				if (isNew && fileInput === '') {
+					alert("Banner Image is required.");
+					return;
+				}
+
+				if (!bannerType) {
+					alert("Please select a module.");
+					return;
+				}
+
+				if (!redirectionModule) {
+					alert("Please select a redirection module.");
+					return;
+				}
+
+				if (isActive === '' || isActive === null) {
+					alert("Please select active status.");
+					return;
+				}
+
+				if (confirm("Are you sure you want to save this banner image?")) {
+					$(this).prop('disabled', true);
+					$(this).closest('form').submit();
+				}
+			});
+	</script>
+}

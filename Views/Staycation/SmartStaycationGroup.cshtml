@@ -1,0 +1,142 @@
+﻿@model IEnumerable<SmartStaycationGroup>
+
+@{
+    var mode = ViewBag.Mode as string ?? "Create";
+    var edit = ViewBag.EditItem as SmartStaycationGroup;
+
+    bool isChecked = true;          // default for create
+    if (edit != null) isChecked = edit.IsActive;
+
+    int page = ViewBag.Page;
+    int totalPages = ViewBag.TotalPages;
+}
+
+<div class="container mt-4">
+
+    <h3 class="mb-3">Staycation Group</h3>
+
+    <!-- Create / Edit Form -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+
+            <form asp-action="SaveSmartStaycationGroup" method="post" enctype="multipart/form-data">
+
+                <input type="hidden" name="Id" value="@(edit?.Id ?? 0)" />
+
+                <div class="row">
+
+                    <!-- Name -->
+                    <div class="col-md-4 mb-3">
+                        <label>Name</label>
+                        <input name="Name" class="form-control" required
+                               value="@(edit?.Name)" />
+                    </div>
+
+                    <!-- Alt Text -->
+                    <div class="col-md-4 mb-3">
+                        <label>Alt Text</label>
+                        <input name="AltText" class="form-control"
+                               value="@(edit?.AltText)" />
+                    </div>
+
+                    <!-- Web Image -->
+                    <div class="col-md-4 mb-3">
+                        <label>Web Image</label>
+                        <input type="file" name="WebImageFile" class="form-control" />
+
+                        @if (edit != null && !string.IsNullOrEmpty(edit.WebImage))
+                        {
+                            <img src="@edit.WebImage" width="60" />
+                        }
+                    </div>
+
+                    <!-- Mobile Image -->
+                    <div class="col-md-4 mb-3">
+                        <label>Mobile Image</label>
+                        <input type="file" name="MobileImageFile" class="form-control" />
+
+                        @if (edit != null && !string.IsNullOrEmpty(edit.MobileImage))
+                        {
+                            <img src="@edit.MobileImage" width="60" />
+                        }
+                    </div>
+
+                    <!-- IsActive -->
+                    <div class="col-md-2 mb-3">
+                        <label>Active</label><br />
+
+                        <input type="hidden" name="IsActiveHidden" value="false" />
+
+                        <input type="checkbox"
+                               name="IsActive"
+                               value="true"
+                               @(isChecked ? "checked" : "") />
+                    </div>
+
+                    <!-- Button -->
+                    <div class="col-md-3 d-flex align-items-end mb-3">
+                        <button class="btn btn-primary w-100">@mode</button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- List Table -->
+    <table class="table table-bordered table-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Alt</th>
+                <th>Web Image</th>
+                <th>Mobile Image</th>
+                <th>Status</th>
+                <th style="width:150px;">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.AltText</td>
+                    <td><img src="@item.WebImage" width="60" /></td>
+                    <td><img src="@item.MobileImage" width="60" /></td>
+                    <td>@(item.IsActive ? "Active" : "Inactive")</td>
+
+                    <td>
+                        <a asp-action="EditSmartStaycationGroup"
+                           asp-route-id="@item.Id"
+                           class="btn btn-sm btn-warning">Edit</a>
+
+                        <a asp-action="DeleteSmartStaycationGroup"
+                           asp-route-id="@item.Id"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Deactivate this group?');">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <nav>
+        <ul class="pagination">
+
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <a class="page-link" href="?page=@i">@i</a>
+                </li>
+            }
+
+        </ul>
+    </nav>
+
+</div>

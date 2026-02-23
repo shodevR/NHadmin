@@ -1,0 +1,359 @@
+﻿@{
+	ViewBag.Title = "Description";
+}
+<style>
+	.slider-container {
+		width: 100%;
+		overflow: hidden;
+		position: relative;
+	}
+
+	.slides {
+		display: flex;
+		transition: transform 0.5s ease-in-out;
+	}
+
+	.slide {
+		min-width: 100%;
+		box-sizing: border-box;
+	}
+	.nav-pills li a {
+		color: black; 
+		padding: 10px 15px;
+		border-radius: 5px;
+		transition: all 0.3s ease-in-out;
+	}
+		.nav-pills li a:hover {
+			background-color: navy !important;
+			color: white !important;
+		}
+	.nav-pills li.active a {
+		background-color: navy !important;
+		color: white !important;
+	}
+	.scrollable-container {
+		height: 300px;
+		overflow-y: auto;
+		overflow-x: hidden;
+		padding: 10px;
+		border: 1px solid #ddd;
+		background: #f8f9fa;
+	}
+		.scrollable-container label {
+			font-weight: bold;
+			margin-top: 10px;
+		}
+
+		.scrollable-container textarea {
+			width: 100%;
+			min-height: 100px;
+			margin-bottom: 10px;
+			resize: vertical;
+		}
+
+    html.swal2-shown, body.swal2-shown {
+        height: 100% !important;
+        overflow: hidden !important;
+        padding-right: 0 !important;
+    }
+
+</style>
+<div id="main-wrapper">
+	<div class="container">
+		<div class="row">
+			<div class="row" id="visa-tabs">
+				<div class="col-md-12">
+					<ul class="nav nav-pills" role="tablist" id="tourtabl">
+						<li role="presentation"><a href="/Visa/Create?visaid=@ViewBag.VisaId">Basic Details</a></li>
+						<li role="presentation" class="active"><a href="/Visa/Description?visaid=@ViewBag.VisaId">Description</a></li>
+						<li role="presentation"><a href="/Visa/FAQ?visaid=@ViewBag.VisaId" id="">FAQs</a></li>
+						<li role="presentation"><a href="/Visa/Image?visaid=@ViewBag.VisaId">Images</a></li>
+						<li role="presentation"><a href="/Visa/Options?visaid=@ViewBag.VisaId">Options</a></li>
+						<li role="presentation"><a href="/Visa/Price?visaid=@ViewBag.VisaId">Price</a></li>
+                        <li role="presentation"><a href="/Visa/VisaFacilityMap?visaid=@ViewBag.VisaId" id="mapFacilityTab">Map Facilities</a></li>
+					</ul>
+					<br>
+				</div>
+			</div>
+			<div class="page-title">
+				<h3 class="breadcrumb-header">Description</h3>
+			</div>
+
+			<div class="scrollable-container">
+			<div class="row">
+				<div class="col-md-12">
+					<label>Our Description</label>
+					<textarea id="fulldescription"></textarea>
+				</div>
+				<div class="col-md-12">
+					<label>Eligibility Criteria</label>
+
+					<textarea id="Eligibility"></textarea>
+				</div>
+				<div class="col-md-12">
+					<label>Visa Documents</label>
+
+					<textarea id="Documents"></textarea>
+				</div>
+				<div class="col-md-12">
+					<label>Terms & Conditions</label>
+
+					<textarea id="Terms"></textarea>
+				</div>
+				<div class="col-md-12">
+					<label>Next HoliDays Assistance</label>
+
+					<textarea id="HoliDays"></textarea>
+				</div>
+				<div class="col-md-12">
+					<label>Special Note</label>
+
+					<textarea id="Note"></textarea>
+				</div>
+				
+
+				
+			</div>
+			</div>
+			<br /><br />
+			<div id="descriptionsContainer"></div>
+			<div class="col-md-12">
+				<br>
+				<button class="btn btn-success" id="addDescription">Add New Description +</button>
+                <button class="btn btn-primary" id="saveButton">Save 💾</button>
+			</div>
+		</div>
+	</div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+        let visaId = getParameterByName("visaid");
+        let descriptions = [];
+
+        if (visaId) {
+            fetchVisaDescription(visaId);
+        }
+
+        function fetchVisaDescription(visaId) {
+            $.get('/Visa/GetVisaDescription?visaId=' + visaId, function (result) {
+                if (result) {
+                    $("#fulldescription").summernote('code', result.visaDetails.fullDescription);
+                    $("#Eligibility").summernote('code', result.visaDetails.eligiblitytext);
+                    $("#Documents").summernote('code', result.visaDetails.visadocs);
+                    $("#Terms").summernote('code', result.visaDetails.termsConditions);
+                    $("#HoliDays").summernote('code', result.visaDetails.holidayassit);
+                    $("#Note").summernote('code', result.visaDetails.specialnotes);
+
+                    descriptions = (result.extraDescriptions || []).map(item => {
+                        item.isNew = false;
+                        return item;
+                    });
+                    renderDescriptions();
+                }
+            });
+        }
+
+        function renderDescriptions() {
+            let container = $("#descriptionsContainer");
+            let scrollTop = container.scrollTop();
+            container.empty();
+
+            descriptions.forEach((desc, index) => {
+                appendDescription(desc, index);
+            });
+
+            setTimeout(() => {
+                container.scrollTop(scrollTop);
+            }, 10);
+        }
+
+        function appendDescription(desc, index) {
+            let isExisting = !desc.isNew;
+            let uniqueId = isExisting ? desc.id : (desc.tempId || (desc.tempId = Date.now()));
+
+            let descriptionHtml = `
+                <div class="row description-item" data-id="${uniqueId}">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control description-name" value="${desc.descriptionName || ''}" placeholder="Enter Description Name" />
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-${isExisting ? 'danger' : 'warning'} remove-description" data-id="${uniqueId}">
+                            ${isExisting ? 'Delete 🗑️' : 'Remove ❌'}
+                        </button>
+                    </div>
+                    <div class="col-md-12">
+                        <br>
+                        <textarea class="customdescription" id="customdescription${uniqueId}"></textarea>
+                    </div>
+                </div>
+            `;
+
+            $("#descriptionsContainer").append(descriptionHtml);
+
+            setTimeout(() => {
+                $("#customdescription" + uniqueId).summernote();
+                $("#customdescription" + uniqueId).summernote('code', desc.description || '');
+            }, 10);
+        }
+
+        $("#addDescription").on("click", function () {
+            $("#descriptionsContainer .description-item").each(function () {
+                let dataId = Number($(this).data("id"));
+                let name = $(this).find("input.description-name").val()?.trim() || '';
+                let descContent = $(this).find("textarea.customdescription").summernote('code') || '';
+                let index = descriptions.findIndex(item => {
+                    let id = item.isNew ? Number(item.tempId) : Number(item.id);
+                    return id === dataId;
+                });
+                if (index !== -1) {
+                    descriptions[index].descriptionName = name;
+                    descriptions[index].description = descContent;
+                }
+            });
+
+            descriptions.push({
+                DescriptionId: 0,
+                descriptionName: '',
+                description: '',
+                statusFlag: true,
+                isNew: true
+            });
+
+            renderDescriptions();
+        });
+
+        $(document).on("click", ".remove-description", function () {
+            let descriptionId = Number($(this).data("id"));
+
+            let index = descriptions.findIndex(item => {
+                let id = item.isNew ? Number(item.tempId) : Number(item.id);
+                return id === descriptionId;
+            });
+
+            if (index !== -1) {
+                if (!descriptions[index].isNew) {
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "This will permanently delete the description.",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, delete it!',
+                        cancelButtonText: 'Cancel'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: "/Visa/DeleteDescription",
+                                type: "POST",
+                                data: { id: descriptionId },
+                                success: function (response) {
+                                    if (response.status === 1) {
+                                        Swal.fire('Deleted!', response.message, 'success');
+                                        descriptions.splice(index, 1);
+                                        $(`.description-item[data-id="${descriptionId}"]`).remove();
+                                    } else {
+                                        Swal.fire('Error!', response.message, 'error');
+                                    }
+                                },
+                                error: function () {
+                                    Swal.fire('Error', 'Failed to delete description.', 'error');
+                                }
+                            });
+                        }
+                    });
+                } else {
+                    descriptions.splice(index, 1);
+                    $(`.description-item[data-id="${descriptionId}"]`).remove();
+                }
+            }
+        });
+
+         $("#saveButton").on("click", function () {
+        $(this).prop("disabled", true);
+        let isValid = true;
+
+        $("#descriptionsContainer .description-item").each(function () {
+            let dataId = Number($(this).data("id"));
+            let name = $(this).find("input.description-name").val()?.trim() || '';
+            let descContent = $(this).find("textarea.customdescription").summernote('code') || '';
+            let index = descriptions.findIndex(item => {
+                let id = item.isNew ? Number(item.tempId) : Number(item.id);
+                return id === dataId;
+            });
+            if (index !== -1) {
+                descriptions[index].descriptionName = name;
+                descriptions[index].description = descContent;
+                if (!name || !descContent.trim() || descContent.replace(/^(<br\s*\/?>|\s+)*$/g, '') === '') {
+                    Swal.fire('Validation Error', `Please fill out both Description Name and Description for item ${index + 1}`, 'warning');
+                    isValid = false;
+                    return false;
+                }
+            }
+        });
+
+        if (!isValid) {
+            $(this).prop("disabled", false);
+            return;
+        }
+
+         let data = {
+        VisaId: visaId,
+        FullDescription: $("#fulldescription").summernote("code") || "",
+        Eligiblitytext: $("#Eligibility").summernote("code") || "",
+        Holidayassit: $("#HoliDays").summernote("code") || "",
+        specialnotes: $("#Note").summernote("code") || "",
+        TermsConditions: $("#Terms").summernote("code") || "",
+        Visadocs: $("#Documents").summernote("code") || "",
+        data: descriptions
+            .filter(item => item.statusFlag === true)
+            .map(item => ({
+                DescriptionId: item.isNew ? 0 : (item.id || 0),
+                DescriptionName: item.descriptionName || "",
+                Description: item.description || "",
+                DescriptionEntVisaId: item.descriptionEntVisaId || 0,
+                StatusFlag: item.statusFlag
+            }))
+    };
+
+
+        $.post('/Visa/SaveVisaDescription', data, function (response) {
+            Swal.fire({
+                title: response.status === 1 ? 'Success' : 'Error',
+                text: response.message,
+                icon: response.status === 1 ? 'success' : 'error'
+            }).then(() => {
+                if (response.status == 1) {
+                    window.location.reload();
+                }
+            });
+            $("#saveButton").prop("disabled", false);
+        }).fail(function () {
+            Swal.fire('Error', 'An error occurred while saving.', 'error');
+            $("#saveButton").prop("disabled", false);
+        });
+    });
+
+
+        function getParameterByName(name) {
+            let url = window.location.href;
+            name = name.replace(/[\[\]]/g, '\\$&');
+            let regex = new RegExp('[?&]' + name + '(=([^&#]*)|&|#|$)');
+            let results = regex.exec(url);
+            return results ? decodeURIComponent(results[2].replace(/\+/g, ' ')) : '';
+        }
+
+        // var urlParams = new URLSearchParams(window.location.search);
+        // var visaid = urlParams.get('visaid');
+        // if (visaid) {
+        //     $("#descriptionTab").attr("href", "/Visa/Description?visaid=" + visaid);
+        //     $("#imagesTab").attr("href", "/Visa/Images?visaid=" + visaid);
+        //     $("#optionsTab").attr("href", "/Visa/Options?visaid=" + visaid);
+        //     $("#priceTab").attr("href", "/Visa/Price?visaid=" + visaid);
+        // }
+    });
+</script>
+
+
+

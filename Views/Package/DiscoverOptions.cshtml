@@ -1,0 +1,340 @@
+﻿@using NHBackendMigration.Constant
+@model DiscoverOpt
+<div id="main-wrapper">
+    <div class="col-md-3">
+        <label>Section Module</label>
+        <select class="form-control" id="sectionModule" name="sectionModule" onchange="toggleFormFields()">
+            <option value="0">Select Module</option>
+            <option value="1">Holiday</option>
+            <option value="2">Activity</option>
+            <option value="3">Staycation</option>
+            <option value="4">Visa</option>
+            <option value="5">Hotel</option>
+        </select>
+    </div>
+
+    <div id="formFields" style="display: none;">
+        <div class="col-md-3">
+            <label>Name</label>
+            <input type="text" class="form-control" id="name" name="name" placeholder="Enter Name">
+        </div>
+
+        <div class="col-md-3">
+            <label>Slug</label>
+            <input type="text" class="form-control" id="slug" name="slug" placeholder="Enter Slug">
+        </div>
+
+        <div class="col-md-3">
+            <label>Country</label>
+            <select class="form-control" id="countryId" name="CountryId" onchange="fetchCities()">
+                <option value="0">Select Country</option>
+                @foreach (var country in ViewBag.CountryList)
+                {
+                    <option value="@country.ID">@country.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>City</label>
+            <select class="form-control" id="city" name="CityId">
+                <option value="0">Select City</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="control-label">Country Origin</label>
+            <select class="form-control" id="countryOrigin" name="CountryEnum">
+                <option value="">Select Origin</option>
+                @foreach (var type in ViewBag.CountryEnum)
+                {
+                    <option value="@type.Value" selected="@(Model?.CountryEnum == (CountryOriginEnum)Enum.Parse(typeof(CountryOriginEnum), type.Value) ? "selected" : null)">
+                        @type.Text
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label>Is Active</label>
+            <input type="checkbox" id="isActive">
+        </div>
+
+        <div class="col-md-3 mt-4">
+            <button class="btn btn-success" onclick="saveData()">Save</button>
+        </div>
+    </div>
+
+    <table class="table mt-4">
+        <thead>
+            <tr>
+                <th>Section Module</th>
+                <th>Name</th>
+                <th>Slug</th>
+                <th>Country</th>
+                <th>City</th>
+                <th>Is Active</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="dataTable"></tbody>
+    </table>
+</div>
+<input id="hiddenId" type="hidden" />
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    var countryList = @Html.Raw(Json.Serialize(ViewBag.CountryList))
+    console.log("countryList conty",countryList);
+    var citylist = @Html.Raw(Json.Serialize(ViewBag.AllCityMappings))
+    console.log("AllCityMappings",citylist);
+
+
+    function fetchCities() {
+        debugger;
+        var countryId = $("#countryId").val();
+        var selectedModule = $("#sectionModule").val(); // Get the selected module value
+
+        if (countryId == "0") {
+            $("#city").empty().append('<option value="0">Select City</option>');
+            return;
+        }
+
+        // Determine URL based on selected module
+        var url = "/Package/GetCitiesByCountryId"; // Default URL
+        if (selectedModule == "2") { // Activity
+            url = "/Activities/GetCitiesByCountryId";
+        } else if (selectedModule == "3") 
+        { //Staycation
+            url = "/Staycation/GetCitiesByCountryId";
+        }else if(selectedModule=="5"){
+            url="/Hotel/GetCitiesByCountryId";
+        }
+
+        $.ajax({
+            url: url,
+            type: "GET",
+            data: { countryId: countryId },
+            dataType: "json",
+            success: function (data) {
+                    var cityDataStr = JSON.stringify(data, null, 2); // Indented string
+                     console.log("CityData for Notepad:\n" + cityDataStr);
+                var cityDropdown = $("#city");
+                cityDropdown.empty().append('<option value="0">Select City</option>');
+                $.each(data, function (index, city) {
+                    cityDropdown.append('<option value="' + city.cityId + '">' + city.cityName + '</option>');
+                });
+            },
+            error: function (error) {
+                console.log("Error fetching cities:", error);
+            }
+        });
+    }
+
+
+    // function toggleFormFields() {
+    //     var moduleValue = $("#sectionModule").val();
+    //     $("#formFields").toggle(moduleValue != "0");
+    // }
+    function toggleFormFields() {
+        var moduleValue = $("#sectionModule").val();
+        $("#formFields").toggle(moduleValue != "0");
+            $("#name").val('');
+           $("#slug").val('');
+               $("#isActive").uniform('destroy');
+    $("#isActive").prop("checked", false);
+    $("#isActive").uniform();
+        // Hide Country & City when Visa is selected
+        if (moduleValue == "4") { // Visa selected
+            $("#countryId").closest(".col-md-3").hide();
+            $("#city").closest(".col-md-3").hide();
+        } else 
+        {
+            $("#countryId").closest(".col-md-3").show();
+            $("#city").closest(".col-md-3").show();
+        }
+    }
+
+
+         var isSaving = false;
+
+    function saveData() {
+        if (isSaving) return; // Prevent double click or repeated calls
+        isSaving = true;
+        $("#saveBtn").prop("disabled", true); // Disable button to prevent rapid clicks
+
+        var name = $("#name").val().trim();
+        var slug = $("#slug").val().trim();
+        var countryId = $("#countryId").val();
+        var cityId = $("#city").val();
+
+        // Validate inputs
+        if (!name || !slug) {
+            alert("Please enter both Name and Slug before saving.");
+            resetSaveButton();
+            return;
+        }
+        if ($("#sectionModule").val() != "4")
+        {
+        if (!countryId || countryId === "0") {
+            alert("Please select Country before saving.");
+            resetSaveButton();
+            return;
+        }
+        }
+
+        // Build model for backend
+        var model = {
+            Id: $("#hiddenId").val() || 0,
+            SectionModule: $("#sectionModule").val(),
+            Name: name,
+            Slug: slug,
+            CountryId: countryId,
+            CityId: cityId,
+            CountryEnum: $("#countryOrigin").val(),
+            IsActive: $("#isActive").is(":checked")
+        };
+
+        // AJAX request to save
+        $.ajax({
+            url: "/Package/SaveDisc",
+            type: "POST",
+            dataType: 'json',
+            data: model,
+            success: function (response) {
+                alert(response.message);
+                if (response.status === "success") {
+                    loadData();
+                    resetForm();
+                }
+                resetSaveButton();
+            },
+            error: function (error) {
+                console.error("Error saving data:", error);
+                alert("Something went wrong while saving. Please try again.");
+                resetSaveButton();
+            }
+        });
+    }
+
+    // Re-enable save button and reset flag
+    function resetSaveButton() {
+        isSaving = false;
+        $("#saveBtn").prop("disabled", false);
+    }
+
+    function deleteData(id) {
+        if (confirm("Are you sure?")) {
+            $.post("/Package/Delete", { id: id }, function (response) {
+                console.log("Delete response",response);
+                alert(response.message);
+                loadData();
+            });
+        }
+    }
+       function loadData() {
+        var sectionModule = $("#sectionModule").val(); // Get selected enum value
+         $("#city").empty().append('<option value="0">Select City</option>');
+        $.getJSON("/Package/DiscList", { sectionModule: sectionModule }, function (data) {
+            if (!Array.isArray(data.discoverOptions)) {
+                console.error("discoverOptions is not an array!", data);
+                return;
+            }
+
+            console.log("pageOffset loadData data", data);
+            var rows = "";
+
+            // Optionally update allCityMappings for other use
+            allCityMappings = data.allCityMappings;
+
+            $.each(data.discoverOptions, function (index, item) {
+                let sectionModuleText = getSectionModuleText(item.sectionModule);
+
+                rows += `<tr>
+                    <td>${sectionModuleText}</td>
+                    <td>${item.name || "N/A"}</td>
+                    <td>${item.slug || "N/A"}</td>
+                    <td>${getCountryNameById(item.countryId)}</td>
+                    <td>${item.cityName || "N/A"}</td>
+                    <td>${item.isActive ? "Yes" : "No"}</td>
+                    <td>
+                        <button onclick="editData(${item.id})" class="btn btn-primary">Edit</button>
+                        <button onclick="deleteData(${item.id})" class="btn btn-danger">Delete</button>
+                    </td>
+                </tr>`;
+            });
+
+            $("#dataTable").html(rows);
+            if( $("#countryId").val()!="0")
+            {
+                fetchCities();
+            }
+        }).fail(function (error) {
+            console.error("Error loading data:", error);
+        });
+    }
+
+
+    // Reload data when SectionModule is changed
+    $("#sectionModule").on("change", function () {
+        loadData(); // Fetch data for the selected SectionModule
+    });
+
+
+    function getSectionModuleText(value) {
+        switch (parseInt(value)) {
+            case 1: return "Holiday";
+            case 2: return "Activity";
+            case 3: return "Staycation";
+            case 4: return "Visa";
+            case 5: return "Hotel";
+            default: return "Unknown";
+        }
+    }
+
+    function editData(id) {
+    $.getJSON(`/Package/GetById/${id}`, function (data) {
+        console.log("Fetched Data:", data); // Debugging
+
+        if (data) {
+            $("#hiddenId").val(data.id);
+            $("#sectionModule").val(data.sectionModule).trigger("change");
+                $("#name").val(data.name);
+                $("#slug").val(data.slug);
+                $("#countryOrigin").val(data.countryEnum);
+                $("#countryId").val(data.countryId).trigger("change");
+
+                setTimeout(function () {
+                    $("#city").val(data.cityId);
+                }, 500);
+
+                console.log("Setting isActive:", data.isActive); // Debug
+                $("#isActive").uniform('destroy');
+                $("#isActive").prop("checked", data.isActive === true || data.isActive === "true");
+                $("#isActive").uniform();
+            } else {
+                alert("Error fetching data.");
+            }
+        }).fail(function (error) {
+            console.error("Error fetching data:", error);
+        });
+    }
+
+
+    function resetForm() {
+        $("#hiddenId").val("");
+        $("#name").val("");
+        $("#slug").val("");
+        $("#countryId").val("0").trigger("change");
+        $("#city").val("0");
+        $("#isActive").uniform('destroy');
+        $("#isActive").prop("checked", false);
+        $("#isActive").uniform();
+    }
+        function getCountryNameById(id) {
+        var country = countryList.find(c => c.id == parseInt(id));
+        return country ? country.name : "N/A";
+    }
+
+    $(document).ready(function () {
+        loadData();
+    });
+</script>

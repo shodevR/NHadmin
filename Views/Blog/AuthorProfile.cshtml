@@ -1,0 +1,338 @@
+﻿@{
+	Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewBag.Title = "Author Profile Master";
+}
+<style>
+	.custom-file-input {
+		color: transparent;
+	}
+
+	.table .btn-group {
+		position: absolute !important;
+		display: inline-block;
+		vertical-align: middle;
+	}
+
+	.custom-file-input::-webkit-file-upload-button {
+		visibility: hidden;
+	}
+
+	.custom-file-input::before {
+		content: 'Select Image';
+		color: black;
+		display: inline-block;
+		background: -webkit-linear-gradient(top, #f9f9f9, #e3e3e3);
+		border: 1px solid #999;
+		border-radius: 3px;
+		padding: 5px 8px;
+		outline: none;
+		white-space: nowrap;
+		-webkit-user-select: none;
+		cursor: pointer;
+		text-shadow: 1px 1px #fff;
+		font-weight: 700;
+		font-size: 10pt;
+	}
+
+	.custom-file-input:hover::before {
+		border-color: black;
+	}
+
+	.custom-file-input:active {
+		outline: 0;
+	}
+
+		.custom-file-input:active::before {
+			background: -webkit-linear-gradient(top, #e3e3e3, #f9f9f9);
+		}
+
+	.custom-file-box {
+		height: 200px;
+		width: 100%;
+		padding: 15px;
+		margin-top: 5px;
+		border: 1px solid #8e8e8e;
+		border-radius: 10px;
+	}
+
+	#SlugF{
+		display:none;
+	}
+</style>
+<div class="page-title btnAndTitle">
+	<p class="breadcrumb-header">@ViewData["Title"]</p>
+</div>
+<div class="row">
+
+	<form id="AuthorForm">
+		<div class="col-md-12">
+			<input type="hidden" id="Id" value="0"/>
+			<div class="col-md-3 form-group">
+				<label for="Name">Author Name</label>
+				<input type="text" class="form-control" id="Name" placeholder="Enter Author Name" required autocomplete="off" />
+			</div>
+			<div class="col-md-2 form-group" id="SlugF">
+				<label for="Name">Author Slug</label>
+				<input type="text" class="form-control" id="Slug" placeholder="Enter Author Slug" required autocomplete="off" />
+			</div>
+			<div class="col-md-3 form-group">
+				<label for="Email">Author Email</label>
+				<input type="text" class="form-control" id="Email" placeholder="Enter Author Email" required autocomplete="off" />
+			</div>
+			
+			<div class="col-md-2 form-group">
+				<label>Profile Image</label>
+				<input id="ProfileImage" type="file" accept="image/*" class="form-control">
+			</div>
+			<div class="col-md-2 form-group">
+				<label for="Alt">Alt</label>
+				<input type="text" class="form-control" id="Alt" placeholder="Enter Alt" required autocomplete="off" />
+			</div>
+			<div class="col-md-6 form-group">
+				<label for="Description">Author Description</label>
+				<textarea class="form-control" id="Description" placeholder="Enter Author Description" required autocomplete="off"></textarea>
+			</div>
+			<div class="col-md-4" style="margin-top: 23px;">
+				<button type="button" class="btn btn-primary" onclick="saveAuthor()" id="btnsave">Save</button>
+				<button style="margin-left: 10px;" type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+			</div>
+		</div>
+		
+	</form>
+
+
+	<div class="col-md-12">
+		<br />
+		<div class="panel panel-white">
+			<div class="panel-heading clearfix">
+				<h4 class="panel-title">Authors List</h4>
+			</div>
+			<div class="panel-body">
+				<div class="table-responsive">
+					<table class="table">
+						<thead>
+							<tr>
+								<th class="w5">S.NO</th>
+								<th class="w20">Author Name</th>
+								<th class="w25">Author Email</th>
+								<th class="w15">Profile Image</th>
+								<th class="w20">Status</th>
+								<th class="w15">Actions</th>
+							</tr>
+						</thead>
+					</table>
+					<div class="scroll_this">
+						<table class="table" id="tableBodyData">
+							<tbody>
+								<tr><td colspan="6" style="font-size: 18px;font-weight: 800;" class="text-center">No Author found...</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+
+	<script>
+
+		function saveAuthor()
+		{
+			$('#btnsave').prop('disabled', true).text('Saving...');
+
+			let image = $("#ProfileImage")[0].files[0];
+			let formData = new FormData();
+
+			let Name = $('#Name').val().trim();
+			let Slug = $('#Slug').val().trim();
+			let Email = $('#Email').val().trim();
+			let Description = $('#Description').val().trim();
+			let Id = $('#Id').val().trim();
+			let Alt = $('#Alt').val().trim();
+
+			if (Name === '') 
+			{
+				alert('Author Name cannot be empty!');
+				resetSaveButton();
+				return;
+			}
+			if (Email === '')
+			{
+				alert('Author Email cannot be empty!');
+				resetSaveButton();
+				return;
+			}
+			if (Description === '')
+			{
+				alert('Author Description cannot be empty!');
+				resetSaveButton();
+				return;
+			}
+			if (Alt === '')
+			{
+				alert('Author Alt cannot be empty!');
+				resetSaveButton();
+				return;
+			}
+
+			formData.append('Name', Name);
+			formData.append('Slug', Slug);
+			formData.append('Email', Email);
+			formData.append('Description', Description);
+			formData.append('Id', Id);
+			formData.append('Alt', Alt);
+			formData.append('image', image);
+
+
+			$.ajax({
+				url: '/Blog/SaveAuthor',
+				type: 'POST',
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function (response) 
+				{
+					if (response.status === "success")
+					{
+						alert(response.message);
+						LoadAuthor();
+						resetForm();
+					}
+					else 
+					{
+						alert(response.message);
+					}
+					resetSaveButton();
+				},
+				error: function () 
+				{
+					alert("Something went wrong while saving the data.");
+					resetSaveButton();
+				}
+			});
+		}
+
+		function resetSaveButton()
+		{
+			isSaving = false;
+			$('#btnsave').prop('disabled', false).text('Save');
+		}
+
+
+
+		$(document).ready(function () 
+		{
+			LoadAuthor();
+		});
+
+		// Load Categorys
+		function LoadAuthor() {
+			$.ajax({
+				url: "/Blog/GetAuthorProfile",
+				type: "GET",
+				success: function (data) {
+
+					var tbody = $("#tableBodyData tbody");
+					tbody.empty(); // Clear existing rows
+
+					if (data.length > 0) {
+						$.each(data, function (index, item) {
+							var row = `<tr>
+											<td class="w5" >${index + 1}</td>
+											<td class="w20">${item.name}</td>
+											<td class="w25">${item.email}</td>
+											<td class="w15"><img height="50" src="https://blueberry.azureedge.net/${item.profileImage}" /></td>
+											<td id="cBtn${item.id}" class="w20">
+												<button class="${item.statusFlag === false ? 'btn btn-danger' : 'btn btn-success'}"
+													onclick="changeStatus(${item.id}, ${item.statusFlag})">
+													${item.statusFlag === false ? 'In-Active' : 'Active'}
+												</button>
+											</td>
+											<td class="w15">
+												<button class="btn btn-sm btn-warning" onclick="editAuthor(${item.id})">Edit</button>
+											</td>
+										</tr>`;
+							tbody.append(row);
+						});
+					}
+					else {
+						tbody.append(`<tr><td colspan="4" style="font-size: 18px;font-weight: 800;" class="text-center">No Author found...</td></tr>`);
+					}
+
+				}
+			});
+		}
+
+		function editAuthor(id) {
+			$.ajax({
+				url: "/Blog/GetAuthorById?id=" + id,
+				type: "GET",
+				success: function (data) 
+				{
+					$("#Id").val(data.id);
+					$("#Name").val(data.name);
+					$("#Slug").val(data.slug);
+					$("#Email").val(data.email);
+					$("#Description").val(data.description);
+					$("#Alt").val(data.alt);
+					$('#btnsave').text('Update');
+					$("#SlugF").show();
+				}
+			});
+		}
+
+		// Reset Form
+		function resetForm() {
+			$("#Id").val("0");
+			$("#Name").val("");
+			$("#Slug").val("");
+			$("#Email").val("");
+			$("#Description").val("");
+			$("#Alt").val("");
+			$("#ProfileImage").val("");  
+			$('#btnsave').prop('disabled', false).text('Save');
+			$("#SlugF").hide();
+		}
+
+
+
+
+		function changeStatus(Id, newStatus) 
+		{
+			// Convert string status to boolean
+			const msg = `Are you sure you want to ${newStatus ? 'In-Active' : 'Active'} this Author?`;
+			newStatus = newStatus === true ? false : true;
+
+			if (!confirm(msg)) {
+				return;
+			}
+
+			$.ajax({
+				url: '/Blog/UpdateAuthorStatus',
+				type: 'POST',
+				data: { Id: Id, NewStatus: newStatus },
+				success: function (response) 
+				{
+					alert(response.message);
+					if (response.status.toLowerCase() === "success")
+					{
+						updateStatusInDOM(Id, newStatus);
+					}
+				},
+				error: function () {
+					alert('An error occurred while updating the Author status.');
+				}
+			});
+		}
+
+		function updateStatusInDOM(Id, newStatus) 
+		{
+			const statusElement = document.getElementById(`cBtn${Id}`);
+			statusElement.innerHTML = `<button class="${newStatus === false ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${Id}, ${newStatus})"> ${newStatus === false ? 'In-Active' : 'Active'}</button>`;
+		}
+	</script>
+}

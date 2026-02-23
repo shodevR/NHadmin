@@ -1,0 +1,489 @@
+﻿@{
+    ViewBag.Title = "AppDevloper";
+
+}
+<style>
+    .breadcrumb-header {
+        margin-top: 0px;
+    }
+
+    .page-header {
+        height: 80px;
+    }
+
+    .displayflex {
+        display: flex;
+    }
+
+    #iOSModal, #AndroidModal, #GoogleAPIModal {
+        position: fixed;
+        top: -50px;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-dialog {
+        width: 800px;
+        margin: 115px auto;
+    }
+</style>
+
+<div id="main-wrapper">
+
+
+    <div class="">
+
+        <div class="row">
+            <div class="page-title">
+                <h3 class="breadcrumb-header col-md-8">Version Details Page</h3>
+            </div>
+        </div>
+
+    </div>
+    <hr />
+
+    <div id="iOSModal" class="">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button onclick="closeIOSVMOdel()" type="button" class="close" data-dismiss="modal">&times;</button>
+                    <div class="page-title btnAndTitlex">
+                        <div>
+                            <p class="breadcrumb-header" id="modelhederImg">Publish new iOS Version</p>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="displayflex">
+                                <label>iOS Version</label>
+                                <span id="iOSversionError" style="color: red; font-size: 12px; display: none; margin-left:10px;">Please enter a valid version (e.g., 1.1.26)</span>
+                            </div>
+                            <input class="form-control" autocomplete="off" type="text" value="@ViewBag.IOSVersion" name="iOSversionInput" id="iOSversionInput" pattern="^\d+\.\d+\.\d+$" placeholder="0.0.00" onblur="validateVersion('iOSversionInput','iOSversionError')">
+                        </div>
+                        <div class="col-md-6">
+                            <label>Secret Key</label>
+                            <input id="iOSVersionSecretKey" autocomplete="off" class="form-control" type="password" placeholder="123456...." required />
+                        </div>
+
+                        <div class="col-md-12">
+                            <label>Version Description</label>
+                            <textarea id="iOSVersionDescription" autocomplete="off" class="form-control" placeholder="enter about changes" style="height:100px"> </textarea>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="PublishNewVersion('IOS')">Release iOS New Version</button>
+                    <button type="button" class="btn btn-default" onclick="closeIOSVMOdel()">Close</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <div id="AndroidModal" class="">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button onclick="closeAndroidVMOdel()" type="button" class="close" data-dismiss="modal">&times;</button>
+                    <div class="page-title btnAndTitlex">
+                        <div>
+                            <p class="breadcrumb-header" id="modelhederImg">Publish new Android Version</p>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="displayflex">
+                                <label>Android Version</label>
+                                <span id="AndroidversionError" style="color: red; font-size: 12px; display: none; margin-left:10px;">Please enter a valid version (e.g., 1.1.26)</span>
+                            </div>
+                            <input class="form-control" autocomplete="off" type="text" value="@ViewBag.AndroidVersion" name="AndroidversionInput" id="AndroidversionInput" pattern="^\d+\.\d+\.\d+$" placeholder="0.0.00" onblur="validateVersion('AndroidversionInput','AndroidversionError')">
+                        </div>
+                        <div class="col-md-6">
+                            <label>Secret Key</label>
+                            <input id="AndroidVersionSecretKey" autocomplete="off" class="form-control" type="password" placeholder="123456...." required />
+                        </div>
+
+                        <div class="col-md-12">
+                            <label>Version Description</label>
+                            <textarea id="AndroidVersionDescription" autocomplete="off" class="form-control" placeholder="enter about changes" style="height:100px"> </textarea>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="PublishNewVersion('Android')">Release Android New Version</button>
+                    <button type="button" class="btn btn-default" onclick="closeAndroidVMOdel()">Close</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <div id="GoogleAPIModal" class="">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button onclick="closeAGoogleAPIMOdel()" type="button" class="close" data-dismiss="modal">&times;</button>
+                    <div class="page-title btnAndTitlex">
+                        <div>
+                            <p class="breadcrumb-header" id="modelhederImg">Publish new Google API Live Status</p>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label> Change Google API Live Status</label>
+                            <select class="form-control" id="GoogleAPILiveStatus">
+                                @if (ViewBag.LiveStatus == true)
+                                {
+                                    <option value="false" selected>Disabled</option>
+                                    <option value="true">Enabled</option>
+                                }
+                                else
+                                {
+                                    <option value="false">Disabled</option>
+                                    <option value="true" selected>Enabled</option>
+                                }
+                            </select>
+
+
+                        </div>
+                        <div class="col-md-4">
+                            <label>Secret Key</label>
+                            <input class="form-control" id="GoogleAPILiveSecretKey" type="password" placeholder="123456...." autocomplete="off" />
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="PublishGoogleAPILiveStatus()">Release New Status</button>
+                    <button type="button" class="btn btn-default" onclick="closeAGoogleAPIMOdel()">Close</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="page-title">
+            <h3 class="breadcrumb-header col-md-8">Publish new Version</h3>
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-3">
+            <br />
+            <button class="btn btn-primary" onclick="openAndroidVMOdel()">Publish Android New Version</button>
+        </div>
+
+        <div class="col-md-3">
+            <br />
+            <button class="btn btn-primary" onclick="openIOSVMOdel()">Publish iOS New Version</button>
+        </div>
+
+        <div class="col-md-3">
+            <br />
+            <button class="btn btn-primary" onclick="openGoogleAPIMOdel()">Change Google API Live Status</button>
+        </div>
+
+    </div>
+
+    <hr />
+
+    <div class="">
+        <div class="row">
+            <div class="col-md-12">
+                <h3 class="breadcrumb-header text-center" style="font-weight:800;">Last Version Details</h3>
+            </div>
+        </div>
+
+        <div class="row">
+
+            <!-- Android Version Section (Left) -->
+            <div class="col-md-6">
+                <div class="page-title">
+                    <h3 class="breadcrumb-header" style="font-weight:500;">Android Version</h3>
+                </div>
+
+                <div class="form-group">
+                    <label>Android Version</label>
+                    <input class="form-control" value="@ViewBag.AndroidVersion" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label>Android Publish Date</label>
+                    <input class="form-control" value="@(ViewBag.AndroidPublishDate != null ? Convert.ToDateTime(ViewBag.AndroidPublishDate).ToString("dd-MMM-yyyy hh:mm:ss tt") : "")" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label>Android Version Description</label>
+                    <textarea class="form-control" readonly style="height: 100px;">@ViewBag.AndroidVersionDescription</textarea>
+                </div>
+            </div>
+
+            <!-- iOS Version Section (Right) -->
+            <div class="col-md-6">
+                <div class="page-title">
+                    <h3 class="breadcrumb-header" style="font-weight:500;">iOS Version</h3>
+                </div>
+
+                <div class="form-group">
+                    <label>iOS Version</label>
+                    <input class="form-control" value="@ViewBag.IOSVersion" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label>iOS Publish Date</label>
+                    <input class="form-control" value="@(ViewBag.IOSPublishDate != null ? Convert.ToDateTime(ViewBag.IOSPublishDate).ToString("dd-MMM-yyyy hh:mm:ss tt") : "")" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label>iOS Version Description</label>
+                    <textarea class="form-control" readonly style="height: 100px;">@ViewBag.IOSVersionDescription</textarea>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <hr />
+
+
+    <div class="row">
+        <div class="page-title">
+            <h3 class="breadcrumb-header col-md-8" style="font-weight:800;">Google API Live Status</h3>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-2">
+            <label>Google API Live Status</label>
+            <input class="form-control"
+                   value="@(ViewBag.LiveStatus == true ? "Enabled" : "Disabled")"
+                   readonly
+                   style="background-color: @(ViewBag.LiveStatus == true ? "green" : "red"); color: white; font-weight: bold;" />
+        </div>
+
+        <div class="col-md-2">
+            <label>Google API Last Updated At</label>
+            <input class="form-control" value="@(ViewBag.UpdatedAt != null ? Convert.ToDateTime(ViewBag.UpdatedAt).ToString("dd-MMM-yyyy hh:mm:ss tt") : "")" readonly />
+        </div>
+
+    </div>
+
+
+
+
+</div>
+
+@section scripts
+{
+
+    <script>
+
+        function openIOSVMOdel()
+        {
+            // $("#iOSversionInput").val("");
+            $("#iOSVersionSecretKey").val("");
+            $("#iOSVersionDescription").val("");
+            $("#iOSversionError").hide(); // Hides the error message
+
+            $("#iOSModal").show();
+            $("body").addClass("modal-open");
+        }
+        function closeIOSVMOdel()
+        {
+            // $("#iOSversionInput").val("");
+            $("#iOSVersionSecretKey").val("");
+            $("#iOSVersionDescription").val("");
+            $("#iOSversionError").hide(); // Hides the error message
+
+            $("#iOSModal").hide();
+            $("body").removeClass("modal-open");
+        }
+
+
+        function openAndroidVMOdel() {
+            // $("#AndroidversionInput").val("");
+            $("#AndroidVersionSecretKey").val("");
+            $("#AndroidVersionDescription").val("");
+            $("#AndroidversionError").hide(); // Hides the error message
+
+            $("#AndroidModal").show();
+            $("body").addClass("modal-open");
+        }
+
+        function closeAndroidVMOdel() {
+            // $("#AndroidversionInput").val("");
+            $("#AndroidVersionSecretKey").val("");
+            $("#AndroidVersionDescription").val("");
+            $("#AndroidversionError").hide(); // Hides the error message
+
+            $("#AndroidModal").hide();
+            $("body").removeClass("modal-open");
+        }
+
+        function openGoogleAPIMOdel()
+        {
+            $("#GoogleAPILiveSecretKey").val("");
+
+            $("#GoogleAPIModal").show();
+            $("body").addClass("modal-open");
+        }
+
+        function closeAGoogleAPIMOdel() {
+
+            $("#GoogleAPILiveSecretKey").val("");
+
+            $("#GoogleAPIModal").hide();
+            $("body").removeClass("modal-open");
+        }
+
+        function PublishGoogleAPILiveStatus()
+        {
+            let liveStatus = $("#GoogleAPILiveStatus").val();
+            let SecretKey = $("#GoogleAPILiveSecretKey").val().trim();
+
+            let googleAPILivenData = new URLSearchParams({
+                liveStatus: liveStatus,
+                secretKey: SecretKey
+            });
+            if (!SecretKey)
+            {
+                alert("Please enter a valid Secret Key.");
+                return;
+            }
+            // console.log(googleAPILivenData);
+            fetch("/common/PublishNewGoogleAPILiveStatus", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: googleAPILivenData
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                if (data.status === "success") {
+                    window.location.reload();
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("An error occurred while publishing the version.");
+            });
+        }
+
+        function PublishNewVersion(device) {
+            let versionInput = "";
+            let versionDescription = "";
+            let versionSecretKey = "";
+
+            if (device === "IOS") {
+                versionInput = $("#iOSversionInput").val().trim();
+                versionDescription = $("#iOSVersionDescription").val().trim();
+                versionSecretKey = $("#iOSVersionSecretKey").val().trim();
+            }
+            else if (device === "Android") {
+                versionInput = $("#AndroidversionInput").val().trim();
+                versionDescription = $("#AndroidVersionDescription").val().trim();
+                versionSecretKey = $("#AndroidVersionSecretKey").val().trim();
+            }
+            else {
+                alert("An error occurred: Try Again.");
+                return; // **Stop execution if device type is invalid**
+            }
+
+            if (!versionSecretKey)
+            {
+                alert("Please enter a valid Secret Key.");
+                return;
+            }
+            if (!versionDescription)
+            {
+                alert("Please enter Description about changes.");
+                return;
+            }
+
+            let versionData = new URLSearchParams({
+                version: versionInput,
+                description: versionDescription,
+                deviceType: device,
+                secretKey: versionSecretKey
+            });
+
+
+            let versionPattern = /^\d+\.\d+\.\d+$/;
+
+            if (!versionPattern.test(versionInput))
+            {
+                alert("Please enter a valid version (e.g., 1.1.26)");
+                return;
+            }
+
+
+            //console.log(versionData);
+
+            fetch("/common/PublishNewVersion", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: versionData
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                if (data.status === "success") {
+                    window.location.reload();
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("An error occurred while publishing the version.");
+            });
+        }
+
+
+        function validateVersion(inputId, errorSpanId)
+        {
+            let input = document.getElementById(inputId);
+            let errorSpan = document.getElementById(errorSpanId);
+
+            let versionPattern = /^\d+\.\d+\.\d+$/;
+
+            if (!versionPattern.test(input.value))
+            {
+                errorSpan.style.display = "block"; // Show error message
+            }
+            else
+            {
+                errorSpan.style.display = "none"; // Hide error message
+            }
+        }
+
+    </script>
+}

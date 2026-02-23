@@ -1,0 +1,210 @@
+﻿@using NHBackendMigration.Constant
+@{
+	ViewBag.Title = "Access Role Mapping";
+}
+<style>
+	.treeview {
+		margin-left: 20px;
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 23px;
+		row-gap: 5px;
+	}
+</style>
+<div id="main-wrapper">
+	<div class="col-md-12" id="inputField">
+		<div class="col-md-4 form-group">
+			<label>Role </label>
+			<select id="RoleId" class="form-control" onchange="onPageSelect()">
+				<option value="0">Select Role</option>
+				@foreach (var pages in ViewBag.RoleList)
+				{
+					<option value="@pages.RoleId">@pages.RoleName </option>
+				}
+			</select>
+		</div>
+		<div class="col-md-12 form-group">
+			<label>Menus </label>
+			@foreach (var parent in ViewBag.AccessMaster as List<NHBackendMigration.ViewModel.AccessMasterVM>)
+			{
+				<div class="form-check">
+					<input class="form-check-input parent-checkbox" type="checkbox" name="mainMenu" id="mainMenu_@parent.Id" value="@parent.Id" @(parent.isChecked ? "checked" : "") data-parent-id="@parent.Id">
+					<label class="form-check-label" for="mainMenu_@parent.Id">
+						<b>@parent.AccessName</b>
+					</label>
+				</div>
+
+				<!-- Render Sub Menus if available -->
+				@if (parent.Children != null && parent.Children.Any())
+				{
+					<div style="margin-left: 20px;" class="treeview" data-child-of="@parent.Id">
+						@foreach (var child in parent.Children)
+						{
+							<div class="form-check">
+								<input class="form-check-input child-checkbox" type="checkbox" name="subMenu" id="subMenu_@child.Id" value="@child.Id" @(child.isChecked ? "checked" : "") data-parent-id="@parent.Id">
+								<label class="form-check-label" for="subMenu_@child.Id">
+									@child.AccessName
+								</label>
+							</div>
+						}
+					</div>
+				}
+			}
+		</div>
+		<div class="col-md-12 form-group" style="margin-top: 4px;">
+			<br />
+			<button class="btn btn-primary" id="save" onclick="Save()">Save Changes</button>
+			<button type="reset" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 1%;">Reset</button>
+		</div>
+	</div>	
+</div>
+@section Scripts {
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			// When parent is checked/unchecked → update children
+			document.querySelectorAll('.parent-checkbox').forEach(parentCheckbox => {
+				parentCheckbox.addEventListener('change', function () {
+					const parentId = this.getAttribute('data-parent-id');
+					const childCheckboxes = document.querySelectorAll(`.child-checkbox[data-parent-id='${parentId}']`);
+
+					childCheckboxes.forEach(child => {
+						child.checked = this.checked;
+
+						// Optional: update UI class if you're using <span>
+						const span = child.closest('span');
+						if (span) {
+							if (child.checked)
+								span.classList.add('checked');
+							else
+								span.classList.remove('checked');
+						}
+					});
+				});
+			});
+
+			// When any child is changed → update parent
+			document.querySelectorAll('.child-checkbox').forEach(childCheckbox => {
+				childCheckbox.addEventListener('change', function () {
+					const parentId = this.getAttribute('data-parent-id');
+					const parentCheckbox = document.querySelector(`.parent-checkbox[data-parent-id='${parentId}']`);
+					const allChildren = document.querySelectorAll(`.child-checkbox[data-parent-id='${parentId}']`);
+
+					const anyChecked = Array.from(allChildren).some(c => c.checked);
+					parentCheckbox.checked = anyChecked;
+
+					// Optional: update class on parent if wrapped in <span>
+					const span = parentCheckbox.closest('span');
+					if (span) {
+						if (anyChecked)
+							span.classList.add('checked');
+						else
+							span.classList.remove('checked');
+					}
+				});
+			});
+		});
+
+		function Save() {
+
+			const roleId = document.getElementById("RoleId").value;
+			const selectedAccessIds = [];
+
+			// Collect all selected access ids (both parents and children)
+			document.querySelectorAll('input[type="checkbox"]:checked').forEach(checkbox => {
+				selectedAccessIds.push(parseInt(checkbox.value));
+			});
+
+			if (roleId == 0) {
+				alert("Please select a role.");
+				return;
+			}
+			$.ajax({
+				url: '/common/SaveMappings',
+				type: 'POST',
+				data: { roleId: roleId, accessidList: selectedAccessIds },
+				success: function (response) {
+					alert(response.message);
+					resetForm();
+				},
+				error: function () {
+					alert('An error occurred while updating the category status.');
+				}
+			});
+
+
+		}
+
+		function removeChecked(){
+			document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+						cb.checked = false;
+						const span = cb.closest('span');
+						if (span) {
+							span.classList.remove('checked');
+						}
+					});
+		}
+
+				function onPageSelect() {
+
+					
+
+			const roleId = document.getElementById("RoleId").value;
+
+			if (roleId == "0"){
+				removeChecked();
+				return;
+			}
+
+			fetch(`/common/GetMappingsByRole?roleId=${roleId}`)
+				.then(response => response.json())
+				.then(accessIds => {
+					// Uncheck all checkboxes and remove 'checked' class from spans
+					removeChecked();
+
+					// Check those checkboxes that match accessIds and add 'checked' class
+					accessIds.forEach(id => {
+						const checkbox = document.querySelector(`input[type="checkbox"][value="${id}"]`);
+						if (checkbox) {
+							checkbox.checked = true;
+							const span = checkbox.closest('span');
+							if (span) {
+								span.classList.add('checked');
+							}
+						}
+					});
+
+					// Update parent-child checkbox relationships visually
+					updateParentChildStates();
+				})
+				.catch(error => {
+					console.error("Error fetching access mappings:", error);
+					alert("Failed to load access role mappings.");
+				});
+		}
+
+		function updateParentChildStates() {
+			document.querySelectorAll('.parent-checkbox').forEach(parentCheckbox => {
+				const parentId = parentCheckbox.getAttribute('data-parent-id');
+				const children = document.querySelectorAll(`.child-checkbox[data-parent-id='${parentId}']`);
+
+				const anyChecked = Array.from(children).some(c => c.checked);
+				parentCheckbox.checked = anyChecked;
+			});
+
+			document.querySelectorAll('.parent-checkbox').forEach(parentCheckbox => {
+				const parentId = parentCheckbox.getAttribute('data-parent-id');
+				const children = document.querySelectorAll(`.child-checkbox[data-parent-id='${parentId}']`);
+
+				if (parentCheckbox.checked) {
+					children.forEach(child => child.checked = true);
+				}
+			});
+		}
+
+		function resetForm() {
+			document.getElementById("RoleId").value = "0";
+			 removeChecked();
+		}
+	</script>
+
+}

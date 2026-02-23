@@ -1,0 +1,307 @@
+﻿@using NHBackendMigration.Constant
+@{
+    ViewBag.Title = "Blog List";
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 5px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="page-title">
+    <div class="btnAndTitle">
+        <h3 class="breadcrumb-header">@ViewBag.Title</h3>
+        <a class="btn btn-primary" href="/Blog/Create" target="_blank">Create Blog+</a>
+
+    </div>
+
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-3">
+            <label>Search Text(Title/Slug)</label>
+            <input type="text" class="form-control" name="SearchText" id="SearchText" autocomplete="off" />
+        </div>
+        <div class="col-md-3">
+            <label>Country Origin</label>
+            <select class="form-control" id="CountryOrigin" name="CountryOrigin">
+                <option value="0">All Country Origin</option>
+                <option value="@((int)CountryOriginEnum.India)">@CountryOriginEnum.India.ToString()</option>
+                <option value="@((int)CountryOriginEnum.UAE)">@CountryOriginEnum.UAE.ToString()</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="CategoryName">Category</label>
+            <select class="form-control" id="CateoryId">
+                <option value="0">All</option>
+
+
+                @foreach (var category in ViewBag.CateoryList)
+                {
+                    <option value="@category.CategoryId">@category.CategoryName</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="RegionName">Tag</label>
+            <select class="form-control" id="RegionId">
+
+                <option value="0">All</option>
+
+                @foreach (var region in ViewBag.RegionList)
+                {
+                    <option value="@region.RegionId">@region.RegionName</option>
+                }
+            </select>
+        </div>
+        
+        <div class="col-md-3">
+            <label>Published</label>
+            <select class="form-control" id="IsPublish" >
+                <option value="2">All</option>
+                <option value="1">Published</option>
+                <option value="0">Drafted</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <br />
+            <button class="btn btn-primary" style="margin-top: 4px;" onclick="Search()" type="submit">
+                Search
+            </button>
+        </div>
+        <div class="col-md-1">
+            <br />
+            <button class="btn btn-primary" style="margin-top: 4px;" onclick="ExportBlog()">
+                Export
+            </button>
+        </div>
+        <div class="col-md-2">
+            <br />
+            <label><b>Total Blog: </b></label>
+            <label id="lblTotalBlog" name="lblTotalBlog" style="color:red; font-weight:bold"></label>
+        </div>
+        <div class="col-md-12">
+            <div class="panel panel-white">
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w5">#</th>
+                                    <th class="w5">Id</th>
+                                    <th class="w20">Title</th>
+                                    <th class="w20">Slug</th>
+                                    <th class="w15">CountryOrigin</th>
+                                    <th class="w15">Category</th>
+                                    <th class="w15">Tag</th>
+                                    <th class="w15">Published</th>
+                                    <th class="w10">Status</th>
+                                    <th class="w10">Actions</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <div class="scroll_this">
+                            <table class="table" id="tableBodyData">
+                                <tbody>
+                                    <tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">Please select data from filter...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- Row -->
+</div>
+
+@section scripts {
+    <script>
+
+        $(document).ready(function () {
+            Search();
+        });
+
+        function Search() {
+            var categoryId = parseInt($("#CateoryId").val(), 10) || 0;
+            var regionId = parseInt($("#RegionId").val(), 10) || 0;
+            var isPublish = parseInt($("#IsPublish").val(), 10) || 0;
+            var searchText = $("#SearchText").val().trim();
+            var CountryOrigin =parseInt($("#CountryOrigin").val(), 10) || 0;
+
+            $.ajax({
+                url: "/Blog/GetBlogList",
+                type: "GET",
+                data: {
+                    CategoryId: categoryId,
+                    Region :regionId,
+                    IsPublish: isPublish,
+                    SearchText: searchText,
+                    CountryOrigin: CountryOrigin
+                },
+                dataType: "json",
+                success: function (data) {
+                    $("#lblTotalBlog").text(data.length);
+                    var tbody = $("#tableBodyData tbody");
+                    tbody.empty(); // Clear existing rows
+
+                    if (data.length > 0) {
+                        $.each(data, function (index, blog) {
+                            var row = `<tr>
+                                            <td class="w5" >${index + 1}</td>
+                                            <td class="w5" >${blog.blogId}</td>
+                                            <td class="w20">${blog.title}</td>
+                                            <td class="w20">${blog.slug}</td>
+                                            <td class="w15">${blog.countryOrigin}</td>
+                                            <td class="w15">${blog.categories}</td>
+                                            <td class="w15">${blog.regions}</td>
+                                            <td class="w15">${blog.isPublished}</td>
+                                            <td id="cBtn${blog.blogId}" class="w10">
+                                                <button class="${blog.statusFlag === false ? 'btn btn-danger' : 'btn btn-success'}"
+                                                        onclick="changeStatus(${blog.blogId}, ${blog.statusFlag})">
+                                                        ${blog.statusFlag === false ? 'Deactive' : 'Active'}
+                                                </button></td>
+                                            <td class="w10">
+                                                    <a target="_blank" href="/Blog/Create?BlogId=${blog.blogId}">
+                                                <i class="fa fa-edit editBtn btn btn-sm btn-warning"></i>
+                                            </a>
+                                                                                                                                            </td>
+                                                                                                                                </tr>`;
+                            tbody.append(row);
+                        });
+                    }
+                    else {
+                        tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No blog found...</td></tr>`);
+                    }
+                },
+                error: function (error) {
+                    console.log("Error fetching blogs:", error);
+                }
+            });
+
+        }
+        // Reset Form
+        function changeStatus(BlogId, newStatus) {
+            // Convert string status to boolean
+            const msg = `Are you sure you want to ${newStatus ? 'Deactivate' : 'Activate'} this blog?`;
+            newStatus = newStatus === true ? false : true;
+
+            if (!confirm(msg)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Blog/UpdateBlogStatus',
+                type: 'POST',
+                data: { BlogId: BlogId, NewStatus: newStatus },
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") {
+                        updateStatusInDOM(BlogId, newStatus);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating the blog comment status.');
+                }
+            });
+        }
+
+        function updateStatusInDOM(BlogId, newStatus) {
+            const statusElement = document.getElementById(`cBtn${BlogId}`);
+
+
+            statusElement.innerHTML = `<button class="${newStatus === false ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${BlogId}, ${newStatus})">           ${newStatus === false ? 'Deactive' : 'Active'}</button>`;
+        }
+
+        function ExportBlog()
+        {
+             var categoryId = parseInt($("#CateoryId").val(), 10) || 0;
+            var regionId = parseInt($("#RegionId").val(), 10) || 0;
+            var isPublish = parseInt($("#IsPublish").val(), 10) || 0;
+            var searchText = $("#SearchText").val().trim();
+
+            // console.log(data);
+
+            try
+            {
+                $.ajax({
+                    url: "/Blog/ExportBlog",
+                    type: 'POST',
+                    data: {
+                            CategoryId: categoryId,
+                            Region :regionId,
+                            IsPublish: isPublish,
+                            SearchText: searchText
+                          },
+                    xhrFields: {
+                        responseType: 'blob'
+                    },
+                    success: function (data, status, xhr) {
+                        debugger
+                        var blob = new Blob([data], {
+                            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        });
+
+                        var downloadUrl = URL.createObjectURL(blob);
+                        var a = document.createElement("a");
+                        a.href = downloadUrl;
+
+                        var filename = "BlogList.xlsx";
+                        var disposition = xhr.getResponseHeader('Content-Disposition');
+                        // if (disposition && disposition.indexOf('filename=') !== -1) {
+                        // 	filename = disposition.split('filename=')[1].replace(/['"]/g, "");
+                        // }
+
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+
+                        // ✅ Hide modal after download starts
+                        //$('#ExportBookings').modal('hide');
+                    },
+                    error: function () {
+                        alert("Failed to export. Please try again.");
+                    }
+                });
+
+                // if (!response.ok) {
+                //     throw new Error('Network response was not ok');
+                // }
+
+                // const result = await response.json();
+
+                // // Handle empty response
+                // if (!result.staycations || result.staycations.length === 0) {
+
+                //     return { staycations: [], totalPage: 1 };
+                // }
+
+                // // console.log('Staycations:', result.Staycations);
+                // // console.log('Total Page:', result.totalPage);
+                // return result;
+            }
+            catch (error) {
+                console.error('Error fetching Blog list:', error);
+                return { staycations: [], totalPage: 0 }; // Return empty list to prevent crashes
+            }
+        }
+    </script>
+}

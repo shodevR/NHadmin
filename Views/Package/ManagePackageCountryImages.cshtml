@@ -1,0 +1,274 @@
+﻿@{
+    ViewBag.Title = "Manage Package Country Images";
+    var countries = ViewBag.Countries as List<NHBackendMigration.Models.TP_CountryMaster>;
+}
+
+<style>
+    body {
+       
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+        /* overflow: hidden; */
+    }
+
+    h2, h3 {
+        color: #343a40;
+    }
+
+    form, table {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        /* margin-bottom: 30px; */
+    }
+
+    .form-label {
+        font-weight: 600;
+    }
+
+    .form-select, .form-control {
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        width: 100%;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+    .btn-warning {
+        background-color: #ffc107;
+        border: none;
+        color: black;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border: none;
+        color: white;
+    }
+
+    .btn-outline-secondary {
+        border: 1px solid #6c757d;
+        color: #6c757d;
+        background: none;
+    }
+
+        .btn-outline-secondary:hover {
+            background-color: #6c757d;
+            color: white;
+        }
+
+    .table-container {
+        max-height: 400px;
+        overflow-y: auto;
+        position: relative;
+        z-index: 10;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        background-color: #fff;
+        margin-bottom: 30px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 12px;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: #090b53;
+        color: white;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+    }
+
+    tr:nth-child(even) {
+        background-color: #f1f1f1;
+    }
+
+    .img-thumbnail {
+        border-radius: 8px;
+        max-width: 150px;
+        border: 1px solid #ddd;
+    }
+
+    .d-flex {
+        display: flex;
+        align-items: center;
+    }
+
+    .gap-1 {
+        gap: 10px;
+    }
+
+    .alert {
+        padding: 15px;
+        border-radius: 10px;
+        background-color: #e2e3e5;
+        color: #333;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        flex: 1;
+        min-width: 250px;
+    }
+
+    input.form-control-sm[type="file"] {
+        height: 43px;
+        padding: 6px 10px;
+        box-sizing: border-box;
+        line-height: 2.5;
+    }
+
+    input.form-control[type="file"] {
+        height: 38px;
+        padding: 6px 10px;
+        box-sizing: border-box;
+        line-height: 1.5;
+    }
+</style>
+
+<h2>Upload / Update Country Image</h2>
+
+<form asp-action="ManagePackageCountryImages" method="post" enctype="multipart/form-data">
+    <div class="form-row">
+        <div class="form-group">
+            <label class="form-label">Select Country</label>
+            <select name="CountryId" class="form-select" required style="width:85%;">
+                <option value="">-- Select Country --</option>
+                @foreach (var country in countries)
+                {
+                    <option value="@country.ID">@country.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Choose Image</label>
+            <input type="file" name="File" class="form-control" accept="image/*" required />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" id="saveBtn">Save</button>
+</form>
+
+@* <h3>Uploaded Images</h3> *@
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Country</th>
+                    <th>Image</th>
+                    <th>Link</th>
+                    <th>Copy</th>
+                    <th>Update Image</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>@item.CountryName</strong></td>
+                        <td><img src="@item.ImagePath" alt="image" class="img-thumbnail" /></td>
+                        <td>
+                           <strong>
+                                <input type="text" id="link-@item.id" value="@item.ImagePath" readonly class="form-control" />
+                            </strong>
+                        </td>
+                        <td>
+                            <button type="button" class="btn btn-outline-secondary" onclick="copyToClipboard('link-@item.id')">Copy</button>
+                        </td>
+                        <td>
+                            <form asp-action="ManagePackageCountryImages" method="post" enctype="multipart/form-data" class="d-flex gap-1" onsubmit="return confirm('Update this image?');">
+                                <input type="hidden" name="id" value="@item.id" />
+                                <input type="hidden" name="CountryId" value="@item.CountryId" />
+                                <input type="file" name="File" class="form-control form-control-sm" accept="image/*" required />
+                                <button type="submit" class="btn btn-warning btn-sm">Update</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form asp-action="DeletePackageCountryImage" method="post" onsubmit="return confirm('Delete this image?');">
+                                <input type="hidden" name="id" value="@item.id" />
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert">No images uploaded yet.</div>
+}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (localStorage.getItem("showSuccessMessage") === "true") {
+            alert("Data saved successfully!");
+            localStorage.removeItem("showSuccessMessage");
+        }
+
+        document.getElementById("saveBtn").addEventListener("click", function (e) {
+            var country = document.querySelector('select[name="CountryId"]').value;
+            var file = document.querySelector('input[name="File"]').value;
+
+            if (!country || !file) {
+                e.preventDefault();
+                alert("Please select a country and upload an image.");
+            } else {
+                localStorage.setItem("showSuccessMessage", "true");
+            }
+        });
+    });
+
+    function copyToClipboard(id) {
+        var copyText = document.getElementById(id);
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+        document.execCommand("copy");
+        alert("Copied: " + copyText.value);
+    }
+</script>
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        alert("@TempData["Error"]");
+    </script>
+}

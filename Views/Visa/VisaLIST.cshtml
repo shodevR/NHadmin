@@ -1,0 +1,493 @@
+﻿@{
+    ViewBag.Title = "List";
+}
+
+<style>
+    html, body {
+        overflow: hidden;
+    }
+
+    table {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    th, td {
+        text-align: left;
+        padding: 8px;
+        white-space: nowrap;
+    }
+
+    .container-box {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .table-responsive {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        background: white;
+        margin-top: 15px;
+    }
+
+    .table-scroll {
+        max-height: 400px;
+        overflow-y: auto;
+        display: block;
+        width: 100%;
+    }
+
+
+    .table thead th {
+        position: sticky;
+        top: 0;
+        background: #003366;
+        color: #ffffff !important;
+        font-weight: bold;
+        font-size: 12px;
+        z-index: 2;
+        padding: 12px;
+        text-align: center;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .status-active {
+        color: green;
+        font-weight: bold;
+    }
+
+    .status-inactive {
+        color: red;
+        font-weight: bold;
+    }
+
+    .btn-edit {
+        background: #28a745;
+        border: none;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+    }
+
+        .btn-edit:hover {
+            background: #218838;
+        }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .btn-create {
+        background: #007bff;
+        border: none;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+    }
+
+        .btn-create:hover {
+            background: #0056b3;
+        }
+
+    #loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    .spinner {
+        border: 8px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top: 8px solid #ffffff;
+        width: 80px;
+        height: 80px;
+        animation: spin 1s linear infinite;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 24px;
+    }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: red;
+        transition: 0.4s;
+        border-radius: 24px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .slider {
+        background-color: #28a745;
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+    html.swal2-shown, body.swal2-shown {
+        height: 100% !important;
+        overflow: hidden !important;
+        padding-right: 0 !important;
+    }
+</style>
+
+<div id="main-wrapper" class="container-fluid">
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="container-box">
+        <div class="page-title">
+            <div class="col-md-10">
+                <h3 class="breadcrumb-header"><strong>Visa List</strong></h3>
+            </div>
+            <div class="col-md-2">
+                <label>Total Visa Count:</label><span id="VisaCount">0</span>
+            </div>
+            
+        </div>
+
+        <!-- Search Filters -->
+        <div class="row">
+            <div class="col-md-3">
+                <label>Search Text</label>
+                <input type="text" id="searchText" class="form-control" placeholder="Search Visa Name or Country">
+            </div>
+            <div class="col-md-3">
+                <label>Country</label>
+                <select id="countrySelect" class="form-control">
+                    <option value="0">Select Country</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <br>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="searchBtn">Search</button>
+                    <button class="btn btn-success" id="createVisaBtn">Create Visa</button>
+                    <button class="btn btn-primary" style="margin-top: 4px;" onclick="ExportVisa()">
+                            Export
+                    </button>
+                    <label><b>Total Visa: </b></label>
+                    <label id="lblTotalVisa" name="lblTotalVisa" style="color:red; font-weight:bold"></label>
+                </div>
+               
+            </div>
+        </div>
+
+        <!-- Visa List Table -->
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Visa Id</th>
+                        <th>Visa Name</th>
+                        <th>Country</th>
+                        <th>Active</th>
+                        <th>Edit</th>
+                    </tr>
+                </thead>
+            </table>
+            <div class="table-scroll">
+                <table class="table table-bordered">
+                    <tbody id="visaTableBody"></tbody>
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- jQuery CDN -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $(document).ready(function () {
+        function showLoader() { $("#loading-overlay").fadeIn(); }
+        function hideLoader() { $("#loading-overlay").fadeOut(); }
+
+        let visaData = [];
+        let countriesData = [];
+
+        function getVisaList() {
+            $.ajax({
+                url: '/Visa/GetVisaDetailsList',
+                type: 'GET',
+                beforeSend: showLoader,
+                success: function (data) {
+
+                    visaData = data;
+                    $('#VisaCount').text(data.length);
+                    
+                    renderVisaTable(visaData);
+                },
+                error: function (error) {
+                    hideLoader();
+                    console.log('Error fetching visa data:', error);
+                }
+            });
+        }
+
+            function renderVisaTable(data) {
+        $('#visaTableBody').empty();
+        $('#lblTotalVisa').text(data.length);
+        $.each(data, function (index, item)
+        {
+            var isActiveClass = item.statusFlag == 1 ? 'status-active' : 'status-inactive';
+            var isActiveText = item.statusFlag == 1 ? 'Active' : 'Inactive';
+    var isActiveIcon = item.statusFlag == 1
+    ? `<label class="switch">
+          <input type="checkbox" class="toggle-status" data-id="${item.visaId}" checked>
+          <span class="slider round"></span>
+       </label>`
+    : `<label class="switch">
+          <input type="checkbox" class="toggle-status" data-id="${item.visaId}">
+          <span class="slider round"></span>
+       </label>`;
+
+
+
+
+
+            var row = `<tr>
+                    <td>${index + 1}</td>
+                    <td>${item.visaId}</td>
+                    <td>${item.visaName}</td>
+                    <td>${item.country}</td>
+                   <td class="text-center">${isActiveIcon}</td>
+                    <td>
+                            <a target="_blank" href="/Visa/Create?visaid=${item.visaId}" class="btn btn-sm btn-warning edit-option" style="color: black;"><strong>
+                            <i class="fa fa-edit"></i> Edit</strong>
+                        </a>
+                    </td>
+                </tr>`;
+            $('#visaTableBody').append(row);
+
+        });hideLoader();
+    }
+
+
+        function filterVisaList() {
+            let searchText = $('#searchText').val().toLowerCase();
+            let countryId = $('#countrySelect').val();
+            let countryNameFilter = "";
+
+            if (countryId !== "0") {
+                let selectedCountry = countriesData.find(country => country.id == countryId);
+                if (selectedCountry) {
+                    countryNameFilter = selectedCountry.name.toLowerCase();
+                }
+            }
+
+            let filteredData = visaData.filter(item => {
+                let matchesSearch = item.visaName.toLowerCase().includes(searchText) ||
+                    (item.country && item.country.toLowerCase().includes(searchText));
+
+                let matchesCountry = countryId === "0" || (item.country && item.country.toLowerCase() === countryNameFilter);
+
+                return matchesSearch && matchesCountry;
+            });
+
+            // Update the visa count display
+            $('#VisaCount').text(filteredData.length);
+
+            renderVisaTable(filteredData);
+        }
+
+        function getCountries() {
+            $.ajax({
+                url: '/Visa/GetCountries',
+                type: 'GET',
+                beforeSend: showLoader,
+                success: function (data) {
+                    hideLoader();
+                    countriesData = data;
+                    $.each(data, function (index, country) {
+                        $('#countrySelect').append(`<option value="${country.id}">${country.name}</option>`);
+                    });
+                },
+                error: function (error) {
+                    hideLoader();
+                    console.log('Error fetching countries:', error);
+                }
+            });
+        }
+
+        getCountries();
+        getVisaList();
+
+        $('#searchBtn').on('click', function () {
+            filterVisaList();
+        });
+
+        $('#createVisaBtn').on('click', function ()
+        {
+            window.location.href = '/Visa/Create';
+        });
+
+       $(document).on("change", ".toggle-status", function () {
+        let checkbox = $(this);
+        let visaId = checkbox.data("id");
+        let newStatus = checkbox.is(":checked") ? 1 : 0;
+        let statusText = newStatus ? "activate" : "deactivate";
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: `Do you want to ${statusText} this visa?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            cancelButtonText: 'No',
+            backdrop: false,
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                $.ajax({
+                    url: "/Visa/UpdateVisaStatus",
+                    type: "POST",
+                    data: { visaId: visaId, status: newStatus },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire('Updated!', `Visa status updated to ${newStatus ? "Active" : "Inactive"}.`, 'success');
+                        } else {
+                            Swal.fire('Failed!', 'Failed to update status.', 'error');
+                            checkbox.prop("checked", !newStatus);
+                        }
+                    },
+                    error: function () {
+                        Swal.fire('Error!', 'Error while updating status.', 'error');
+                        checkbox.prop("checked", !newStatus);
+                    }
+                });
+            } else {
+
+                checkbox.prop("checked", !newStatus);
+            }
+        });
+    });
+     
+       
+
+
+    });
+
+        function ExportVisa()
+        {
+            try
+            {
+                let searchText = $('#searchText').val().toLowerCase();
+                let countryId = $('#countrySelect').val();
+                 const data = {
+                                SearchText: searchText,
+                                CountryId: countryId,
+                            };
+                $.ajax({
+                    url: '/Visa/ExportVisa',
+                    type: 'POST',
+                    data: data,
+                    xhrFields: {
+                        responseType: 'blob'
+                    },
+                    success: function (data, status, xhr) {
+                        debugger
+                        var blob = new Blob([data], {
+                            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        });
+
+                        var downloadUrl = URL.createObjectURL(blob);
+                        var a = document.createElement("a");
+                        a.href = downloadUrl;
+
+                        var filename = "VisaList.xlsx";
+                        var disposition = xhr.getResponseHeader('Content-Disposition');
+                        // if (disposition && disposition.indexOf('filename=') !== -1) {
+                        // 	filename = disposition.split('filename=')[1].replace(/['"]/g, "");
+                        // }
+
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+
+                        // ✅ Hide modal after download starts
+                        //$('#ExportBookings').modal('hide');
+                    },
+                    error: function () {
+                        alert("Failed to export. Please try again.");
+                    }
+                });
+
+                // if (!response.ok) {
+                //     throw new Error('Network response was not ok');
+                // }
+
+                // const result = await response.json();
+
+                // // Handle empty response
+                // if (!result.staycations || result.staycations.length === 0) {
+
+                //     return { staycations: [], totalPage: 1 };
+                // }
+
+                // // console.log('Staycations:', result.Staycations);
+                // // console.log('Total Page:', result.totalPage);
+                // return result;
+            }
+            catch (error) {
+                console.error('Error fetching Visa list:', error);
+                //return { staycations: [], totalPage: 0 }; // Return empty list to prevent crashes
+            }
+        }
+</script>

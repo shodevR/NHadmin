@@ -1,0 +1,267 @@
+﻿@using NHBackendMigration.Constant
+@model CountryManageViewModel
+@{
+    ViewData["Title"] = "Manage Discovered Countries";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<!-- Form -->
+<form asp-action="CountryManage" method="post">
+    <input type="hidden" asp-for="Country.Id" />
+    <input type="hidden" asp-for="Page" />
+    <input type="hidden" asp-for="PageSize" />
+
+    <div class="col-md-3">
+        <label>Country Name</label>
+        <select asp-for="Country.Code" class="form-control" id="countrySelect" asp-items="ViewBag.CountryNames">
+            <option value="">-- Select Country --</option>
+        </select>
+        <input type="hidden" asp-for="Country.Name" id="countryNameHidden" />
+    </div>
+
+    <div class="col-md-3">
+        <label>City Name</label>
+        <select asp-for="Country.CityName" class="form-control" id="citySelect">
+            <option value="">-- Select City --</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label>Country Code (in ISO2)</label>
+        <input asp-for="Country.Code" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label>Image</label>
+        <input type="file" id="ImageFile" class="form-control" accept="image/*" />
+        <input type="hidden" asp-for="Country.Image" id="ImageUrl" />
+        <img id="PreviewImage" src="@Model.Country?.Image" style="max-width: 150px; margin-top: 10px;" />
+    </div>
+    <div class="col-md-3">
+        <label>Mobile Image</label>
+        <input type="file" id="MobileImageFile" class="form-control" accept="image/*" />
+        <input type="hidden" asp-for="Country.MobileImage" id="MobileImageUrl" />
+        <img id="PreviewMobileImage" src="@Model.Country?.MobileImage" style="max-width: 150px; margin-top: 10px;" />
+    </div>
+    <div class="col-md-3">
+        <label>Alt Text</label>
+        <input asp-for="Country.AltText" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label>Avg Price</label>
+        <input asp-for="Country.AvgPrice" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label>For Country</label>
+        <select asp-for="Country.forCountry" class="form-control"
+                asp-items="Html.GetEnumSelectList<CountryOriginEnum>()">
+            <option value="">-- Select Country --</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary">
+            @(Model.Country.Id == 0 ? "Add Country" : "Update Country")
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="window.location='/Hotel/CountryManage'">
+            Reset
+        </button>
+    </div>
+</form>
+
+<hr />
+
+<!-- Page Size Selector -->
+<form method="get" asp-action="CountryManage" class="form-inline mb-3">
+    <label>Page Size: </label>
+    <select name="pageSize" class="form-control mx-2" onchange="this.form.submit()">
+        @foreach (var size in new[] { 10, 20, 50, 100 })
+        {
+            <option value="@size" selected=@(Model.PageSize == size ? "selected" : "")>@size</option>
+        }
+    </select>
+    <input type="hidden" name="page" value="1" />
+</form>
+
+<!-- List -->
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Name</th>
+            <th>Code</th>
+            <th>Images</th>
+            <th>Alt Text</th>
+            <th>Avg Price</th>
+            <th>City Name</th>
+            <th>For Country</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Countries)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Code</td>
+                <!-- Desktop + Mobile Images Side by Side -->
+                <td>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        @if (!string.IsNullOrEmpty(item.Image))
+                        {
+                            <div style="text-align: center;">
+                                <img src="@item.Image" alt="@item.Name" style="max-height:50px; border:1px solid #ddd; border-radius:5px;" />
+                                <div style="font-size: 11px; color: #555;">Desktop</div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="font-size: 11px; color: #999;">No Desktop</div>
+                        }
+                        @if (!string.IsNullOrEmpty(item.MobileImage))
+                        {
+                            <div style="text-align: center;">
+                                <img src="@item.MobileImage" alt="@item.Name" style="max-height:50px; border:1px solid #ddd; border-radius:5px;" />
+                                <div style="font-size: 11px; color: #555;">Mobile</div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="font-size: 11px; color: #999;">No Mobile</div>
+                        }
+                    </div>
+                </td>
+                <td>@item.AltText</td>
+                <td>@item.AvgPrice</td>
+                <td>@item.CityName</td>
+                <td>@item.forCountry.ToString()</td>
+                <td>
+                    <a asp-action="CountryManage"
+                       asp-route-id="@item.Id"
+                       asp-route-page="@Model.Page"
+                       asp-route-pageSize="@Model.PageSize"
+                       class="btn btn-sm btn-warning">Edit</a>
+                    <a asp-action="CountryDelete"
+                       asp-route-id="@item.Id"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('Delete this country?')">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<!-- Pagination -->
+@if (Model.TotalCount > Model.PageSize)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= Math.Ceiling((decimal)Model.TotalCount / Model.PageSize); i++)
+            {
+                <li class="page-item @(i == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="CountryManage" asp-route-page="@i" asp-route-pageSize="@Model.PageSize">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            const selectedCountryCode = '@Model.Country?.Code';
+            const selectedCountryName = '@Model.Country?.Name';
+            const selectedCity = '@Model.Country?.CityName';
+            // 1️⃣ Pre-fill hidden Country.Name on page load (important for edit)
+            $('#countryNameHidden').val(selectedCountryName);
+
+            // 2️⃣ Load cities for selected country (edit mode)
+            if (selectedCountryCode) {
+                loadCities(selectedCountryCode, selectedCity);
+            }
+
+            // 3️⃣ On change of country
+            $('#countrySelect').change(function () {
+                const selectedOption = $(this).find('option:selected');
+                const countryCode = selectedOption.val();
+                const countryName = selectedOption.text();
+                // Update hidden name field
+                $('#countryNameHidden').val(countryName);
+
+                // Reload cities for this country
+                loadCities(countryCode, null);
+            });
+
+            // 4️⃣ City loader function
+            function loadCities(countryCode, selectedCity) {
+                if (!countryCode) {
+                    $('#citySelect').empty().append('<option value="">-- Select City --</option>');
+                    return;
+                }
+
+                $.get('@Url.Action("GetCities", "Hotel")', { countryCode: countryCode }, function (data) {
+                    $('#citySelect').empty().append('<option value="">-- Select City --</option>');
+
+                    $.each(data, function (index, city) {
+                        const cityName = String(city);
+                        const isSelected = cityName === selectedCity ? 'selected' : '';
+                        $('#citySelect').append(`<option value="${cityName}" ${isSelected}>${cityName}</option>`);
+                    });
+                }).fail(function (xhr, status, error) {
+                    console.error("Error fetching cities:", error);
+                    $('#citySelect').empty().append('<option value="">-- Select City --</option>');
+                });
+            }
+        });
+        $("#ImageFile").change(function () {
+            var fileData = this.files[0];
+            if (!fileData) return;
+
+            var formData = new FormData();
+            formData.append("file", fileData);
+
+            $.ajax({
+                url: '@Url.Action("UploadCountryImage", "Hotel")',
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (res.status === 1) {
+                        $("#ImageUrl").val(res.fileUrl);
+                        $("#PreviewImage").attr("src", res.fileUrl);
+                        //alert("Image uploaded successfully!");
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Image upload failed.");
+                }
+            });
+        });
+        $("#MobileImageFile").change(function () {
+            var fileData = this.files[0];
+            if (!fileData) return;
+
+            var formData = new FormData();
+            formData.append("file", fileData);
+
+            $.ajax({
+                url: '@Url.Action("UploadCountryImage", "Hotel")' + '?type=mobile',
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (res.status === 1) {
+                        $("#MobileImageUrl").val(res.fileUrl);
+                        $("#PreviewMobileImage").attr("src", res.fileUrl);
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Mobile image upload failed.");
+                }
+            });
+        });
+    </script>
+}

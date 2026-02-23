@@ -1,0 +1,3104 @@
+﻿@using NHBackendMigration.Constant
+@{
+	ViewBag.Title = "Things To Do Page";
+
+	var PageList = ViewBag.PageList;
+	var selectedpackage = "";
+	// var imagesList = ViewBag.ThingsToDoPageImagesList as List<ThingsToDoPageImages>;
+
+}
+<style>
+	.autocomplete-suggestions {
+		border: 1px solid #ccc;
+		max-height: 150px;
+		overflow-y: auto;
+		background: white;
+		position: relative;
+		z-index: 1000;
+		padding: 5px;
+	}
+
+	.autocomplete-item {
+		padding: 6px;
+		cursor: pointer;
+	}
+
+		.autocomplete-item:hover {
+			background-color: #f1f1f1;
+		}
+
+	.selected-module {
+		display: inline-block;
+		padding: 6px 10px;
+		background-color: #007bff;
+		color: white;
+		border-radius: 3px;
+	}
+</style>
+
+<div id="main-wrapper">
+	<div class="page-title btnAndTitle">
+		<p class="breadcrumb-header">Things To Do Page</p>
+	</div>
+	<div class="col-md-3">
+		<label>Pages</label>
+		<select id="PageID" class="form-control" onchange="onPageSelect()">
+			<option value="0">Select Page</option>
+			@foreach (var pages in ViewBag.PageList)
+			{
+				<option value="@pages.Id">@pages.Name </option>
+			}
+		</select>
+	</div>
+	<div class="col-md-9">
+		<div class="form-group col-md-4">
+			<label for="CountryEnum">Country Origin </label>
+			<select name="CountryEnum" class="form-control" id="CountryEnum">
+				<option value="">Select Origin</option>
+				@foreach (var type in ViewBag.CountryEnum)
+				{
+					<option value="@type.Value" selected="@(Model?.CountryEnum == (CountryOriginEnum)Enum.Parse(typeof(CountryOriginEnum), type.Value) ? "selected" : null)">
+						@type.Text
+					</option>
+				}
+			</select>
+		</div>
+		<div class="form-group col-md-4">
+			<label for="CountryId">Country</label>
+			<select name="CountryId" class="form-control" id="CountryId">
+				<option value="">Select Country</option>
+				@foreach (var country in ViewBag.CountryList)
+				{
+					<option value="@country.ID">@country.Name</option>
+				}
+			</select>
+		</div>
+		<div class="form-group col-md-4">
+			<label for="CityId">Cities</label>
+			<select name="CityId" class="form-control" id="CityId">
+				<option value="">Select City</option>
+				@* @foreach (var city in ViewBag.CityList)
+			{
+				<option value="@city.Id">@city.Name</option>
+			} *@
+			</select>
+		</div>
+		<div class="form-group col-md-4">
+			<label for="BlogCategoryTags">Tag</label>
+			<div id="BlogCategoryTags" class="form-group" style="height: 168px; overflow: auto;">
+				<!-- Tags will be dynamically injected here -->
+			</div>
+			<input type="hidden" id="BlogCategoryTagsInput" name="BlogCategoryTags" />
+
+		</div>
+		<div class="form-group col-md-4">
+			<label for="Name">Name</label>
+			<input class="form-control" id="Name" placeholder="Name" autocomplete="off" required />
+			<input type="hidden" id="PageId" value="0" />
+		</div>
+		<div class="form-group col-md-4">
+			<label for="Alt">Alt</label>
+			<input class="form-control" id="Alt" placeholder="Alt" autocomplete="off" required />
+		</div>
+
+		<div class="form-group col-md-4">
+			<label for="Thumbnail">Thumbnal(Logo)</label>
+			<input type="file" class="form-control" id="Thumbnail">
+		</div>
+		<div class="form-group col-md-4">
+			<label for="oldThumbnail">Thumbnal(Logo) Image</label>
+			<br />
+			<br />
+			<a href="#" id="oldThumbnail" class="form-group" target="_blank">
+				see images
+			</a>
+		</div>
+		<div class="form-group col-md-4">
+			<label for="PageViews">Views</label>
+			<input class="form-control" id="PageViews" placeholder="Views" autocomplete="off" required min="0" />
+		</div>
+		<div class="form-group col-md-4">
+			<label for="PageSlug">Slug</label>
+			<input class="form-control" id="PageSlug" placeholder="Slug" autocomplete="off" required />
+		</div>
+
+		<div class="form-group col-md-4">
+			<label for="ShortDescription">Short Description</label>
+			<textarea class="form-control" id="ShortDescription" placeholder="Short Description" autocomplete="off" required></textarea>
+		</div>
+		<div class="form-group col-md-4">
+			<label for="HolidaysLink">Holidays Link</label>
+			<input class="form-control" id="HolidaysLink" placeholder="Holidays Link" autocomplete="off" required />
+		</div>
+		<div class="form-group col-md-4">
+			<label for="ActivitiesLink">Activities Link</label>
+			<input class="form-control" id="ActivitiesLink" placeholder="Activities Link" autocomplete="off" required />
+		</div>
+		<div class="form-group col-md-4">
+			<label for="StaycationsLink">Staycations Link</label>
+			<input class="form-control" id="StaycationsLink" placeholder="Staycations Link" autocomplete="off" required />
+		</div>
+		<div class="form-group col-md-4">
+			<label for="VisaLink">Visa Link</label>
+			<input class="form-control" id="VisaLink" placeholder="Visa Link" autocomplete="off" required />
+		</div>
+		<div class="form-group col-md-4">
+			<label for="DealLink">Deals Link</label>
+			<input class="form-control" id="DealLink" placeholder="Deals Link" autocomplete="off" required />
+		</div>
+		<div class="form-group col-md-4">
+			<label for="TravelUpdateLink">Travel Update Link</label>
+			<input class="form-control" id="TravelUpdateLink" placeholder="Travel Update Link" autocomplete="off" required />
+		</div>
+		<div class="form-group col-md-2">
+			<div class="form-check">
+				<input type="checkbox" class="form-check-input" id="StatusFlag">
+				<label class="form-check-label" for="StatusFlag">Published</label>
+			</div>
+		</div>
+		@* <div class="form-group col-md-2">
+			<label for="ShortDescription">Short Description</label>
+			<input class="form-control" id="ShortDescription" placeholder="Short Description" autocomplete="off" required />
+		</div> *@
+		<div class="form-group col-md-12" style="margin-top: 4px;">
+			<br />
+			<button class="btn btn-primary" id="save" onclick="Save()">Create Page+</button>
+			<button type="reset" class="btn btn-secondary" onclick="resetFormFields()" style="margin-left: 1%;">Reset</button>
+		</div>
+	</div>
+
+
+
+	<div id="multipages" style="display:none">
+		@* <div class="col-md-12">
+			<br />
+		</div> *@
+
+		<div class="form-group col-md-12">
+			<ul class="nav nav-pills" role="tablist" id="Packagetabl">
+				<li role="presentation" class="active"><a href="#" data-tab="imagesTab">Images</a></li>
+				<li role="presentation"><a href="#" data-tab="whatToDoTab">What To Do</a></li>
+				<li role="presentation"><a href="#" data-tab="activityTab">Activity</a></li>
+				<li role="presentation"><a href="#" data-tab="tourPackageTab">Trending Tour Package</a></li>
+				<li role="presentation"><a href="#" data-tab="topLandmarkTab">Top landmark</a></li>
+				<li role="presentation"><a href="#" data-tab="nearByTab">Near By</a></li>
+				<li role="presentation"><a href="#" data-tab="exploreBeyondTab">Explore Beyond</a></li>
+				@* <li role="presentation"><a href="#" data-tab="travelInsightsTab">Travel Insights</a></li> *@
+				<li role="presentation"><a href="#" data-tab="faqTab">FAQs</a></li>
+			</ul>
+		</div>
+	</div>
+</div>
+<div id="main-wrapper">
+	<div class="col-md-12">
+		<br />
+		<!-- Add Button Sections -->
+		<div id="imagesTab" class="tab-buttons" style="display: none;">
+			<div class="page-title btnAndTitle">
+				<p class="breadcrumb-header">Image</p>
+			</div>
+			<button class="btn btn-primary" onclick="openImageModal('0')">Add Image+</button>
+		</div>
+
+		<div id="whatToDoTab" class="tab-buttons" style="display: none;">
+			<div class="page-title btnAndTitle">
+				<p class="breadcrumb-header">What to do</p>
+			</div>
+			<button class="btn btn-primary" onclick="openWhatToDoModal('0')">Add What to do+</button>
+		</div>
+
+		<div id="activityTab" class="tab-buttons" style="display: none;">
+			<div class="page-title btnAndTitle">
+				<p class="breadcrumb-header">Activity</p>
+			</div>
+			<button class="btn btn-primary" onclick="openActivityModal()">Add/Edit Activity+</button>
+		</div>
+
+		<div id="tourPackageTab" class="tab-buttons" style="display: none;">
+			<div class="page-title btnAndTitle">
+				<p class="breadcrumb-header">Trending Tour Package</p>
+			</div>
+			<button class="btn btn-primary" onclick="openPackageModal('0')">Add Trending Tour Package+</button>
+		</div>
+
+		<div id="topLandmarkTab" class="tab-buttons" style="display: none;">
+			<div class="page-title btnAndTitle">
+				<p class="breadcrumb-header">Top Landmark</p>
+			</div>
+			<div class="row">
+				<form id="TopladmarkForm">
+					<div class="form-group col-md-4">
+						<label for="TopladmarkTitle">Title</label>
+						<input type="text" class="form-control" id="TopladmarkTitle" placeholder="Enter Title">
+					</div>
+					<div class="form-group col-md-4">
+						<label for="TopladmarkSubTitle">Sub Title</label>
+						<input type="text" class="form-control" id="TopladmarkSubTitle" placeholder="Enter Sub Title">
+
+						<input type="hidden" id="TopladmarkId" />
+					</div>
+					<div class="form-group col-md-4" style="padding-top: 24px;">
+						<button class="btn btn-success" id="btntopLandmarkSave" onclick="SaveTopLandmark()">Save+</button>
+					</div>
+				</form>
+
+			</div>
+			<button class="btn btn-primary" onclick="openTopLandmarkDataModal('0')">Add Top landmark Data+</button>
+		</div>
+
+		<div id="nearByTab" class="tab-buttons" style="display: none;">
+			<div class="page-title btnAndTitle">
+				<p class="breadcrumb-header">Near By</p>
+			</div>
+			<button class="btn btn-primary" onclick="openNearbyModal('0')">Add Near By+</button>
+		</div>
+		<div id="exploreBeyondTab" class="tab-buttons" style="display: none;">
+			<div class="page-title btnAndTitle">
+				<p class="breadcrumb-header">Explore Beyond</p>
+			</div>
+			<div class="row">
+				<form id="exploreBeyondForm">
+					<div class="form-group col-md-4">
+						<label for="exploreBeyondTitle">Title</label>
+						<input type="text" class="form-control" id="exploreBeyondTitle" placeholder="Enter Title">
+					</div>
+					<div class="form-group col-md-4">
+						<label for="exploreBeyondSubTitle">Sub Title</label>
+						<input type="text" class="form-control" id="exploreBeyondSubTitle" placeholder="Enter Sub Title">
+
+						<input type="hidden" id="exploreBeyondId" />
+					</div>
+					<div class="form-group col-md-4" style="padding-top: 24px;">
+						<button class="btn btn-success" id="btnExploreBeyondSave" onclick="SaveExploreBeyond()">Save+</button>
+					</div>
+				</form>
+
+			</div>
+			<button class="btn btn-primary" onclick="openExploreBeyondModal('0')">Add Explore Beyond Data+</button>
+		</div>
+
+		@* <div id="travelInsightsTab" class="tab-buttons" style="display: none;">
+			<div class="page-title btnAndTitle">
+				<p class="breadcrumb-header">Travel Insights</p>
+			</div>
+			<button class="btn btn-primary" onclick="openTravelInsightsModal('0')">Add Travel Insights+</button>
+		</div> *@
+
+		<div id="faqTab" class="tab-buttons" style="display: none;">
+			<div class="page-title btnAndTitle">
+				<p class="breadcrumb-header">FAQs</p>
+			</div>
+			<button class="btn btn-primary" onclick="openFAQsModal('0')">Add FAQs+</button>
+		</div>
+		<table class="table mt-12" id="images">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>Title</th>
+					<th>Slug</th>
+					<th>Image</th>
+					<th>Image Loction</th>
+					<th>Alt</th>
+					<th>Status</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+		<table class="table mt-12" id="whatToDo">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>Title</th>
+					<th>Description</th>
+					<th>Status</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+		<table class="table mt-12" id="activity">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>ActivityName</th>
+					<th>Highlights</th>
+					<th>ShortDescription</th>
+					<th>ReviewRemark</th>
+					<th>Rating</th>
+					<th>NoOfReview</th>
+					<th>ImagePath</th>
+					<th>Duration</th>
+					<th>Price</th>
+					<th>CutPrice</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+		<table class="table mt-12" id="trendingTourPackage">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>Title</th>
+					<th>SubTitle</th>
+					<th>ViewAllLink</th>
+					<th>Status</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+		<table class="table mt-12" id="toplandmark">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>Name</th>
+					<th>URL</th>
+					<th>Description</th>
+					<th>ImagePath</th>
+					<th>Alt</th>
+					<th>Status</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+		<table class="table mt-12" id="nearBy">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>Title</th>
+					<th>Sub Title</th>
+					<th>Status</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+		<table class="table mt-12" id="exploreBeyond">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>Name</th>
+					<th>Description</th>
+					<th>URL</th>
+					<th>ImagePath</th>
+					<th>Alt</th>
+					<th>Status</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+		@* 	<table class="table mt-12" id="travelInsights">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>Title</th>
+					<th>Slug</th>
+					<th>Image</th>
+					<th>Image Loction</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table> *@
+		<table class="table mt-12" id="fAQs">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>Question</th>
+					<th>Answor</th>
+					<th>Status</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<!--Explore Beyond Data Modal -->
+<div class="modal fade" id="ExploreBeyondDataModal" tabindex="-1" role="dialog" aria-labelledby="ExploreBeyondDataModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="ExploreBeyondDataModalLabel">Explore Beyond Data</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="ExploreBeyondDataForm">
+					<div class="row">
+						<div class="form-group col-md-6">
+							<label for="ExploreBeyondDataName">Name</label>
+							<input type="text" class="form-control" id="ExploreBeyondDataName" placeholder="Enter Name">
+						</div>
+						<div class="form-group col-md-6">
+							<label for="ExploreBeyondDataURL">URL</label>
+							<input type="text" class="form-control" id="ExploreBeyondDataURL" placeholder="Enter URL">
+						</div>
+						<div class="form-group col-md-3">
+							<label for="ExploreBeyondDataImagePath">Image</label>
+							<input type="file" class="form-control" id="ExploreBeyondDataImagePath">
+						</div>
+						<div class="form-group col-md-3">
+							<label for="ExploreBeyondDataoldimgurl">Image</label>
+							<br />
+							<br />
+							<a href="#" id="ExploreBeyondDataoldimgurl" class="form-group" target="_blank">
+								see images
+							</a>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="ExploreBeyondDataAlt">Alt</label>
+							<input type="text" class="form-control" id="ExploreBeyondDataAlt" placeholder="Enter Alt">
+						</div>
+						<div class="form-group col-md-10">
+							<label for="ExploreBeyondDataDescription">Description</label>
+							<input type="text" class="form-control" id="ExploreBeyondDataDescription" placeholder="Enter Description">
+						</div>
+						<div class="form-group col-md-4">
+							<div class="form-check">
+								<input type="checkbox" class="form-check-input" id="ExploreBeyondDataStatusFlag">
+								<label class="form-check-label" for="ExploreBeyondDataStatusFlag">Published</label>
+							</div>
+						</div>
+						<input type="hidden" id="ExploreBeyondDataId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveExploreBeyondData()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--Top ladmark Data Modal -->
+<div class="modal fade" id="TopladmarkDataModal" tabindex="-1" role="dialog" aria-labelledby="TopladmarkDataModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="TopladmarkDataModalLabel">Top Ladmark Data</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="TopladmarkDataForm">
+					<div class="row">
+						<div class="form-group col-md-6">
+							<label for="TopladmarkDataName">Name</label>
+							<input type="text" class="form-control" id="TopladmarkDataName" placeholder="Enter Name">
+						</div>
+						<div class="form-group col-md-6">
+							<label for="TopladmarkDataURL">URL</label>
+							<input type="text" class="form-control" id="TopladmarkDataURL" placeholder="Enter URL">
+						</div>
+
+						<div class="form-group col-md-3">
+							<label for="TopladmarkDataImagePath">Image</label>
+							<input type="file" class="form-control" id="TopladmarkDataImagePath">
+						</div>
+						<div class="form-group col-md-3">
+							<label for="TopladmarkDataoldimgurl">Image</label>
+							<br />
+							<br />
+							<a href="#" id="TopladmarkDataoldimgurl" class="form-group" target="_blank">
+								see images
+							</a>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="TopladmarkDataAlt">Alt</label>
+							<input type="text" class="form-control" id="TopladmarkDataAlt" placeholder="Enter Alt">
+						</div>
+						<div class="form-group col-md-10">
+							<label for="TopladmarkDataDescription">Description</label>
+							<input type="text" class="form-control" id="TopladmarkDataDescription" placeholder="Enter Description">
+						</div>
+						<div class="form-group col-md-2">
+							<div class="form-check">
+								<input type="checkbox" class="form-check-input" id="TopladmarkDataStatusFlag">
+								<label class="form-check-label" for="TopladmarkDataStatusFlag">Published</label>
+							</div>
+						</div>
+						<input type="hidden" id="TopladmarkDataId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveTopladmarkData()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--FAQs Modal -->
+<div class="modal fade" id="FAQsModal" tabindex="-1" role="dialog" aria-labelledby="FAQsModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="FAQsModalLabel">FAQs</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="FAQsForm">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="Question">Question</label>
+							<input type="text" class="form-control" id="Question" placeholder="Enter Question">
+						</div>
+						<div class="form-group col-md-12">
+							<label for="Answor">Answer</label>
+							<textarea class="form-control" required style="height: 200px; width: 99%;" id="Answor" name="Answor"></textarea>
+						</div>
+						<div class="form-group col-md-4">
+							<div class="form-check">
+								<input type="checkbox" class="form-check-input" id="FAQsStatusFlag">
+								<label class="form-check-label" for="FAQsStatusFlag">Published</label>
+							</div>
+						</div>
+						<input type="hidden" id="FAQsId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveFAQs()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--What To Do Modal -->
+<div class="modal fade" id="WhatToDoModal" tabindex="-1" role="dialog" aria-labelledby="WhatToDoModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="WhatToDoModalLabel">What To Do</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="WhatToDoForm">
+					<div class="row">
+						<div class="form-group col-md-10">
+							<label for="WhatToDoTitle">Title</label>
+							<input type="text" class="form-control" id="WhatToDoTitle" placeholder="Enter Title">
+						</div>
+						<div class="form-group col-md-2">
+							<div class="form-check">
+								<input type="checkbox" class="form-check-input" id="WhatToDoStatusFlag">
+								<label class="form-check-label" for="WhatToDoStatusFlag">Published</label>
+							</div>
+						</div>
+						<div class="form-group col-md-12">
+							<label for="WhatToDoDescription">Description</label>
+							<textarea class="form-control" required style="height: 200px; width: 99%;" id="WhatToDoDescription" name="WhatToDoDescription"></textarea>
+						</div>
+						<input type="hidden" id="WhatToDoId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveWhatToDo()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--Image Modal -->
+<div class="modal fade" id="ImageModal" tabindex="-1" role="dialog" aria-labelledby="ImageModalLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="ImageModalLabel">Images </h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="ImageForm">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="Title">Title</label>
+							<input type="text" class="form-control" id="Title" placeholder="Enter title">
+						</div>
+						<div class="form-group col-md-12">
+							<label for="Slug">Slug</label>
+							<input type="text" class="form-control" id="Slug" placeholder="Enter Slug">
+						</div>
+						<div class="form-group col-md-3">
+							<label for="ImageLoction">Location</label>
+							<select name="ImageLoction" class="form-control" id="ImageLoction">
+								@* <option value="0">0</option> *@
+								<option value="1">1st</option>
+								<option value="2">2nd</option>
+								<option value="3">3rd</option>
+								<option value="4">4th</option>
+							</select>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="ImagePath">Image</label>
+							<input type="file" class="form-control" id="ImagePath">
+						</div>
+						<div class="form-group col-md-3">
+							<label for="oldimgurl">Image</label>
+							<br />
+							<br />
+							<a href="#" id="oldimgurl" class="form-group" target="_blank">
+								see images
+							</a>
+						</div>
+						<div class="form-group col-md-8">
+							<label for="ImageAlt">Alt</label>
+							<input type="text" class="form-control" id="ImageAlt" placeholder="Enter Alt">
+						</div>
+						<div class="form-group col-md-4">
+							<div class="form-check">
+								<input type="checkbox" class="form-check-input" id="ImageStatusFlag">
+								<label class="form-check-label" for="ImageStatusFlag">Published</label>
+							</div>
+						</div>
+						<input type="hidden" id="ImageId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveImage()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<div ng-app="myApp">
+	<!--Activity Modal -->
+	<div class="modal fade" id="ActivityModal" tabindex="-1" role="dialog" aria-labelledby="ActivityModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="ActivityModalLabel">Activitys</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body" ng-controller="HomeActivityController">
+					<form id="ActivityForm">
+						<div class="row">
+							@* <div class="form-group col-md-6">
+								<label for="ActivityTitle">Title</label>
+								<input type="text" class="form-control" id="ActivityTitle" placeholder="Enter Title">
+							</div>
+							<div class="form-group col-md-6">
+								<label for="ActivityHighlights">Highlights</label>
+								<input type="text" class="form-control" id="ActivityHighlights" placeholder="Enter Highlights">
+							</div>
+							<div class="form-group col-md-3">
+								<label for="ActivityReviews">Reviews</label>
+								<input type="text" class="form-control" id="ActivityReviews" placeholder="Enter Reviews">
+							</div>
+							<div class="form-group col-md-3">
+								<label for="ActivityHour">Hour</label>
+								<input type="text" class="form-control" id="ActivityHour" placeholder="Enter Hour">
+							</div>
+							<div class="form-group col-md-3">
+								<label for="ActivityTimeFrom">Time From</label>
+								<input type="text" class="form-control" id="ActivityTimeFrom" placeholder="Enter Time From">
+							</div>
+							<div class="form-group col-md-3">
+								<label for="ActivityTimeTo">Time To</label>
+								<input type="text" class="form-control" id="ActivityTimeTo" placeholder="Enter TimeTo">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="ActivityDescription">Description</label>
+								<textarea class="form-control" required style="height: 200px; width: 99%;" id="ActivityDescription" name="ActivityDescription"></textarea>								
+							</div> *@
+
+							<!-- Search input -->
+							<div class="form-group col-md-12 position-relative">
+								<label>Activity</label>
+								<input type="text" ng-model="moduleSearchActivity" class="form-control" placeholder="Search Activity..." ng-keyup="filterActivityModules()">
+
+								<!-- Suggestions -->
+								<div class="autocomplete-suggestions" ng-show="filteredActivityModules.length > 0">
+									<div class="autocomplete-suggestion"
+										 ng-repeat="module in filteredActivityModules"
+										 ng-click="selectActivityModule(module)">
+										{{ getActivityModuleName(module) }}
+									</div>
+								</div>
+							</div>
+
+							<!-- Selected modules -->
+							<div id="selectedActivityModulesContainer" class="mt-2 form-group col-md-12">
+								<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedActivityModules">
+									{{ module.name }}
+									<span style="cursor:pointer;" ng-click="removeActivityModule(module.id)">&times;</span>
+								</div>
+							</div>
+							<input type="hidden" id="ActivityId" />
+						</div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveActivity()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!--Trending Tour Package Modal -->
+	<div class="modal fade" id="PackageModal" tabindex="-1" role="dialog" aria-labelledby="PackageModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="PackageModalLabel">Package</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body" ng-controller="HomeController">
+					<form id="PackageForm">
+						<div class="row">
+							<div class="form-group col-md-12">
+								<label for="PackageTitle">Title</label>
+								<input type="text" class="form-control" id="PackageTitle" placeholder="Enter Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="PackageSubTitle">Sub Title</label>
+								<input type="text" class="form-control" id="PackageSubTitle" placeholder="Enter Sub Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="PackageViewAllLink">ViewAll Button Link</label>
+								<input type="text" class="form-control" id="PackageViewAllLink" placeholder="Enter ViewAll Button Link">
+							</div>
+							<div class="form-group col-md-12">
+								<div class="form-check">
+									<input type="checkbox" class="form-check-input" id="PackageStatusFlag">
+									<label class="form-check-label" for="PackageStatusFlag">Published</label>
+								</div>
+							</div>
+							<!-- Search input -->
+							<div class="form-group col-md-12 position-relative">
+								<input type="text" ng-model="moduleSearch" class="form-control" placeholder="Search Package..." ng-keyup="filterModules()">
+
+								<!-- Suggestions -->
+								<div class="autocomplete-suggestions" ng-show="filteredModules.length > 0">
+									<div class="autocomplete-suggestion"
+										 ng-repeat="module in filteredModules"
+										 ng-click="selectModule(module)">
+										{{ getModuleName(module) }}
+									</div>
+								</div>
+							</div>
+
+							<!-- Selected modules -->
+							<div id="selectedModulesContainer" class="mt-2 form-group col-md-12">
+								<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedModules">
+									{{ module.name }}
+									<span style="cursor:pointer;" ng-click="removeModule(module.id)">&times;</span>
+								</div>
+							</div>
+							<input type="hidden" id="PackageId" />
+						</div>
+					</form>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SavePackage()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!--Near by Modal -->
+	<div class="modal fade" id="NearByModal" tabindex="-1" role="dialog" aria-labelledby="NearByModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="NearByModalLabel">Nearby</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body" ng-controller="HomeNearByController">
+					<form id="NearByForm">
+						<div class="row">
+							<div class="form-group col-md-12">
+								<label for="NearByTitle">Title</label>
+								<input type="text" class="form-control" id="NearByTitle" placeholder="Enter Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="NearBySubTitle">Sub Title</label>
+								<input type="text" class="form-control" id="NearBySubTitle" placeholder="Enter Sub Title">
+							</div>
+							<div class="form-group col-md-4">
+								<div class="form-check">
+									<input type="checkbox" class="form-check-input" id="NearByStatusFlag">
+									<label class="form-check-label" for="NearByStatusFlag">Published</label>
+								</div>
+							</div>
+							<!-- Search input -->
+							<div class="form-group col-md-12 position-relative">
+								<input type="text" ng-model="moduleSearchNearBy" class="form-control" placeholder="Search Near By..." ng-keyup="filterNearByModules()">
+
+								<!-- Suggestions -->
+								<div class="autocomplete-suggestions" ng-show="filteredNearByModules.length > 0">
+									<div class="autocomplete-suggestion"
+										 ng-repeat="module in filteredNearByModules"
+										 ng-click="selectNearByModule(module)">
+										{{ getNearByModuleName(module) }}
+									</div>
+								</div>
+							</div>
+
+							<!-- Selected modules -->
+							<div id="selectedModulesContainerNearBy" class="mt-2 form-group col-md-12">
+								<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedNearByModules">
+									{{ module.name }}
+									<span style="cursor:pointer;" ng-click="removeNearByModule(module.id)">&times;</span>
+								</div>
+							</div>
+							<input type="hidden" id="NearById" />
+						</div>
+					</form>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveNearBy()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+
+<script>
+	var selectedpackage = "";
+	var selectedactivity = "";
+	var selectednearby = "";
+
+	  angular.module('myApp', [])
+	.controller('HomeController', function($scope, $http) {
+	  $scope.moduleSearch = '';
+		 $http.get('/Home/GetSelectedModulesForPackage')  // Replace with your real API URL
+		.then(function(response) {
+			debugger
+			// $scope.modules = response.data;
+			  if (response.data.status === "success" && response.data.data) {
+							$scope.modules = response.data.data;
+						}
+		}, function(error) {
+			console.error('Error loading modules:', error);
+		});
+		$scope.filteredModules = [];
+		$scope.selectedModules = [];
+
+		$scope.filterModules = function () {
+			const search = ($scope.moduleSearch || '').toLowerCase();
+			$scope.filteredModules = $scope.modules.filter(module =>
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedModules.find(m => m.id === module.id) // avoid duplicates
+			);
+		};
+
+		$scope.selectModule = function (module) {
+			if (!$scope.selectedModules.find(m => m.id === module.id)) {
+				$scope.selectedModules.push(module);
+				// selectedpackage+=module.id+",";
+				let idWithComma = module.id + ",";
+				if (!selectedpackage.includes(idWithComma)) {
+					selectedpackage += idWithComma;
+				}
+			}
+			$scope.moduleSearch = '';
+			$scope.filteredModules = [];
+		};
+
+		$scope.removeModule = function (id) {
+			$scope.selectedModules = $scope.selectedModules.filter(m => m.id !== id);
+				 selectedpackage = selectedpackage.replace(id + ",", "");
+		};
+
+		$scope.getModuleName = function (module) {
+			return module.name;
+		};
+	})
+	.controller('HomeActivityController', function($scope, $http) {
+	  $scope.moduleSearchActivity = '';
+		 $http.get('/common/GetSelectedModulesForActivity')  // Replace with your real API URL
+		.then(function(response) {
+
+			// $scope.modules = response.data;
+			  if (response.data.status === "success" && response.data.data) {
+							$scope.modules = response.data.data;
+						}
+		}, function(error) {
+			console.error('Error loading modules:', error);
+		});
+		$scope.filteredActivityModules = [];
+		$scope.selectedActivityModules = [];
+
+		$scope.filterActivityModules = function () {
+			const search = ($scope.moduleSearchActivity || '').toLowerCase();
+			$scope.filteredActivityModules = $scope.modules.filter(module =>
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedActivityModules.find(m => m.id === module.id) // avoid duplicates
+			);
+		};
+
+		$scope.selectActivityModule = function (module) {
+			if (!$scope.selectedActivityModules.find(m => m.id === module.id)) {
+				$scope.selectedActivityModules.push(module);
+				let idWithComma = module.id + ",";
+				if (!selectedactivity.includes(idWithComma)) {
+					selectedactivity += idWithComma;
+				}
+			}
+			$scope.moduleSearchActivity = '';
+			$scope.filteredActivityModules = [];
+		};
+
+		$scope.removeActivityModule = function (id) {
+			$scope.selectedActivityModules = $scope.selectedActivityModules.filter(m => m.id !== id);
+				 selectedactivity = selectedactivity.replace(id + ",", "");
+		};
+
+		$scope.getActivityModuleName = function (module) {
+			return module.name;
+		};
+	})
+	.controller('HomeNearByController', function($scope, $http) {
+	  $scope.moduleSearchNearBy = '';
+		 $http.get('/common/GetSelectedModulesForNearBy')  // Replace with your real API URL
+		.then(function(response) {
+			debugger
+			// $scope.modules = response.data;
+			  if (response.data.status === "success" && response.data.data) {
+							$scope.modules = response.data.data;
+						}
+		}, function(error) {
+			console.error('Error loading modules:', error);
+		});
+		$scope.filteredNearByModules = [];
+		$scope.selectedNearByModules = [];
+
+		$scope.filterNearByModules = function () {
+			const search = ($scope.moduleSearchNearBy || '').toLowerCase();
+			$scope.filteredNearByModules = $scope.modules.filter(module =>
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedNearByModules.find(m => m.id === module.id) // avoid duplicates
+			);
+		};
+
+		$scope.selectNearByModule = function (module) {
+			if (!$scope.selectedNearByModules.find(m => m.id === module.id)) {
+				$scope.selectedNearByModules.push(module);
+				let idWithComma = module.id + ",";
+				if (!selectednearby.includes(idWithComma)) {
+					selectednearby += idWithComma;
+				}
+			}
+			$scope.moduleSearchNearBy = '';
+			$scope.filteredNearByModules = [];
+		};
+
+		$scope.removeNearByModule = function (id) {
+			$scope.selectedNearByModules = $scope.selectedNearByModules.filter(m => m.id !== id);
+				 selectednearby = selectednearby.replace(id + ",", "");
+		};
+
+		$scope.getNearByModuleName = function (module) {
+			return module.name;
+		};
+	});
+
+		// Get all the list items that contain the tabs
+	const tabs = document.querySelectorAll('#Packagetabl li');
+
+	// Loop through each tab and add an event listener for the 'click' event
+	tabs.forEach(tab => {
+		tab.addEventListener('click', function(event) {
+			// Remove the 'active' class from all tabs
+			tabs.forEach(item => item.classList.remove('active'));
+
+			// Add the 'active' class to the clicked tab
+			tab.classList.add('active');
+
+			// Hide all button groups
+			document.querySelectorAll('.tab-buttons').forEach(btnGroup => {
+				btnGroup.style.display = 'none';
+			});
+
+			// Show the button group matching the clicked tab's data-tab value
+			const tabId = tab.querySelector('a').getAttribute('data-tab');
+			const target = document.getElementById(tabId);
+			if (target) {
+				target.style.display = 'block';
+			}
+
+			// Prevent the default anchor tag behavior
+			event.preventDefault();
+		});
+	});
+
+	$(document).ready(function () {
+		getBlogTags();
+		$('#CountryId').change(function () {
+			const countryId = $(this).val();
+			loadCitiesByCountryId(countryId); // Without selectedCityId
+		});
+		// $('#CountryId').change(function () {
+		// 	var countryId = $(this).val();
+
+		// 	// Clear previous cities
+		// 	$('#CityId').empty();
+		// 	$('#CityId').append('<option value="">Select City</option>');
+
+		// 	if (countryId) {
+		// 		$.ajax({
+		// 			url: '/common/GetCitiesByCountryId', // Change to your actual controller
+		// 			type: 'GET',
+		// 			data: { countryId: countryId },
+		// 			success: function (data) {
+		// 				debugger
+		// 				$.each(data.data, function (i, city) {
+		// 					$('#CityId').append('<option value="' + city.id + '">' + city.name + '</option>');
+		// 				});
+		// 			},
+		// 			error: function () {
+		// 				alert('Error loading cities');
+		// 			}
+		// 		});
+		// 	}
+		// });
+
+		$('#images').hide();
+		$('#whatToDo').hide();
+		$('#activity').hide();
+		$('#trendingTourPackage').hide();
+		$('#toplandmark').hide();
+		$('#nearBy').hide();
+		$('#exploreBeyond').hide();
+		// $('#travelInsights').hide();
+		$('#fAQs').hide();
+		$('#Packagetabl li').click(function () {
+			// Remove 'active' class from all tabs
+			$('#Packagetabl li').removeClass('active');
+
+			// Add 'active' class to the clicked tab
+			$(this).addClass('active');
+
+			// If the clicked tab's text is "Images"
+			if ($(this).text().trim() === "Images") {
+				$('#images').show();
+
+				$('#whatToDo').hide();
+				$('#activity').hide();
+				$('#trendingTourPackage').hide();
+				$('#toplandmark').hide();
+				$('#nearBy').hide();
+				$('#exploreBeyond').hide();
+				// $('#travelInsights').hide();
+				$('#fAQs').hide();
+				getimagesdata();
+			}
+			else if ($(this).text().trim() === "What To Do") {
+				$('#whatToDo').show();
+
+				$('#images').hide();
+				$('#activity').hide();
+				$('#trendingTourPackage').hide();
+				$('#toplandmark').hide();
+				$('#nearBy').hide();
+				$('#exploreBeyond').hide();
+				// $('#travelInsights').hide();
+				$('#fAQs').hide();
+				getwhatToDodata();
+			}
+			else if ($(this).text().trim() === "Activity") {
+				$('#activity').show();
+
+				$('#whatToDo').hide();
+				$('#images').hide();
+				$('#trendingTourPackage').hide();
+				$('#toplandmark').hide();
+				$('#nearBy').hide();
+				$('#exploreBeyond').hide();
+				// $('#travelInsights').hide();
+				$('#fAQs').hide();
+				getactivitydata();
+			}
+			else if ($(this).text().trim() === "Trending Tour Package") {
+				$('#trendingTourPackage').show();
+
+				$('#whatToDo').hide();
+				$('#images').hide();
+				$('#activity').hide();
+				$('#toplandmark').hide();
+				$('#nearBy').hide();
+				$('#exploreBeyond').hide();
+				// $('#travelInsights').hide();
+				$('#fAQs').hide();
+				getTrendingTourPackagesdata();
+			}
+			else if ($(this).text().trim() === "Top landmark") {
+				$('#toplandmark').show();
+
+				$('#whatToDo').hide();
+				$('#images').hide();
+				$('#trendingTourPackage').hide();
+				$('#activity').hide();
+				$('#nearBy').hide();
+				$('#exploreBeyond').hide();
+				// $('#travelInsights').hide();
+				$('#fAQs').hide();
+				gettoplandmarkdata();
+			}
+			else if ($(this).text().trim() === "Near By") {
+				$('#nearBy').show();
+
+				$('#whatToDo').hide();
+				$('#images').hide();
+				$('#trendingTourPackage').hide();
+				$('#toplandmark').hide();
+				$('#activity').hide();
+				$('#exploreBeyond').hide();
+				// $('#travelInsights').hide();
+				$('#fAQs').hide();
+				getnearbydata();
+			}
+			else if ($(this).text().trim() === "Explore Beyond") {
+				$('#exploreBeyond').show();
+
+				$('#whatToDo').hide();
+				$('#images').hide();
+				$('#trendingTourPackage').hide();
+				$('#toplandmark').hide();
+				$('#nearBy').hide();
+				$('#activity').hide();
+				// $('#travelInsights').hide();
+				$('#fAQs').hide();
+				getexplorebeyonddata();
+			}
+			// else if ($(this).text().trim() === "Travel Insights") {
+			// 	$('#travelInsights').show();
+
+			// 	$('#whatToDo').hide();
+			// 	$('#images').hide();
+			// 	$('#trendingTourPackage').hide();
+			// 	$('#toplandmark').hide();
+			// 	$('#nearBy').hide();
+			// 	$('#exploreBeyond').hide();
+			// 	$('#activity').hide();
+			// 	$('#fAQs').hide();
+			// 	getimagesdata();
+			// }
+			else if ($(this).text().trim() === "FAQs") {
+				$('#fAQs').show();
+
+				$('#whatToDo').hide();
+				$('#images').hide();
+				$('#trendingTourPackage').hide();
+				$('#toplandmark').hide();
+				$('#nearBy').hide();
+				$('#exploreBeyond').hide();
+				// $('#travelInsights').hide();
+				$('#activity').hide();
+				getfaqsdata();
+			}
+			else {
+				$('#images').hide();
+				$('#whatToDo').hide();
+				$('#activity').hide();
+				$('#trendingTourPackage').hide();
+				$('#toplandmark').hide();
+				$('#nearBy').hide();
+				$('#exploreBeyond').hide();
+				// $('#travelInsights').hide();
+				$('#fAQs').hide();
+			}
+		});
+
+		$('#WhatToDoDescription').summernote({
+				placeholder: 'Add Description here...',
+				tabsize: 2,
+				height: 200
+			});
+		// $('#ActivityDescription').summernote({
+		// 		placeholder: 'Add Description here...',
+		// 		tabsize: 2,
+		// 		height: 200
+		// 	});
+		$('#Answor').summernote({
+				placeholder: 'Add Answer here...',
+				tabsize: 2,
+				height: 200
+			});
+	 });
+
+	 function getimagesdata(){
+		 debugger
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		 $.ajax({
+			url: '/common/GetThingsToDoPageImagesList', // 🔁 Replace with your actual API endpoint
+			method: 'GET',
+			data: { pageid: PageId},
+			dataType: 'json',
+			success: function (imagesList) {
+				debugger
+				var tbody = $('#images tbody');
+				tbody.empty(); // Clear any existing rows
+
+				$.each(imagesList, function (index, image) {
+					var row = `
+						<tr>
+							<td>${index + 1}</td>
+							<td>${image.title}</td>
+							<td>${image.slug}</td>
+							<td><img src="${image.imagePath}" width="100" alt="Image"/></td>
+							<td>${image.imageLoction}</td>
+							<td>${image.alt}</td>
+							<td>${image.status}</td>
+							<td>
+								<button onclick="openImageModal(${image.id})" class="btn btn-primary">Edit Image</button>
+							</td>
+						</tr>
+					`;
+					tbody.append(row);
+				});
+			},
+			error: function (xhr, status, error) {
+				console.error("Failed to load images:", error);
+			}
+		});
+	 }
+	 function getwhatToDodata(){
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		 $.ajax({
+			url: '/common/GetThingsToDoPageWhatToDo', // 🔁 Replace with your actual API endpoint
+			method: 'GET',
+			data: { pageid: PageId},
+			dataType: 'json',
+			success: function (imagesList) {
+				debugger
+				var tbody = $('#whatToDo tbody');
+				tbody.empty(); // Clear any existing rows
+
+				$.each(imagesList, function (index, image) {
+					var row = `
+						<tr>
+							<td>${index + 1}</td>
+							<td>${image.title}</td>
+							<td>${image.description}</td>
+							<td>${image.status}</td>
+							<td>
+								<button onclick="openWhatToDoModal(${image.id})" class="btn btn-primary">Edit What To Do</button>
+							</td>
+						</tr>
+					`;
+					tbody.append(row);
+				});
+			},
+			error: function (xhr, status, error) {
+				console.error("Failed to load What To Do:", error);
+			}
+		});
+	 }
+	 function getactivitydata(){
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		 $.ajax({
+			url: '/common/GetThingsToDoPageActivity', // 🔁 Replace with your actual API endpoint
+			method: 'GET',
+			data: { pageid: PageId},
+			dataType: 'json',
+			success: function (imagesList) {
+				debugger
+				var tbody = $('#activity tbody');
+				tbody.empty(); // Clear any existing rows
+
+				$.each(imagesList, function (index, image) {
+					var row = `
+						<tr>
+							<td>${index + 1}</td>
+							<td>${image.activityName}</td>
+							<td>${image.highlight}</td>
+							<td>${image.shortDescription}</td>
+							<td>${image.reviewRemark}</td>
+							<td>${image.rating}</td>
+							<td>${image.noOfReview}</td>
+							<td><img src="${image.imagePath}" style="width: 200px;"></td>
+							<td>${image.duration}</td>
+							<td>${image.price}</td>
+							<td>${image.cutPrice}</td>
+
+						</tr>
+					`;
+					tbody.append(row);
+				});
+			},
+			error: function (xhr, status, error) {
+				console.error("Failed to load Activity:", error);
+			}
+		});
+	 }
+	 function getTrendingTourPackagesdata(){
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		 $.ajax({
+			url: '/common/GetThingsToDoPageTrendingTourPackages', // 🔁 Replace with your actual API endpoint
+			method: 'GET',
+			data: { pageid: PageId},
+			dataType: 'json',
+			success: function (imagesList) {
+				debugger
+				var tbody = $('#trendingTourPackage tbody');
+				tbody.empty(); // Clear any existing rows
+
+				$.each(imagesList, function (index, image) {
+					var row = `
+						<tr>
+							<td>${index + 1}</td>
+							<td>${image.title}</td>
+							<td>${image.subTitle}</td>
+							<td>${image.viewAllLink}</td>
+							<td>${image.status}</td>
+							<td>
+								<button onclick="openPackageModal(${image.id})" class="btn btn-primary">Edit Package</button>
+							</td>
+						</tr>
+					`;
+					tbody.append(row);
+				});
+			},
+			error: function (xhr, status, error) {
+				console.error("Failed to load Activity:", error);
+			}
+		});
+	 }
+	 function getfaqsdata(){
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		 $.ajax({
+			url: '/common/GetThingsToDoPageFAQ', // 🔁 Replace with your actual API endpoint
+			method: 'GET',
+			data: { pageid: PageId},
+			dataType: 'json',
+			success: function (imagesList) {
+				debugger
+				var tbody = $('#fAQs tbody');
+				tbody.empty(); // Clear any existing rows
+
+				$.each(imagesList, function (index, image) {
+					var row = `
+						<tr>
+							<td>${index + 1}</td>
+							<td>${image.question}</td>
+							<td>${image.answor}</td>
+							<td>${image.status}</td>
+							<td>
+								<button onclick="openFAQsModal(${image.id})" class="btn btn-primary">Edit FAQ</button>
+							</td>
+						</tr>
+					`;
+					tbody.append(row);
+				});
+			},
+			error: function (xhr, status, error) {
+				console.error("Failed to load What To Do:", error);
+			}
+		});
+	 }
+	 function gettoplandmarkdata(){
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		 $.ajax({
+			url: '/common/GetThingsToDoPageTopLandmarks', // 🔁 Replace with your actual API endpoint
+			method: 'GET',
+			data: { pageid: PageId},
+			dataType: 'json',
+			success: function (imagesList) {
+				debugger
+				if(imagesList!=null&& imagesList!==[])
+				{
+					document.getElementById("TopladmarkId").value = imagesList.topLandmarkID;
+					document.getElementById("TopladmarkTitle").value = imagesList.title;
+					document.getElementById("TopladmarkSubTitle").value = imagesList.subTitle;
+					document.getElementById("btntopLandmarkSave").innerText = "Edit";
+
+					var tbody = $('#toplandmark tbody');
+					tbody.empty(); // Clear any existing rows
+
+					$.each(imagesList.landmarkdata, function (index, image) {
+						var row = `
+							<tr>
+								<td>${index + 1}</td>
+								<td>${image.name}</td>
+								<td>${image.url}</td>
+								<td>${image.description}</td>
+								<td><img src="${image.imagePath}" width="100" alt="Image"/></td>
+								<td>${image.alt}</td>
+								<td>${image.status}</td>
+								<td>
+									<button onclick="openTopLandmarkDataModal(${image.id})" class="btn btn-primary">Edit Top Landmark Data</button>
+								</td>
+							</tr>
+						`;
+						tbody.append(row);
+					});
+				}
+				else
+				{
+					var tbody = $('#toplandmark tbody');
+					tbody.empty(); // Clear any existing rows
+					document.getElementById("btntopLandmarkSave").innerText = "Save+";
+					$('#TopladmarkId').val('');
+					document.getElementById("TopladmarkTitle").value = '';
+					document.getElementById("TopladmarkSubTitle").value = '';
+				}
+
+			},
+			error: function (xhr, status, error) {
+				console.error("Failed to load Top Landmarks:", error);
+			}
+		});
+	 }
+	 function getnearbydata(){
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$.ajax({
+			url: '/common/GetThingsToDoPageNearby', // 🔁 Replace with your actual API endpoint
+			method: 'GET',
+			data: { pageid: PageId},
+			dataType: 'json',
+			success: function (imagesList) {
+				debugger
+				var tbody = $('#nearBy tbody');
+				tbody.empty(); // Clear any existing rows
+
+				$.each(imagesList, function (index, image) {
+					var row = `
+						<tr>
+							<td>${index + 1}</td>
+							<td>${image.title}</td>
+							<td>${image.subTitle}</td>
+							<td>${image.status}</td>
+							<td>
+								<button onclick="openNearbyModal(${image.id})" class="btn btn-primary">Edit Nearby</button>
+							</td>
+						</tr>
+					`;
+					tbody.append(row);
+				});
+			},
+			error: function (xhr, status, error) {
+				console.error("Failed to load Nearby:", error);
+			}
+		});
+	 }
+	 function getexplorebeyonddata(){
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		 $.ajax({
+			url: '/common/GetThingsToDoPageExploreBeyond', // 🔁 Replace with your actual API endpoint
+			method: 'GET',
+			data: { pageid: PageId},
+			dataType: 'json',
+			success: function (imagesList) {
+				debugger
+				if(imagesList!=null&& imagesList!==[])
+				{
+					document.getElementById("exploreBeyondId").value = imagesList.exploreBeyondID;
+					document.getElementById("exploreBeyondTitle").value = imagesList.title;
+					document.getElementById("exploreBeyondSubTitle").value = imagesList.subTitle;
+					document.getElementById("btnExploreBeyondSave").innerText = "Edit";
+
+					var tbody = $('#exploreBeyond tbody');
+					tbody.empty(); // Clear any existing rows
+
+					$.each(imagesList.exploreBeyonddata, function (index, image) {
+						var row = `
+							<tr>
+								<td>${index + 1}</td>
+								<td>${image.name}</td>
+								<td>${image.description}</td>
+								<td>${image.url}</td>
+								<td><img src="${image.imagePath}" width="100" alt="Image"/></td>
+								<td>${image.alt}</td>
+								<td>${image.status}</td>
+								<td>
+									<button onclick="openExploreBeyondModal(${image.id})" class="btn btn-primary">Edit Explore Beyond Data</button>
+								</td>
+							</tr>
+						`;
+						tbody.append(row);
+					});
+				}
+				else
+				{
+					var tbody = $('#exploreBeyond tbody');
+					tbody.empty(); // Clear any existing rows
+					document.getElementById("btnExploreBeyondSave").innerText = "Save+";
+					$('#exploreBeyondId').val('');
+					document.getElementById("exploreBeyondTitle").value = '';
+					document.getElementById("exploreBeyondSubTitle").value = '';
+				}
+
+			},
+			error: function (xhr, status, error) {
+				console.error("Failed to load Explore Beyond :", error);
+			}
+		});
+	 }
+
+	function openImageModal(ImageId) {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		if(ImageId == "" || ImageId == "0" || ImageId == undefined)
+		{
+			$('#ImageId').val('');
+			$("#ImageForm")[0].reset();
+		}
+		else
+		{
+			$.ajax({
+				url: "/Common/GetThingsToDoPageImageById",
+				type: "GET",
+				data: { id: ImageId},
+				dataType: "json",
+				success: function (data) {
+					debugger;
+					if(data!=null){
+					document.getElementById("ImageId").value = data.id;
+					document.getElementById("Title").value = data.title;
+					document.getElementById("Slug").value = data.slug;
+					document.getElementById("ImageLoction").value = data.imageLoction;
+					document.getElementById("ImageAlt").value = data.alt;
+					$('#ImageStatusFlag').prop('checked', data.statusFlag === true || data.statusFlag === 'true');
+					$.uniform.update('#ImageStatusFlag');
+					 document.getElementById("oldimgurl").href = data.imagePath;
+					}
+					else
+					{
+						$('#ImageId').val('');
+						$('#ImageStatusFlag').prop('checked', false);
+						$.uniform.update('#ImageStatusFlag');
+						$("#ImageForm")[0].reset();
+					}
+				},
+				error: function (error) {
+					console.log("Error fetching Image data:", error);
+				}
+			});
+		}
+		$('#ImageModal').modal('show');
+	}
+	function openWhatToDoModal(WhatToDoId) {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		if(WhatToDoId == "" || WhatToDoId == "0" || WhatToDoId == undefined)
+		{
+			$('#WhatToDoDescription').summernote('code', '');
+			$('#WhatToDoId').val('');
+			$("#WhatToDoForm")[0].reset();
+
+		}
+		else
+		{
+			$.ajax({
+				url: "/Common/GetThingsToDoPageWhatToDoById",
+				type: "GET",
+				data: { id: WhatToDoId},
+				dataType: "json",
+				success: function (data) {
+					if(data!=null){
+						document.getElementById("WhatToDoId").value = data.id;
+						$('#WhatToDoDescription').summernote('code', data.description);
+						document.getElementById("WhatToDoTitle").value = data.title;
+						$('#WhatToDoStatusFlag').prop('checked', data.statusFlag === true || data.statusFlag === 'true');
+						$.uniform.update('#WhatToDoStatusFlag');
+					}
+					else
+					{
+						$('#WhatToDoDescription').summernote('code', '');
+						$('#WhatToDoId').val('');
+						$("#WhatToDoForm")[0].reset();
+						$('#WhatToDoStatusFlag').prop('checked', false);
+						$.uniform.update('#WhatToDoStatusFlag');
+					}
+				},
+				error: function (error) {
+					console.log("Error fetching What To Do data:", error);
+				}
+			});
+		}
+		$('#WhatToDoModal').modal('show');
+	}
+	// function openActivityModal(ActivityId) {
+	// 	// var CityId = document.getElementById("CityId").value;
+	// 	// var CountryId = document.getElementById("CountryId").value;
+	// 	// var CountryEnum = document.getElementById("CountryEnum").value;
+	// 	// if (CountryEnum == "0"|| CountryEnum == "") {
+	// 	// 	alert('Select Origin');
+	// 	// 	return;
+	// 	// }
+	// 	// if (CountryId == "0"|| CountryId == "") {
+	// 	// 	alert('Select Country');
+	// 	// 	return;
+	// 	// }
+	// 	var PageId = document.getElementById("PageID").value;
+	// 	if (PageId == "0") {
+	// 		alert('Select/Create Page.');
+	// 		return;
+	// 	}
+	// 	if(ActivityId == "" || ActivityId == "0" || ActivityId == undefined)
+	// 	{
+	// 		$('#ActivityDescription').summernote('code', '');
+	// 		$('#ActivityId').val('');
+	// 		$("#ActivityForm")[0].reset();
+	// 	}
+	// 	else
+	// 	{
+	// 		$.ajax({
+	// 			url: "/Common/GetThingsToDoPageActivityById",
+	// 			type: "GET",
+	// 			data: { id: ActivityId},
+	// 			dataType: "json",
+	// 			success: function (data) {
+	// 				if(data!=null){
+	// 				document.getElementById("ActivityId").value = data.id;
+	// 				$('#ActivityDescription').summernote('code', data.description);
+	// 				document.getElementById("ActivityTitle").value = data.title;
+	// 				document.getElementById("ActivityHighlights").value = data.highlights;
+	// 				document.getElementById("ActivityReviews").value = data.reviews;
+	// 				document.getElementById("ActivityHour").value = data.hour;
+	// 				document.getElementById("ActivityTimeFrom").value = data.timeFrom;
+	// 				document.getElementById("ActivityTimeTo").value = data.timeTo;
+	// 				}
+	// 				else
+	// 				{
+	// 					$('#ActivityDescription').summernote('code', '');
+	// 					$('#ActivityId').val('');
+	// 					$("#ActivityForm")[0].reset();
+	// 				}
+	// 			},
+	// 			error: function (error) {
+	// 				console.log("Error fetching Activity data:", error);
+	// 			}
+	// 		});
+	// 	}
+	// 	$('#ActivityModal').modal('show');
+	// }
+	function openActivityModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$.ajax({
+			url: "/Common/GetThingsToDoPageActivityById",
+			type: "GET",
+			data: { thingsToDoPageId: PageId},
+			dataType: "json",
+			success: function (data) {
+				// ✅ Get AngularJS scope from the controller element
+				var scope = angular.element(document.querySelector('[ng-controller="HomeActivityController"]')).scope();
+				if(data!=null && data!==undefined){
+					document.getElementById("ActivityId").value = data.id;
+					selectedactivity = (data.activityIds || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedactivity.split(',');
+						scope.selectedActivityModules = []; // Clear previous selection
+
+						selectedModuleIds.forEach(function (moduleId) {
+							const module = scope.modules.find(m => m.id == moduleId);
+							if (module) {
+								scope.selectActivityModule(module);
+							}
+						});
+
+						// document.getElementById("ActivityTitle").value = data.title;
+						// document.getElementById("ActivitySubTitle").value = data.subTitle;
+					});
+				}
+				else
+				{
+					selectedactivity = "";
+					$('#ActivityId').val('');
+					// $("#ActivityForm")[0].reset();
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedactivity.split(',');
+						scope.selectedActivityModules = []; // Clear previous selection
+					});
+				}
+				$('#ActivityModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Activity data:", error);
+			}
+		});
+	}
+	function openPackageModal(PackageId) {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		// ✅ Get AngularJS scope from the controller element
+		var scope = angular.element(document.querySelector('[ng-controller="HomeController"]')).scope();
+		if(PackageId == "" || PackageId == "0" || PackageId == undefined)
+		{
+			selectedpackage = "";
+			$('#PackageId').val('');
+			$("#PackageForm")[0].reset();
+			// ✅ Wrap updates in $apply to notify Angular
+			scope.$apply(function () {
+				var selectedModuleIds = selectedpackage.split(',');
+				scope.selectedModules = []; // Clear previous selection
+			});
+		}
+		else
+		{
+			$.ajax({
+				url: "/common/GetThingsToDoPageTrendingTourPackagesById",
+				type: "GET",
+				data: { id: PackageId},
+				dataType: "json",
+				success: function (data) {
+
+
+					if(data!=null && data!==undefined){
+						document.getElementById("PackageId").value = data.id;
+						selectedpackage = (data.data || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+						// ✅ Wrap updates in $apply to notify Angular
+						scope.$apply(function () {
+							var selectedModuleIds = selectedpackage.split(',');
+							scope.selectedModules = []; // Clear previous selection
+
+							selectedModuleIds.forEach(function (moduleId) {
+								const module = scope.modules.find(m => m.id == moduleId);
+								if (module) {
+									scope.selectModule(module);
+								}
+							});
+
+							document.getElementById("PackageTitle").value = data.title;
+							document.getElementById("PackageSubTitle").value = data.subTitle;
+							document.getElementById("PackageViewAllLink").value = data.viewAllLink;
+							$('#PackageStatusFlag').prop('checked', data.statusFlag === true || data.statusFlag === 'true');
+							$.uniform.update('#PackageStatusFlag');
+						});
+					}
+					else
+					{
+						selectedpackage = "";
+						$('#PackageStatusFlag').prop('checked', false);
+						$.uniform.update('#PackageStatusFlag');
+						$('#PackageId').val('');
+						$("#PackageForm")[0].reset();
+						// ✅ Wrap updates in $apply to notify Angular
+						scope.$apply(function () {
+							var selectedModuleIds = selectedpackage.split(',');
+							scope.selectedModules = []; // Clear previous selection
+						});
+					}
+					// $('#PackageModal').modal('show');
+				},
+				error: function (error) {
+					console.log("Error fetching Package data:", error);
+				}
+			});
+		}
+		$('#PackageModal').modal('show');
+	}
+	function openFAQsModal(FAQsId) {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		if(FAQsId == "" || FAQsId == "0" || FAQsId == undefined)
+		{
+			$('#Answor').summernote('code', '');
+			$('#FAQsId').val('');
+			$("#FAQsForm")[0].reset();
+
+		}
+		else
+		{
+			$.ajax({
+				url: "/Common/GetThingsToDoPageFAQById",
+				type: "GET",
+				data: { id: FAQsId},
+				dataType: "json",
+				success: function (data) {
+					if(data!=null){
+						document.getElementById("FAQsId").value = data.id;
+						$('#Answor').summernote('code', data.answor);
+						document.getElementById("Question").value = data.question;
+						$('#FAQsStatusFlag').prop('checked', data.statusFlag === true || data.statusFlag === 'true');
+						$.uniform.update('#FAQsStatusFlag');
+					}
+					else
+					{
+						$('#Answor').summernote('code', '');
+						$('#FAQsId').val('');
+						$("#FAQsForm")[0].reset();
+						$('#FAQsStatusFlag').prop('checked', false);
+						$.uniform.update('#FAQsStatusFlag');
+					}
+				},
+				error: function (error) {
+					console.log("Error fetching FAQ data:", error);
+				}
+			});
+		}
+		$('#FAQsModal').modal('show');
+	}
+	function openTopLandmarkDataModal(TopLandmarkDataID) {
+		debugger
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$.ajax({
+			url: "/Common/GetThingsToDoPageTopLandmarkDataById",
+			type: "GET",
+			data: { id: TopLandmarkDataID},
+			dataType: "json",
+			success: function (data) {
+				if(data!=null){
+					document.getElementById("TopladmarkDataId").value = data.id;
+					document.getElementById("TopladmarkDataDescription").value = data.description;
+					document.getElementById("TopladmarkDataName").value = data.name;
+					document.getElementById("TopladmarkDataURL").value = data.url;
+					document.getElementById("TopladmarkDataAlt").value = data.alt;
+					document.getElementById("TopladmarkDataoldimgurl").href = data.imagePath;
+					$('#TopladmarkDataStatusFlag').prop('checked', data.statusFlag === true || data.statusFlag === 'true');
+					$.uniform.update('#TopladmarkDataStatusFlag');
+				}
+				else
+				{
+					$('#TopladmarkDataId').val('');
+					$("#TopladmarkDataForm")[0].reset();
+					$('#TopladmarkDataStatusFlag').prop('checked', false);
+					$.uniform.update('#TopladmarkDataStatusFlag');
+				}
+			},
+			error: function (error) {
+				console.log("Error fetching Top ladmarks data:", error);
+			}
+		});
+		$('#TopladmarkDataModal').modal('show');
+	}
+	function openNearbyModal(NearById) {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$.ajax({
+			url: "/common/GetThingsToDoPageNearbyById",
+			type: "GET",
+			data: { id: NearById},
+			dataType: "json",
+			success: function (data) {
+				debugger
+				// ✅ Get AngularJS scope from the controller element
+				var scope = angular.element(document.querySelector('[ng-controller="HomeNearByController"]')).scope();
+				if(data!=null && data!==undefined){
+					document.getElementById("NearById").value = data.id;
+					selectednearby = (data.data || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectednearby.split(',');
+						scope.selectedNearByModules = []; // Clear previous selection
+
+						selectedModuleIds.forEach(function (moduleId) {
+							const module = scope.modules.find(m => m.id == moduleId);
+							if (module) {
+								scope.selectNearByModule(module);
+							}
+						});
+
+						document.getElementById("NearByTitle").value = data.title;
+						document.getElementById("NearBySubTitle").value = data.subTitle;
+						$('#NearByStatusFlag').prop('checked', data.statusFlag === true || data.statusFlag === 'true');
+						$.uniform.update('#NearByStatusFlag');
+					});
+				}
+				else
+				{
+					selectednearby = "";
+					$('#NearByStatusFlag').prop('checked', false);
+					$.uniform.update('#NearByStatusFlag');
+					$('#NearById').val('');
+					$("#NearByForm")[0].reset();
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectednearby.split(',');
+						scope.selectedNearByModules = []; // Clear previous selection
+					});
+				}
+				$('#NearByModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching NearBy data:", error);
+			}
+		});
+	}
+	function openExploreBeyondModal(ExploreBeyondDataId) {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$.ajax({
+			url: "/Common/GetThingsToDoPageExploreBeyondDataById",
+			type: "GET",
+			data: { id: ExploreBeyondDataId},
+			dataType: "json",
+			success: function (data) {
+				if(data!=null){
+					document.getElementById("ExploreBeyondDataId").value = data.id;
+					document.getElementById("ExploreBeyondDataDescription").value = data.description;
+					document.getElementById("ExploreBeyondDataURL").value = data.url;
+					document.getElementById("ExploreBeyondDataAlt").value = data.alt;
+					document.getElementById("ExploreBeyondDataName").value = data.name;
+					document.getElementById("ExploreBeyondDataoldimgurl").href = data.imagePath;
+					$('#ExploreBeyondDataStatusFlag').prop('checked', data.statusFlag === true || data.statusFlag === 'true');
+					$.uniform.update('#ExploreBeyondDataStatusFlag');
+				}
+				else
+				{
+					$('#ExploreBeyondDataId').val('');
+					$("#ExploreBeyondDataForm")[0].reset();					
+					$('#ExploreBeyondDataStatusFlag').prop('checked', false);
+					$.uniform.update('#ExploreBeyondDataStatusFlag');
+				}
+			},
+			error: function (error) {
+				console.log("Error fetching Explore Beyond data:", error);
+			}
+		});
+		$('#ExploreBeyondDataModal').modal('show');
+	}
+
+	function SaveImage() {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		var ImageId = ($("#ImageId").val() || "").trim();
+		var Title = ($("#Title").val() || "").trim();
+		var Slug = ($("#Slug").val() || "").trim();
+		var ImageAlt = ($("#ImageAlt").val() || "").trim();
+		var StatusFlag = $("#ImageStatusFlag").is(":checked");  // true or false
+
+		var ImageLoction = ($("#ImageLoction").val() || "").trim();
+		var imageFile = $("#ImagePath")[0].files[0];
+		var oldimgurl = $("#oldimgurl").attr("href");
+		if (Title == ''|| Slug == '' || ImageAlt == '') {
+			alert('Title is required.');
+			return;
+		}
+		if(oldimgurl == undefined || oldimgurl == '')
+		{
+			if (imageFile == undefined) {
+				alert('Choose Image file.');
+				return;
+			}
+		}
+		var formData = new FormData();
+		formData.append("Id", ImageId);
+		formData.append("Title", Title);
+		formData.append("Slug", Slug);
+		formData.append("Alt", ImageAlt);
+		formData.append("ImageLoction", ImageLoction);
+		formData.append("ImagePath", imageFile);
+		formData.append("ThingsToDoPageId", PageId);
+		// formData.append("CountryEnum", CountryEnum);
+		// formData.append("CountryId", CountryId);
+		// formData.append("CityId", CityId);
+		formData.append("statusflag", StatusFlag);
+			$.ajax({
+			url: "/common/ThingsToDoPageImages",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#ImageForm")[0].reset();
+					$("#ImageModal").modal("hide");
+					// window.location.reload();
+					getimagesdata();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveWhatToDo() {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		var WhatToDoTitle = ($("#WhatToDoTitle").val() || "").trim();
+		var Description = ($("#WhatToDoDescription").val() ||"");
+		var WhatToDoId =document.getElementById("WhatToDoId").value;
+		if (WhatToDoTitle == '' || Description == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var StatusFlag = document.getElementById("WhatToDoStatusFlag").checked;
+		var formData = new FormData();
+		formData.append("Id", WhatToDoId);
+		formData.append("Title", WhatToDoTitle);
+		formData.append("Description", Description);
+		formData.append("ThingsToDoPageId", PageId);
+		// formData.append("CountryEnum", CountryEnum);
+		// formData.append("CountryId", CountryId);
+		// formData.append("CityId", CityId);
+		formData.append("statusflag", StatusFlag);
+			$.ajax({
+			url: "/common/ThingsToDoPageWhatToDo",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#WhatToDoForm")[0].reset();
+					$("#WhatToDoModal").modal("hide");
+					//window.location.reload();
+					getwhatToDodata();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	// function SaveActivity() {
+	// 	// var CityId = document.getElementById("CityId").value;
+	// 	// var CountryId = document.getElementById("CountryId").value;
+	// 	// var CountryEnum = document.getElementById("CountryEnum").value;
+	// 	// if (CountryEnum == "0"|| CountryEnum == "") {
+	// 	// 	alert('Select Origin');
+	// 	// 	return;
+	// 	// }
+	// 	// if (CountryId == "0"|| CountryId == "") {
+	// 	// 	alert('Select Country');
+	// 	// 	return;
+	// 	// }
+	// 	var PageId = document.getElementById("PageID").value;
+	// 	if (PageId == "0") {
+	// 		alert('Select/Create Page.');
+	// 		return;
+	// 	}
+	// 	var WhatToDoTitle = ($("#ActivityTitle").val() || "").trim();
+	// 	var Highlights = ($("#ActivityHighlights").val() || "").trim();
+	// 	var Reviews = ($("#ActivityReviews").val() || "").trim();
+	// 	var Hour = ($("#ActivityHour").val() || "").trim();
+	// 	var TimeFrom = ($("#ActivityTimeFrom").val() || "").trim();
+	// 	var TimeTo = ($("#ActivityTimeTo").val() || "").trim();
+	// 	var Description = ($("#ActivityDescription").val() ||"");
+	// 	var ActivityId =document.getElementById("ActivityId").value;
+	// 	if (WhatToDoTitle == '' || Highlights == ''|| Reviews == ''|| Hour == ''|| TimeFrom == ''|| TimeTo == ''|| Description == '') {
+	// 		alert('All fields are required.');
+	// 		return;
+	// 	}
+	// 	var formData = new FormData();
+	// 	formData.append("Id", ActivityId);
+	// 	formData.append("Title", WhatToDoTitle);
+	// 	formData.append("Highlights", Highlights);
+	// 	formData.append("Reviews", Reviews);
+	// 	formData.append("Hour", Hour);
+	// 	formData.append("TimeFrom", TimeFrom);
+	// 	formData.append("TimeTo", TimeTo);
+	// 	formData.append("Description", Description);
+	// 	formData.append("ThingsToDoPageId", PageId);
+	// 	// formData.append("CountryEnum", CountryEnum);
+	// 	// formData.append("CountryId", CountryId);
+	// 	// formData.append("CityId", CityId);
+	// 	formData.append("statusflag", true);
+	// 		$.ajax({
+	// 		url: "/common/ThingsToDoPageActivity",
+	// 		type: "POST",
+	// 		data: formData,
+	// 		processData: false,
+	// 		contentType: false,
+	// 		success: function (response) {
+	// 			if (response.status === "success") {
+	// 				alert(response.message);
+	// 				$("#ActivityForm")[0].reset();
+	// 				$("#ActivityModal").modal("hide");
+	// 				//window.location.reload();
+	// 				getactivitydata();
+	// 			} else {
+	// 				alert(response.message);
+	// 			}
+	// 		}
+	// 	});
+	// }
+	function SaveActivity() {
+		debugger
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		// var PackageTitle = ($("#ActivityTitle").val() || "").trim();
+		// var PackageSubTitle = ($("#ActivitySubTitle").val() || "").trim();
+		var Data = selectedactivity;
+		var PackageId =document.getElementById("ActivityId").value;
+
+		if (Data == '') {
+			alert('select at least one activity');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", PackageId);
+		formData.append("ThingsToDoPageId", PageId);
+		formData.append("ActivityIds", Data);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/ThingsToDoPageActivity",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					// $("#ActivityForm")[0].reset();
+					// $("#ActivityModal").modal("hide");
+					window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SavePackage() {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		var PackageTitle = ($("#PackageTitle").val() || "").trim();
+		var PackageSubTitle = ($("#PackageSubTitle").val() || "").trim();
+		var PackageViewAllLink = ($("#PackageViewAllLink").val() || "").trim();
+		var Data = selectedpackage;
+		var PackageId =document.getElementById("PackageId").value;
+		var StatusFlag = document.getElementById("PackageStatusFlag").checked;
+
+		if (PackageTitle == '' || PackageSubTitle == '' || PackageViewAllLink == '' || Data == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", PackageId);
+		formData.append("Title", PackageTitle);
+		formData.append("SubTitle", PackageSubTitle);
+		formData.append("ViewAllLink", PackageViewAllLink);
+		formData.append("Data", Data);
+		formData.append("ThingsToDoPageId", PageId);
+		// formData.append("CountryEnum", CountryEnum);
+		// formData.append("CountryId", CountryId);
+		// formData.append("CityId", CityId);
+		formData.append("statusflag", StatusFlag);
+			$.ajax({
+			url: "/common/ThingsToDoPageTrendingTourPackages",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#PackageForm")[0].reset();
+					$("#PackageModal").modal("hide");
+					// window.location.reload();
+					getTrendingTourPackagesdata();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveFAQs() {
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		var Question = ($("#Question").val() || "").trim();
+		var Answor = ($("#Answor").val() ||"");
+		var FAQsId =document.getElementById("FAQsId").value;
+		var StatusFlag =document.getElementById("FAQsStatusFlag").checked;
+		if (Question == '' || Answor == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", FAQsId);
+		formData.append("Question", Question);
+		formData.append("Answor", Answor);
+		formData.append("ThingsToDoPageId", PageId);
+		// formData.append("CountryEnum", CountryEnum);
+		// formData.append("CountryId", CountryId);
+		// formData.append("CityId", CityId);
+		formData.append("statusflag", StatusFlag);
+			$.ajax({
+			url: "/common/ThingsToDoPageFAQ",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#FAQsForm")[0].reset();
+					$("#FAQsModal").modal("hide");
+					//window.location.reload();
+					getfaqsdata();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveTopLandmark() {
+		// debugger
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		var Title = ($("#TopladmarkTitle").val() || "").trim();
+		var SubTitle = ($("#TopladmarkSubTitle").val() || "").trim();
+		var TopladmarkId =document.getElementById("TopladmarkId").value;		
+		if (SubTitle == '' || Title == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", TopladmarkId);
+		formData.append("Title", Title);
+		formData.append("SubTitle", SubTitle);
+		formData.append("ThingsToDoPageId", PageId);
+		// formData.append("CountryEnum", CountryEnum);
+		// formData.append("CountryId", CountryId);
+		// formData.append("CityId", CityId);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/ThingsToDoPageTopLandmarks",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#TopladmarkForm")[0].reset();
+					// $("#FAQsModal").modal("hide");
+					//window.location.reload();
+					gettoplandmarkdata();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveTopladmarkData() {
+		debugger
+		var TopLandmarkID = ($("#TopladmarkId").val() || "").trim();
+		var TopladmarkDataId = ($("#TopladmarkDataId").val() || "").trim();
+		var Name = ($("#TopladmarkDataName").val() || "").trim();
+		var URL = ($("#TopladmarkDataURL").val() || "").trim();
+		var Alt = ($("#TopladmarkDataAlt").val() || "").trim();
+		var Description = ($("#TopladmarkDataDescription").val() || "").trim();
+		var imageFile = $("#TopladmarkDataImagePath")[0].files[0];
+		var oldimgurl = $("#TopladmarkDataoldimgurl").attr("href");
+		var StatusFlag =document.getElementById("TopladmarkDataStatusFlag").checked;
+		if (TopLandmarkID == '') {
+			alert('landmark Title and Subtitle Not Create.');
+			return;
+		}
+		if (Name == '' || Description == '' || TopLandmarkID == '' || URL == '' || Alt == '') {
+			alert('Title is required.');
+			return;
+		}
+		if(oldimgurl == undefined || oldimgurl == '')
+		{
+			if (imageFile == undefined) {
+				alert('Choose Image file.');
+				return;
+			}
+		}
+		var formData = new FormData();
+		formData.append("Id", TopladmarkDataId);
+		formData.append("TopLandmarkID", TopLandmarkID);
+		formData.append("Description", Description);
+		formData.append("Name", Name);
+		formData.append("URL", URL);
+		formData.append("Alt", Alt);
+		formData.append("ImagePath", imageFile);
+		formData.append("statusflag", StatusFlag);
+			$.ajax({
+			url: "/common/ThingsToDoPageTopLandmarkData",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#TopladmarkDataForm")[0].reset();
+					$("#TopladmarkDataModal").modal("hide");
+					// window.location.reload();
+					gettoplandmarkdata();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveNearBy() {
+		// debugger
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		var NearByTitle = ($("#NearByTitle").val() || "").trim();
+		var NearBySubTitle = ($("#NearBySubTitle").val() || "").trim();
+		var Data = selectednearby;
+		var NearById =document.getElementById("NearById").value;
+		var StatusFlag =document.getElementById("NearByStatusFlag").checked;
+		if (NearByTitle == '' || NearBySubTitle == '' || Data == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", NearById);
+		formData.append("Title", NearByTitle);
+		formData.append("SubTitle", NearBySubTitle);
+		formData.append("Data", Data);
+		formData.append("ThingsToDoPageId", PageId);
+		// formData.append("CountryEnum", CountryEnum);
+		// formData.append("CountryId", CountryId);
+		// formData.append("CityId", CityId);
+		formData.append("statusflag", StatusFlag);
+			$.ajax({
+			url: "/common/ThingsToDoPageNearby",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#NearByForm")[0].reset();
+					$("#NearByModal").modal("hide");
+					getnearbydata();
+					// window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveExploreBeyond() {
+		// debugger
+		// var CityId = document.getElementById("CityId").value;
+		// var CountryId = document.getElementById("CountryId").value;
+		// var CountryEnum = document.getElementById("CountryEnum").value;
+		// if (CountryEnum == "0"|| CountryEnum == "") {
+		// 	alert('Select Origin');
+		// 	return;
+		// }
+		// if (CountryId == "0"|| CountryId == "") {
+		// 	alert('Select Country');
+		// 	return;
+		// }
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		var ExploreBeyondTitle = ($("#exploreBeyondTitle").val() || "").trim();
+		var ExploreBeyondSubTitle = ($("#exploreBeyondSubTitle").val() || "").trim();
+		var ExploreBeyondId =document.getElementById("exploreBeyondId").value;
+
+		if (ExploreBeyondTitle == '' || ExploreBeyondSubTitle == '' ) {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", ExploreBeyondId);
+		formData.append("Title", ExploreBeyondTitle);
+		formData.append("SubTitle", ExploreBeyondSubTitle);
+		formData.append("ThingsToDoPageId", PageId);
+		// formData.append("CountryEnum", CountryEnum);
+		// formData.append("CountryId", CountryId);
+		// formData.append("CityId", CityId);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/ThingsToDoPageExploreBeyond",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#exploreBeyondForm")[0].reset();
+					// $("#ExploreBeyondModal").modal("hide");
+					getexplorebeyonddata();
+					// window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveExploreBeyondData() {
+		debugger
+		var exploreBeyondId = ($("#exploreBeyondId").val() || "").trim();
+		var ExploreBeyondDataId = ($("#ExploreBeyondDataId").val() || "").trim();
+		var Name = ($("#ExploreBeyondDataName").val() || "").trim();
+		var Description = ($("#ExploreBeyondDataDescription").val() || "").trim();
+		var URL = ($("#ExploreBeyondDataURL").val() || "").trim();
+		var Alt = ($("#ExploreBeyondDataAlt").val() || "").trim();
+		var imageFile = $("#ExploreBeyondDataImagePath")[0].files[0];
+		var oldimgurl = $("#ExploreBeyondDataoldimgurl").attr("href");
+		var StatusFlag =document.getElementById("ExploreBeyondDataStatusFlag").checked;
+		if (exploreBeyondId == '') {
+			alert('landmark Title and Subtitle Not Create.');
+			return;
+		}
+		if (Name == '' || Description == '' || exploreBeyondId == '' || URL == '' || Alt == '') {
+			alert('Title is required.');
+			return;
+		}
+		if(oldimgurl == undefined || oldimgurl == '')
+		{
+			if (imageFile == undefined) {
+				alert('Choose Image file.');
+				return;
+			}
+		}
+		var formData = new FormData();
+		formData.append("Id", ExploreBeyondDataId);
+		formData.append("ExploreBeyondID", exploreBeyondId);
+		formData.append("Description", Description);
+		formData.append("Name", Name);
+		formData.append("URL", URL);
+		formData.append("Alt", Alt);
+		formData.append("ImagePath", imageFile);
+		formData.append("statusflag", StatusFlag);
+			$.ajax({
+			url: "/common/ThingsToDoPageExploreBeyondData",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#ExploreBeyondDataForm")[0].reset();
+					$("#ExploreBeyondDataModal").modal("hide");
+					// window.location.reload();
+					getexplorebeyonddata();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+
+	function onPageSelect() {
+		var selectedValue = document.getElementById("PageID").value;
+		debugger
+		if (selectedValue !== "0")
+		{
+			$.ajax({
+			url: "/Common/GetThingsToDoPageById",
+			type: "GET",
+			data: { id: selectedValue},
+			dataType: "json",
+			success: function (data) {
+				debugger;
+				if(data!=null){
+
+				// Fill basic fields
+				document.getElementById("Name").value = data.data.name;
+				document.getElementById("Alt").value = data.data.alt;
+				document.getElementById("ShortDescription").value = data.data.shortDescription;
+				document.getElementById("PageSlug").value = data.data.slug;
+				document.getElementById("PageViews").value = data.data.views;
+				document.getElementById("HolidaysLink").value = data.data.holidaysLink;
+				document.getElementById("ActivitiesLink").value = data.data.activitiesLink;
+				document.getElementById("StaycationsLink").value = data.data.staycationsLink;
+				document.getElementById("VisaLink").value = data.data.visaLink;
+				document.getElementById("DealLink").value = data.data.dealLink;
+				document.getElementById("TravelUpdateLink").value = data.data.travelUpdateLink;
+				// Fill dropdowns
+				document.getElementById("CountryEnum").value = data.data.countryEnum || "";
+				document.getElementById("CountryId").value = data.data.countryId || "";
+				// document.getElementById("StatusFlag").checked = data.data.statusFlag === true;
+				$('#StatusFlag').prop('checked', data.data.statusFlag === true || data.data.statusFlag === 'true');
+				$.uniform.update('#StatusFlag');
+
+
+				if (data.data.tags) {
+					const selectedTags = data.data.tags.split(',');
+					document.querySelectorAll("#BlogCategoryTags input[type='checkbox']").forEach(cb => {
+						cb.checked = selectedTags.includes(cb.value);
+					});
+				}
+				// $("#IsCommingSoon").prop("checked", data.data.isCommingSoon);
+				 document.getElementById("oldThumbnail").href = 'https://blueberrydatastorage.blob.core.windows.net/'+data.data.thumbnail;
+				 // Load and set city
+				 loadCitiesByCountryId(data.data.countryId, data.data.cityId);
+				 HideTabsWithTables();
+				}
+				else {
+			resetFormFields();
+		}
+			},
+			error: function (error) {
+				console.log("Error fetching Banner data:", error);
+			}
+		});
+			document.getElementById("save").innerText = "Edit Page";
+			// $("#inputField").css("display", "none");
+			$("#multipages").css("display", "block");
+		}
+		else {
+			resetFormFields();
+		}
+	}
+	function resetFormFields() {
+		document.getElementById("Name").value = '';
+		document.getElementById("Alt").value = '';
+		document.getElementById("ShortDescription").value = '';
+		document.getElementById("PageSlug").value = '';
+		document.getElementById("CountryEnum").value = '';
+		document.getElementById("CountryId").value = '';
+		document.getElementById("CityId").innerHTML = '<option value="">Select City</option>';
+		document.getElementById("oldThumbnail").href = '#';
+		document.getElementById("save").innerText = "Create Page+";
+		document.getElementById("multipages").style.display = "none";
+		document.getElementById("PageID").value = '0';
+		document.getElementById("PageViews").value = '0';
+		$('#StatusFlag').prop('checked', false);
+		$.uniform.update('#StatusFlag');
+		// Clear tags
+		document.querySelectorAll("#BlogCategoryTags input[type='checkbox']").forEach(cb => cb.checked = false);
+		document.getElementById("BlogCategoryTagsInput").value = '';
+		// Hide all tab content sections
+		HideTabsWithTables();
+	}
+	function getBlogTags() {
+		// debugger
+		// const selectedCategories = $('#CategoryId').val(); // This gives an array of selected values
+
+		// if (!selectedCategories || selectedCategories.length === 0) {
+		// 	addError('Please select at least one category.');
+		// 	return;
+		// }
+
+		// const categoryIds = selectedCategories.join(','); // Convert array to comma-separated string
+		$.ajax({
+			url: `/blog/GetTagsByCatId?CatId=5`,
+			type: "GET",
+			success: function (data) {
+				debugger
+				// var tagArray = data.tags.split(',').map(tag => tag.trim()); // Trim any spaces around tags
+				// console.log("Tag Array:", tagArray);  // Debugging line to inspect tag array
+
+				const container = document.getElementById('BlogCategoryTags');
+				container.innerHTML = '';
+
+				data.forEach(region => {
+					const regionName = region.regionName.trim();
+					const regionId = String(region.regionId).trim();
+
+					// Only include if it's in the tag list
+					// if (regionId|| regionName) {
+						// const isChecked = tagArray.includes(regionId) || tagArray.includes(regionName);
+						const div = document.createElement('div');
+						div.className = 'form-check';
+
+						const input = document.createElement('input');
+						input.type = 'checkbox';
+						input.className = 'form-check-input';
+						input.name = 'BlogCategoryTagsCheckbox';
+						input.id = `tag_${regionId}`;
+						input.value = regionId;
+						input.checked = false;
+
+						const label = document.createElement('label');
+						label.className = 'form-check-label';
+						label.htmlFor = `tag_${regionId}`;
+						label.textContent = regionName;
+
+						div.appendChild(input);
+						div.appendChild(label);
+						container.appendChild(div);
+					// }
+				});
+			},
+			error: function (xhr, status, error) {
+				console.error("❌ Failed to load tags:", error);
+			}
+		});
+	}
+	function Save() {
+		var selectedValue = document.getElementById("PageID").value;
+		var CityId = document.getElementById("CityId").value;
+		var CountryId = document.getElementById("CountryId").value;
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0"|| CountryEnum == "") {
+			alert('Select Origin');
+			return;
+		}
+		if (CountryId == "0"|| CountryId == "") {
+			alert('Select Country');
+			return;
+		}
+		var Name = ($("#Name").val() || "").trim();
+		var Alt = ($("#Alt").val() || "").trim();
+		var PageSlug = ($("#PageSlug").val() || "").trim();
+		var HolidaysLink = ($("#HolidaysLink").val() || "").trim();
+		var ActivitiesLink = ($("#ActivitiesLink").val() || "").trim();
+		var StaycationsLink = ($("#StaycationsLink").val() || "").trim();
+		var VisaLink = ($("#VisaLink").val() || "").trim();
+		var DealLink = ($("#DealLink").val() || "").trim();
+		var TravelUpdateLink = ($("#TravelUpdateLink").val() || "").trim();
+		var PageViews = $('#PageViews').val().trim();
+		var ShortDescription = ($("#ShortDescription").val() || "").trim();
+		var ThumbnailFile = $("#Thumbnail")[0].files[0];
+		var isPublished = document.getElementById("StatusFlag").checked;
+
+		if (Name === '') {
+			alert('Page name cannot be empty!');
+			return;
+		}
+		if (Alt === '') {
+			alert('Alt cannot be empty!');
+			return;
+		}
+		if (PageSlug === '') {
+			alert('Slug cannot be empty!');
+			return;
+		}
+		if (HolidaysLink === ''|| ActivitiesLink === ''|| StaycationsLink === ''|| VisaLink === ''|| DealLink === ''|| TravelUpdateLink === '') {
+			alert('Links cannot be empty!');
+			return;
+		}
+		const checkboxes = document.querySelectorAll("#BlogCategoryTags input[type='checkbox']:checked");
+		const selectedTags = Array.from(checkboxes).map(cb => cb.value);
+
+		if (selectedTags.length === 0) {
+			alert('Please select at least one tag.');
+			return;
+		}
+
+		const BlogCategoryTagsInput = document.getElementById("BlogCategoryTagsInput");
+		BlogCategoryTagsInput.value = selectedTags.join(',');
+		const Tags = BlogCategoryTagsInput.value;
+
+		var formData = new FormData();
+
+		if (selectedValue !== "0") {
+			formData.append("Id", selectedValue);
+		}
+		formData.append("Name", Name);
+		formData.append("Alt", Alt);
+		formData.append("Tags", Tags);
+		formData.append("Slug", PageSlug);
+		formData.append("HolidaysLink", HolidaysLink);
+		formData.append("ActivitiesLink", ActivitiesLink);
+		formData.append("StaycationsLink", StaycationsLink);
+		formData.append("VisaLink", VisaLink);
+		formData.append("DealLink", DealLink);
+		formData.append("TravelUpdateLink", TravelUpdateLink);
+		formData.append("Views", PageViews);
+		formData.append("ShortDescription", ShortDescription);
+		formData.append("CountryEnum", CountryEnum);
+		formData.append("CountryId", CountryId);
+		formData.append("CityId", CityId);
+		formData.append("StatusFlag", isPublished);
+
+		if (ThumbnailFile) {
+			formData.append("Thumbnail", ThumbnailFile); // name should match backend param
+		}
+
+		$.ajax({
+			url: "/Common/SaveThingsToDoPage",
+			type: "POST",
+			data: formData,
+			contentType: false,
+			processData: false,
+			success: function (response) {
+				if (response.status === "success")
+				{
+					alert(response.message);
+					// resetForm();
+					window.location.reload();
+				}
+				else
+				{
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function loadCitiesByCountryId(countryId, selectedCityId = "") {
+		const cityDropdown = document.getElementById("CityId");
+		// Clear previous cities
+		cityDropdown.innerHTML = '<option value="">Select City</option>';
+
+		if (countryId) {
+			fetch(`/common/GetCitiesByCountryId?countryId=${countryId}`)
+				.then(response => response.json())
+				.then(data => {
+					if (data && Array.isArray(data.data)) {
+						data.data.forEach(city => {
+							const option = document.createElement("option");
+							option.value = city.id;
+							option.textContent = city.name;
+
+							// Preselect city if it matches
+							if (city.id == selectedCityId) {
+								option.selected = true;
+							}
+
+							cityDropdown.appendChild(option);
+						});
+					}
+				})
+				.catch(() => {
+					alert("Error loading cities.");
+				});
+		}
+	}
+	function HideTabsWithTables(){
+			const sectionsToHide = [
+			'#imagesTab',
+			'#whatToDoTab',
+			'#activityTab',
+			'#tourPackageTab',
+			'#topLandmarkTab',
+			'#nearByTab',
+			'#exploreBeyondTab',
+			'#faqTab',
+			'#images',
+			'#whatToDo',
+			'#activity',
+			'#trendingTourPackage',
+			'#toplandmark',
+			'#nearBy',
+			'#exploreBeyond',
+			'#fAQs'
+		];
+		sectionsToHide.forEach(selector => {
+			const el = document.querySelector(selector);
+			if (el) {
+				el.style.display = 'none';
+			}
+		});
+	}
+</script>

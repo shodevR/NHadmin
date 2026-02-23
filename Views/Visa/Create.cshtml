@@ -1,0 +1,682 @@
+﻿@{
+	ViewBag.Title = "Create Visa";
+}
+<style>
+	thead, tbody tr {
+		display: table;
+		width: 100%;
+		table-layout: fixed;
+	}
+
+	thead {
+		width: calc(100% - 1em);
+	}
+
+	tbody {
+		display: block;
+		height: 400px;
+		overflow: auto;
+	}
+	.w-80{
+		width:80% !important;
+	}
+
+	.w-20 {
+		width:20% !important;
+	}
+
+	#nationalityTable, #residencyTable {
+		border: 1px solid #beb4b4;
+	}
+	#loading-overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.6);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		z-index: 9999;
+	}
+
+	.spinner {
+		border: 8px solid rgba(255, 255, 255, 0.3);
+		border-radius: 50%;
+		border-top: 8px solid #ffffff;
+		width: 80px;
+		height: 80px;
+		animation: spin 1s linear infinite;
+	}
+
+	.panel {
+		padding: 12px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.scroll_this {
+		overflow-y: scroll;
+		height: 500px;
+		scrollbar-width: thin;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 0px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+		padding: 8px;
+	}
+
+	.table-responsive {
+		margin-top: 10px;
+	}
+
+	@@keyframes spin {
+		0% {
+			transform: rotate(0deg);
+		}
+
+		100% {
+			transform: rotate(360deg);
+		}
+	}
+
+	html.swal2-shown, body.swal2-shown {
+		height: 100% !important;
+		overflow: hidden !important;
+		padding-right: 0 !important;
+	}
+
+	.nationality-container, .residency-container {
+		display: flex;
+		flex-direction: column;
+		height: 350px;
+	}
+
+
+	.table > thead > tr > th {
+		border-bottom: 1px solid #E6E8EB;
+		color: #ffffff;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		background: white;
+		border-radius: 5px;
+		border: 1px solid #ddd;
+	}
+
+	thead {
+		background: navy;
+		color: white;
+		text-align: center;
+	}
+
+	tbody tr {
+		background: #f9f9f9;
+	}
+
+	.scrollable-table {
+		max-height: 400px;
+		overflow-y: auto;
+		border: 1px solid #ddd;
+		background: white;
+		border-radius: 5px;
+	}
+
+		.scrollable-table thead {
+			position: sticky;
+			top: 0;
+			background: navy;
+			color: white;
+			z-index: 1;
+		}
+
+</style>
+
+<div id="main-wrapper">
+	<div id="loading-overlay">
+		<div class="spinner"></div>
+	</div>
+	<div class="">
+	@if (TempData["Visaid"] != null)
+		{
+			<div class="row" id="visa-tabs">
+				<div class="col-md-12">
+					<ul class="nav nav-pills" role="tablist" id="tourtabl">
+						<li role="presentation" class="active"><a href="/Visa/Create?visaid=@ViewBag.VisaId">Basic Details</a></li>
+						<li role="presentation"><a href="/Visa/Description?visaid=@ViewBag.VisaId">Description</a></li>
+						<li role="presentation"><a href="/Visa/FAQ?visaid=@ViewBag.VisaId" id="">FAQs</a></li>
+						<li role="presentation"><a href="/Visa/Image?visaid=@ViewBag.VisaId">Images</a></li>
+						<li role="presentation"><a href="/Visa/Options?visaid=@ViewBag.VisaId">Options</a></li>
+						<li role="presentation"><a href="/Visa/Price?visaid=@ViewBag.VisaId">Price</a></li>
+						<li role="presentation"><a href="/Visa/VisaFacilityMap?visaid=@ViewBag.VisaId">Map Facilities</a></li>
+					</ul>
+					<br>
+				</div>
+			</div>
+		}
+		<div class="page-title btnAndTitle">
+			<p class="breadcrumb-header">@((TempData["Visaid"] == null) ? "Create Visa" : "Update Visa")</p>
+		</div>
+
+		<div class="row">
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<div class="table-responsive">
+							<div class="scroll_this">
+								<div class="col-md-3">
+									<label>Visa Name</label>
+									<input class="form-control" id="VisaName" placeholder="Visa Name" />
+								</div>
+								<div class="col-md-3">
+									<label>Continent</label>
+									<select class="form-control" id="Continent">
+										<option value="">Select Continent</option>
+									</select>
+								</div>
+								<div class="col-md-3">
+									<label>Country</label>
+									<select class="form-control" id="Country">
+										<option value="">Select Country</option>
+									</select>
+								</div>
+								<div class="col-md-3">
+									<label>Slug</label>
+									<input class="form-control" id="Slug" placeholder="Enter Slug" />
+								</div>
+								<div class="col-md-3">
+									<label>Processing Time</label>
+									<input class="form-control" id="Processingtime" placeholder="Enter Processing Time" />
+								</div>
+
+
+								<div class="col-md-3">
+									<label>Cut Price in %</label>
+									<input class="form-control" id="CutPrice" name="CutPrice" value=""
+										   placeholder="Cut Price in %" autocomplete="off"
+										   type="number" min="0" max="90" step="0.01"
+										   onblur="if (this.value > 90) this.value = 0; else if (this.value < 0) this.value = 0;" />
+
+
+								</div>
+								<div class="col-md-3">
+									<label>Active</label>
+									<select class="form-control" id="IsActive">
+										<option value="1">Yes</option>
+										<option value="0">No</option>
+									</select>
+								</div>
+								<div class="col-md-3">
+									<label>Is E-Visa</label>
+									<select class="form-control" id="IsEVIsa">
+										<option value="1">Yes</option>
+										<option value="0">No</option>
+									</select>
+								</div>
+								<div class="col-md-3">
+									<label>Is On Arrival</label>
+									<select class="form-control" id="IsOnArrival">
+										<option value="1">Yes</option>
+										<option value="0">No</option>
+									</select>
+								</div>
+								<div class="col-md-3" style="display:none">
+									<label>Availiable offers</label>
+									<input class="form-control" id="offers" placeholder="Get flat ...% OFF" />
+								</div>
+
+								<div class="col-md-3">
+									<label>Tag on Thumbnail Images</label>
+									<input class="form-control" type="text" id="TagOnThumbnail" name="TagOnThumbnail" placeholder="BestSeller" autocomplete="off" />
+								</div>
+								<div class="col-md-3">
+									<label>Tag 2 in middle of card</label>
+									<input class="form-control" type="text" id="Tag2OfCard" name="TagOnThumbnail" placeholder="Get flat ...% OFF" autocomplete="off" />
+								</div>
+								<div class="col-md-3">
+									<label for="SeatsLeftTag">Seats Left Tag</label>
+									<input class="form-control" id="SeatsLeftTag" name="SeatsLeftTag" placeholder="Seats Left Tag" autocomplete="off" />
+								</div>
+								<div class="col-md-3">
+									<label for="GrandTotalTag">Grand Total Tag(for booking page)</label>
+									<input class="form-control" id="GrandTotalTag" name="GrandTotalTag" placeholder="for booking page" autocomplete="off" />
+								</div>
+								<div class="col-md-3">
+									<label for="DiscountTag">Discount Tag(for booking page)</label>
+									<input class="form-control" id="DiscountTag" name="DiscountTag" placeholder="for booking page" autocomplete="off" />
+								</div>
+								<div class="col-md-3">
+									<label for="CouponTag">Coupon Tag(for booking page)</label>
+									<input class="form-control" id="CouponTag" name="CouponTag" placeholder="for booking page" autocomplete="off" />
+								</div>
+
+
+								<div class="col-md-12">
+									<label>Short Description</label>
+									<textarea class="form-control" id="ShortDescription" placeholder="Short Description"></textarea>
+									<br />
+								</div>
+								<div class="col-md-6">
+									<label>Nationality</label>
+									<table class="table table-striped table-bordered">
+										<thead>
+											<tr>
+												<th class="w-80">Country Name</th>
+												<th class="w-20"><input type="checkbox" id="selectAllNationality" /></th>
+											</tr>
+										</thead>
+										<tbody id="nationalityTable"></tbody>
+									</table>
+								</div>
+								<div class="col-md-6">
+									<label>Residency</label>
+									<table class="table table-striped table-bordered">
+										<thead>
+											<tr>
+												<th class="w-80">Residency Name</th>
+												<th class="w-20"><input type="checkbox" id="selectAllResidency" /></th>
+											</tr>
+										</thead>
+										<tbody id="residencyTable"></tbody>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<button class="btn btn-primary" id="saveVisa">Save</button>
+		</div>
+
+	</div>
+	@* <div class="container">
+		<div class="row">
+			@if (TempData["Visaid"] != null)
+			{
+				<div class="row" id="visa-tabs">
+					<div class="col-md-12">
+						<ul class="nav nav-pills" role="tablist" id="tourtabl">
+							<li role="presentation" class="active"><a href="/Visa/Create?visaid=@ViewBag.VisaId">Basic Details</a></li>
+							<li role="presentation"><a href="/Visa/Description?visaid=@ViewBag.VisaId">Description</a></li>
+							<li role="presentation"><a href="/Visa/FAQ?visaid=@ViewBag.VisaId" id="">FAQs</a></li>
+							<li role="presentation"><a href="/Visa/Image?visaid=@ViewBag.VisaId">Images</a></li>
+							<li role="presentation"><a href="/Visa/Options?visaid=@ViewBag.VisaId">Options</a></li>
+							<li role="presentation"><a href="/Visa/Price?visaid=@ViewBag.VisaId">Price</a></li>
+							<li role="presentation"><a href="/Visa/VisaFacilityMap?visaid=@ViewBag.VisaId">Map Facilities</a></li>
+						</ul>
+						<br>
+					</div>
+				</div>
+			}
+
+
+			<div class="page-title">
+				@if (TempData["Visaid"] != null)
+				{
+					<h3 class="breadcrumb-header"> Edit Visa</h3>
+				}
+				else
+				{
+					<h3 class="breadcrumb-header">Create Visa</h3>
+				}
+			</div>
+
+			
+
+			<div class="row">
+				<div class="col-md-3">
+					<label>Visa Name</label>
+					<input class="form-control" id="VisaName" placeholder="Visa Name" />
+				</div>
+				<div class="col-md-3">
+					<label>Continent</label>
+					<select class="form-control" id="Continent">
+						<option value="">Select Continent</option>
+					</select>
+				</div>
+				<div class="col-md-3">
+					<label>Country</label>
+					<select class="form-control" id="Country">
+						<option value="">Select Country</option>
+					</select>
+				</div>
+				<div class="col-md-3">
+					<label>Slug</label>
+					<input class="form-control" id="Slug" placeholder="Enter Slug" />
+				</div>
+				<div class="col-md-3">
+					<label>Processing Time</label>
+					<input class="form-control" id="Processingtime" placeholder="Enter Processing Time" />
+				</div>
+				
+
+				<div class="col-md-3">
+					<label>Cut Price in %</label>
+					<input class="form-control" id="CutPrice" name="CutPrice" value=""
+						   placeholder="Cut Price in %" autocomplete="off"
+						   type="number" min="0" max="90" step="0.01"
+						   onblur="if (this.value > 90) this.value = 0; else if (this.value < 0) this.value = 0;" />
+
+
+				</div>
+				<div class="col-md-3">
+					<label>Active</label>
+					<select class="form-control" id="IsActive">
+						<option value="1">Yes</option>
+						<option value="0">No</option>
+					</select>
+				</div>
+				<div class="col-md-3">
+					<label>Is E-Visa</label>
+					<select class="form-control" id="IsEVIsa">
+						<option value="1">Yes</option>
+						<option value="0">No</option>
+					</select>
+				</div>
+				<div class="col-md-3">
+					<label>Is On Arrival</label>
+					<select class="form-control" id="IsOnArrival">
+						<option value="1">Yes</option>
+						<option value="0">No</option>
+					</select>
+				</div>
+				<div class="col-md-3" style="display:none">
+					<label>Availiable offers</label>
+					<input class="form-control" id="offers" placeholder="Get flat ...% OFF" />
+				</div>
+
+				<div class="col-md-3">
+					<label>Tag on Thumbnail Images</label>
+					<input class="form-control" type="text" id="TagOnThumbnail"  name="TagOnThumbnail" placeholder="BestSeller" autocomplete="off" />
+				</div>
+				<div class="col-md-3">
+					<label>Tag 2 in middle of card</label>
+					<input class="form-control" type="text" id="Tag2OfCard" name="TagOnThumbnail" placeholder="Get flat ...% OFF" autocomplete="off" />
+				</div>
+				<div class="col-md-3">
+					<label for="SeatsLeftTag">Seats Left Tag</label>
+					<input class="form-control" id="SeatsLeftTag" name="SeatsLeftTag" placeholder="Seats Left Tag" autocomplete="off" />
+				</div>
+				<div class="col-md-3">
+					<label for="GrandTotalTag">Grand Total Tag(for booking page)</label>
+					<input class="form-control" id="GrandTotalTag" name="GrandTotalTag" placeholder="for booking page" autocomplete="off" />
+				</div>
+				<div class="col-md-3">
+					<label for="DiscountTag">Discount Tag(for booking page)</label>
+					<input class="form-control" id="DiscountTag"  name="DiscountTag" placeholder="for booking page" autocomplete="off" />
+				</div>
+				<div class="col-md-3">
+					<label for="CouponTag">Coupon Tag(for booking page)</label>
+					<input class="form-control" id="CouponTag"  name="CouponTag" placeholder="for booking page" autocomplete="off" />
+				</div>
+
+
+				<div class="col-md-12">
+					<label>Short Description</label>
+					<textarea class="form-control" id="ShortDescription" placeholder="Short Description"></textarea>
+					<br />
+				</div>
+				<div class="col-md-6">
+					<label>Nationality</label>
+					<table class="table table-striped table-bordered">
+						<thead>
+							<tr>
+								<th>Country Name</th>
+								<th><input type="checkbox" id="selectAllNationality" /></th>
+							</tr>
+						</thead>
+						<tbody id="nationalityTable"></tbody>
+					</table>
+				</div>
+				<div class="col-md-6">
+					<label>Residency</label>
+					<table class="table table-striped table-bordered">
+						<thead>
+							<tr>
+								<th>Residency Name</th>
+								<th><input type="checkbox" id="selectAllResidency" /></th>
+							</tr>
+						</thead>
+						<tbody id="residencyTable"></tbody>
+					</table>
+				</div>
+
+				<div class="col-md-12">
+					<br>
+					<button class="btn btn-primary" id="saveVisa">Save</button>
+				</div>
+			</div>
+		</div>
+	</div> *@
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+<script>
+	$(document).ready(function () {
+
+		function showLoader() {
+			$("#loading-overlay").fadeIn();
+		}
+
+		function hideLoader() {
+			$("#loading-overlay").fadeOut();
+		}
+
+		$('#ShortDescription').summernote({
+			height: 80,
+			placeholder: 'Enter short description...',
+			toolbar: [
+				['style', ['bold', 'italic', 'underline', 'clear']],
+				['para', ['ul', 'ol', 'paragraph']],
+				['insert', ['link']],
+				['view', ['codeview']]
+			]
+		});
+
+		// Populate Continents on page load
+		$.ajax({
+			url: '@Url.Action("getContinents", "Visa")',
+			type: 'GET',
+			dataType: 'json',
+			beforeSend: showLoader,
+			success: function (data) {
+				hideLoader();
+				var continentDropdown = $('#Continent');
+				continentDropdown.empty().append('<option value="">Select Continent</option>');
+				$.each(data, function (index, item) {
+					continentDropdown.append($('<option></option>').val(item.id).text(item.name));
+				});
+			},
+			error: function () {
+				hideLoader();
+				Swal.fire({
+					icon: 'error',
+					title: 'Oops!',
+					text: 'Error loading continents.',
+				});
+			}
+		});
+
+		// Handle Continent change event
+		$('#Continent').on('change', function () {
+			var continentId = $(this).val();
+			if (continentId) {
+				$.ajax({
+					url: '@Url.Action("GetCountries", "Visa")',
+					type: 'GET',
+					data: { continentId: continentId },
+					dataType: 'json',
+					beforeSend: showLoader,
+					success: function (data) {
+						hideLoader();
+						var countryDropdown = $('#Country');
+						countryDropdown.empty().append('<option value="">Select Country</option>');
+						$.each(data, function (index, item) {
+							countryDropdown.append($('<option></option>').val(item.id).text(item.name));
+						});
+					},
+					error: function () {
+						hideLoader();
+						Swal.fire({
+							icon: 'error',
+							title: 'Oops!',
+							text: 'Error loading countries.',
+						});
+					}
+				});
+			} else {
+				$('#Country').empty().append('<option value="">Select Country</option>');
+			}
+		});
+
+		$.ajax({
+			url: '@Url.Action("GetNationalitiesAndResidencies", "Visa")',
+			type: 'GET',
+			dataType: 'json',
+			beforeSend: showLoader,
+			success: function (data) {
+				hideLoader();
+				var nationalityTable = $('#nationalityTable');
+				var residencyTable = $('#residencyTable');
+
+
+					$.each(data.nationalities, function (index, item) {
+						nationalityTable.append(
+							'<tr>' +
+								'<td class="w-80">' + item.name + '</td>' +
+								'<td class="w-20">' +
+									'<input type="checkbox" value="' + item.id + '" class="nationalityCheckbox"/>' +
+								'</td>' +
+							'</tr>'
+						);
+					});
+
+					$.each(data.residencies, function (index, item) {
+						residencyTable.append(
+							'<tr>' +
+								'<td class="w-80">' + item.name + '</td>' +
+								'<td class="w-20">' +
+									'<input type="checkbox" value="' + item.id + '" class="residencyCheckbox"/>' +
+								'</td>' +
+							'</tr>'
+						);
+					});
+
+				// $.each(data.nationalities, function (index, item) {
+				// 	nationalityTable.append('<tr><td>' + item.name + '</td><td><input type="checkbox" value="' + item.id + '" class="nationalityCheckbox"/></td></tr>');
+				// });
+
+				// $.each(data.residencies, function (index, item) {
+				// 	residencyTable.append('<tr><td>' + item.name + '</td><td><input type="checkbox" value="' + item.id + '" class="residencyCheckbox"/></td></tr>');
+				// });
+			},
+			error: function () {
+				hideLoader();
+				Swal.fire({
+					icon: 'error',
+					title: 'Oops!',
+					text: 'Error loading data.',
+				});
+			}
+		});
+		
+        $("#saveVisa").click(function () 
+		{
+            var visaDetails = {
+                VisaName: $("#VisaName").val(),
+                StatusFlag: parseInt($("#IsActive").val()) === 1 ? true : false,
+				IsEVIsa: parseInt($("#IsEVIsa").val()) === 1 ? true : false,
+				IsOnArrival: parseInt($("#IsOnArrival").val()) === 1 ? true : false,
+                ShortDescription: $("#ShortDescription").summernote('code'),
+				CutPrice: isNaN(parseFloat($("#CutPrice").val())) ? 0 : parseFloat($("#CutPrice").val()),
+                offers: $("#offers").val(),
+				TagOnThumbnail: $("#TagOnThumbnail").val(),
+				Tag2OfCard: $("#Tag2OfCard").val(),
+				SeatsLeftTag: $("#SeatsLeftTag").val(),
+				GrandTotalTag: $("#GrandTotalTag").val(),
+				DiscountTag: $("#DiscountTag").val(),
+				CouponTag: $("#CouponTag").val(),
+                Slug: $("#Slug").val(),
+                CountryId: parseInt($("#Country").val()),
+                Continentid: parseInt($("#Continent").val()),
+                Nationalities: $("#nationalityTable input[type=checkbox]:checked").map(function () {
+                    return { CountryId: $(this).val() };
+                }).get(),
+                Residency: $("#residencyTable input[type=checkbox]:checked").map(function () {
+                    return { CountryId: $(this).val() };
+                }).get(),
+                Processingtime: $("#Processingtime").val()
+            };
+
+            showLoader();
+            $.ajax({
+                url: "/Visa/CreateVisaDetails",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(visaDetails),
+                success: function (response) 
+                {
+                    // console.log("CreateVisaDetails",response);
+                    hideLoader();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Saved!',
+                        text: response.message,
+                        confirmButtonColor: '#3085d6',
+                        confirmButtonText: 'OK',
+                         backdrop: false,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = `/Visa/Create?visaid=${response.visaId}`;
+
+                        }
+                    });
+                },
+                error: function (xhr) {  //nj
+                    hideLoader();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Submission Failed',
+                        text: 'Something went wrong while saving the visa details.',
+                    });
+                    console.log("Error:", xhr.responseText);
+                }
+            });
+        });
+
+		$("#selectAllNationality").on("change", function () {
+			$("#nationalityTable input[type=checkbox]").prop("checked", this.checked);
+		});
+
+		$("#selectAllResidency").on("change", function () {
+			$("#residencyTable input[type=checkbox]").prop("checked", this.checked);
+		   // $("#mapFacilityTab").attr("href", `/Visa/VisaFacilityMap?visaid=${visaId}`);
+		});
+
+	});
+</script>

@@ -1,0 +1,46 @@
+﻿@model IEnumerable<EnquiryLeadForm>
+@{
+	int i = 1;
+}
+<h2>Enquiry List</h2>
+
+<div class="table-responsive">
+<table class="table">
+	<thead>
+		<tr>
+			<th>S.NO</th>
+			<th>EnquiryId</th>
+			<th>Name</th>
+			<th>Email</th>
+			<th>Phone</th>
+			<th>TravelDate</th>
+			<th>FlightAvailability</th>
+			<th>Nights</th>
+			<th>Travelers</th>
+			<th>Message</th>
+			<th>EnquirySource</th>
+			<th>SubmittedDate</th>
+		</tr>
+	</thead>
+	<tbody>
+		@foreach (var item in Model)
+		{
+			<tr>
+				<td>@i</td>
+				<td>@item.EnquiryId</td>
+				<td>@item.FirstName @item.LastName</td>
+				<td>@item.EmailId</td>
+				<td>@item.CountryCode-@item.MobileNumber</td>
+				<td>@item.TravelDate</td>
+				<td>@item.FlightAvailability</td>
+				<td>@item.Nights</td>
+				<td>@item.Travelers</td>
+				<td>@item.Message</td>
+				<td>@item.EnquiryFromSource</td>
+				<td>@item.SubmittedDate</td>
+			</tr>
+			i++;
+		}
+	</tbody>
+</table>
+</div>

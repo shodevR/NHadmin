@@ -1,0 +1,2846 @@
+﻿﻿@using NHBackendMigration.Constant
+@{
+	ViewBag.Title = "Country/City Page";
+}
+
+<style>
+	.panel {
+		padding: 12px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 0px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+		padding: 8px;
+	}
+
+	.table-responsive {
+		margin-top: 10px;
+	}
+
+	.scroll_this {
+		overflow-y: scroll;
+		height: 530px;
+		scrollbar-width: thin;
+	}
+	.checkbox, .radio {
+		position: relative;
+		display: block;
+		margin-top: 0px;
+		margin-bottom: 0px;
+	}
+
+	.modal-body 
+	{
+		padding: 10px 25px;
+		border-top: 2px solid #7a7a7a;
+		border-bottom: 2px solid #7a7a7a;
+	}
+
+	.modal-footer, .modal-header 
+	{
+		padding: 10px 25px;
+		border: none;
+	}
+</style>
+
+<div class="" id="main-wrapper">
+
+	<div class="page-title btnAndTitle">
+		<p class="breadcrumb-header">Create Country City Page</p>
+	</div>
+
+	<div class="row" style="margin-top: -14px;">
+		<div class="col-md-12">
+			<div class="panel panel-white">
+				<div class="panel-body">
+					<div class="table-responsive">
+						<div class="scroll_this">
+
+							<div class="col-md-2">
+								<label for="CountryEnum">Country Origin </label>
+								<select name="CountryEnum" class="form-control" id="CountryEnum" onchange="LoadModule()">
+									<option value="0">Select Origin</option>
+									@foreach (var type in ViewBag.CountryEnum)
+									{
+										<option value="@type.Value" selected="@(Model?.CountryEnum == (CountryOriginEnum)Enum.Parse(typeof(CountryOriginEnum), type.Value) ? "selected" : null)">
+											@type.Text
+										</option>
+									}
+								</select>
+							</div>
+
+
+							<div class="col-md-2" id="ModuleSection" style="display:none">
+								<label for="Module">Module</label>
+								<select name="Module" class="form-control" id="Module" onchange="GetPageList()">
+									<option value="0">Select Module</option>
+									
+								</select>
+							</div>
+
+
+							<div class="col-md-2" id="PageListSection" style="display:none">
+								<label for="Id">Select Pages</label>
+								<select id="Id" class="form-control" onchange="PageSelected()">
+									<option value="0">Select Page</option>
+								</select>
+							</div>
+
+
+
+							<div class="col-md-2">
+								<label for="PageType">Page Type</label>
+								<select name="Module" class="form-control" id="PageType">
+									<option value="0">Select Page Type</option>
+									@foreach (var types in ViewBag.CountryCityPageModuleEnum)
+									{
+										<option value="@types.Value">
+											@types.Text
+										</option>
+									}
+								</select>
+							</div>
+
+							<div class="col-md-3">
+								<label for="PageName">Page Name</label>
+								<input class="form-control" id="PageName" placeholder="Page Name" autocomplete="off" required />
+								<input type="hidden" id="PageId" value="0" />
+							</div>
+
+							<div class="col-md-3">
+								<label for="PageSlug">Slug for Page</label>
+								<input class="form-control" id="PageSlug" placeholder="Slug for Page" autocomplete="off" required />
+							</div>
+
+							<div class="col-md-3">
+								<label for="footerHeading">Footer Heading Status</label>
+								<select name="Module" class="form-control" id="footerHeading">
+									<option value="true">Show</option>
+									<option value="false">Hiden</option>
+								</select>
+							</div>
+
+							<div class="col-md-3" id="statusSection" style="display:none">
+								<label for="PageStatus">Page Status</label>
+								<select name="Module" class="form-control" id="PageStatus">
+									<option value="true">Active</option>
+									<option value="false">Inactive</option>
+								</select>
+							</div>
+
+							<div class="col-md-2" style="margin-top: 25px; display:flex">
+								<button class="btn btn-primary" id="save" onclick="SavePage()">Create Page+</button>
+								<button type="reset" class="btn btn-secondary" onclick="ResetPageForm()" style="margin-left: 1%;">Reset</button>
+							</div>
+
+							<div class="col-md-12" id="DataSection" style="margin-top:50px; display:none">
+								<hr />
+								<table class="table mt-12" id="dataTable">
+									<thead>
+										<tr>
+											<th>S.NO</th>
+											<th>Title</th>
+											<th>Action</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td>1</td>
+											<td>Banner</td>
+											<td>
+												<button onclick="openTopBannerModal()" class="btn btn-primary">Add Top Banner</button>
+												<button onclick="openMidBannerModal()" class="btn btn-primary">Add Mid Banner</button>
+											</td>
+										</tr>
+										<tr>
+											<td>2</td>
+											<td>Services</td>
+											<td>
+												<button onclick="openServiceModal()" class="btn btn-primary">Add Service</button>
+											</td>
+										</tr>
+										<tr>
+											<td>3</td>
+											<td>Heading</td>
+											<td>
+												<button onclick="openHeadingModal()" class="btn btn-primary">Add Heading</button>
+											</td>
+										</tr>
+										<tr>
+											<td>4</td>
+											<td>Rating</td>
+											<td>
+												<button onclick="openRatingModal()" class="btn btn-primary">Add Rating</button>
+											</td>
+										</tr>
+										<tr>
+											<td>5</td>
+											<td>FAQs</td>
+											<td>
+												<button onclick="openFAQModal()" class="btn btn-primary">Add FAQs</button>
+											</td>
+										</tr>
+										<tr>
+											<td>6</td>
+											<td>Popular Related Destinations</td>
+											<td>
+												<button onclick="openPopularRelatedDestinationsModal()" class="btn btn-primary">Add Destinations Image</button>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+
+							<div class="col-md-12" id="popularRelatedSection" style="display:none;">
+								<div class="panel panel-white">
+									<div class="panel-body">
+										<div class="table-responsive">
+											<h4>Popular Related Destinations Image's List</h4>
+											<div class="scroll_this">
+												<div id="PopularRelatedDestinationsList">
+												</div>
+
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	
+	
+		
+	</div>
+
+
+	@* Top banner *@
+	<div class="modal fade" id="TopBannerModal" tabindex="-1" role="dialog" data-backdrop="static">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+
+				<div class="modal-header">
+					<h5 class="modal-title">Top Banner Images / Video</h5>
+					<button type="button" class="close" data-dismiss="modal">
+						<span>&times;</span>
+					</button>
+				</div>
+
+				<div class="modal-body">
+
+					<div class="row">
+
+						<!-- Media Type -->
+						<div class="form-group col-md-12">
+							<label>Types Of Media</label>
+							<select class="form-control" id="MediaType" onchange="onMediaTypeChange()">
+								@foreach (var types in ViewBag.MediaTypeEnum)
+								{
+									<option value="@types.Value">@types.Text</option>
+								}
+							</select>
+						</div>
+
+						<!-- ================= IMAGE SECTION ================= -->
+						<div class="col-md-12" id="imageMediaSection">
+
+							<!-- ================ IMAGE 1 - WEB ================= -->
+							<div class="row border p-2 mb-2">
+								<input type="hidden" id="WebImage1Id" value="0" />
+								<input type="hidden" id="HiddenWebImage1Url" />
+								<div class="col-md-5">
+									<div class="d-flex">
+										<label>Web Image #1</label>
+										<a id="WebOldImage1Url" href="#" target="_blank"
+										   style="display:none;margin-right:10px;font-weight:600;">View Old</a>
+									</div>
+									<input type="file" class="form-control" id="WebImage1File" accept="image/*">
+								</div>
+								<div class="col-md-5">
+									<label>Web Alt Text #1</label>
+									<input type="text" class="form-control" id="WebImage1Alt" placeholder="Enter Web Image Alt">
+								</div>
+								
+
+							</div>
+
+							<!-- ================ IMAGE 1 - MOBILE ================= -->
+							<div class="row border p-2 mb-2">
+
+								<input type="hidden" id="MobileImage1Id" value="0" />
+								<input type="hidden" id="HiddenMobileImage1Url" />
+
+
+								<div class="col-md-5">
+									<div class="d-flex">
+										<label>Mobile Image #1</label>
+										<a id="MobileOldImage1Url" href="#" target="_blank"
+										   style="display:none;margin-right:10px;font-weight:600;">View Old</a>
+									</div>
+									<input type="file" class="form-control" id="MobileImage1File" accept="image/*">
+								</div>
+
+								<div class="col-md-5">
+									<label>Mobile Alt Text #1</label>
+									<input type="text" class="form-control" id="MobileImage1Alt" placeholder="Enter Mobile Image Alt">
+								</div>
+								<div class="col-md-2">
+									<button type="button" class="btn btn-danger btn-sm" onclick="ClearTopBannerSlotFull(1)">Clear Both</button>
+								</div>
+							</div>
+							
+							<hr />
+							<!-- ================ IMAGE 2 - WEB ================= -->
+							<div class="row border p-2 mb-2">
+
+								<input type="hidden" id="WebImage2Id" value="0" />
+								<input type="hidden" id="HiddenWebImage2Url" />
+
+								<div class="col-md-5">
+									<div class="d-flex">
+										<label>Web Image #2</label>
+										<a id="WebOldImage2Url" href="#" target="_blank"
+										   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+										
+									</div>
+									<input type="file" class="form-control" id="WebImage2File" accept="image/*">
+								</div>
+
+								<div class="col-md-5">
+									<label>Web Alt Text #2</label>
+									<input type="text" class="form-control" id="WebImage2Alt" placeholder="Enter Web Alt Text">
+								</div>
+								
+							</div>
+
+							<!-- ================ IMAGE 2 - MOBILE (optional) ================= -->
+							
+							<div class="row border p-2 mb-2">
+
+								<input type="hidden" id="MobileImage2Id" value="0" />
+								<input type="hidden" id="HiddenMobileImage2Url" />
+
+								<div class="col-md-5">
+									<div class="d-flex">
+										<label>Mobile Image #2</label>
+										<a id="MobileOldImage2Url" href="#" target="_blank"
+										   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+
+									</div>
+									<input type="file" class="form-control" id="MobileImage2File" accept="image/*">
+								</div>
+
+								<div class="col-md-5">
+									<label>Mobile Alt Text #2</label>
+									<input type="text" class="form-control" id="MobileImage2Alt" placeholder="Enter Mobile Image Alt">
+								</div>
+								<div class="col-md-2">
+									<button type="button" class="btn btn-danger btn-sm" onclick="ClearTopBannerSlotFull(2)">Clear Both</button>
+								</div>
+
+							</div>
+							<hr />
+							<!-- ================ IMAGE 3 - WEB ================= -->
+							<div class="row border p-2 mb-2">
+
+								<input type="hidden" id="WebImage3Id" value="0" />
+								<input type="hidden" id="HiddenWebImage3Url" />
+
+								<div class="col-md-5">
+									<div class="d-flex">
+										<label>Web Image #3</label>
+										<a id="WebOldImage3Url" href="#" target="_blank"
+										   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+									</div>
+									<input type="file" class="form-control" id="WebImage3File" accept="image/*">
+								</div>
+
+								<div class="col-md-5">
+									<label>Web Alt Text #3</label>
+									<input type="text" class="form-control" id="WebImage3Alt" placeholder="Enter Web Alt Text">
+								</div>
+								
+							</div>
+
+							<!-- ================ IMAGE 3 - MOBILE (optional) ================= -->
+							
+							<div class="row border p-2 mb-2">
+
+								<input type="hidden" id="MobileImage3Id" value="0" />
+								<input type="hidden" id="HiddenMobileImage3Url" />
+
+								<div class="col-md-5">
+									<div class="d-flex">
+										<label>mobile image #3</label>
+										<a id="MobileOldImage3Url" href="#" target="_blank"
+										   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+									</div>
+									<input type="file" class="form-control" id="MobileImage3File" accept="image/*">
+								</div>
+
+								<div class="col-md-5">
+									<label>mobile alt text #3</label>
+									<input type="text" class="form-control" id="MobileImage3Alt" placeholder="enter mobile alt text">
+								</div>
+								<div class="col-md-2">
+									<button type="button" class="btn btn-danger btn-sm" onclick="ClearTopBannerSlotFull(3)">Clear Both</button>
+								</div>
+							</div>
+							
+
+						</div>
+
+
+						<!-- ================= VIDEO SECTION ================= -->
+
+						<div class="col-md-12" id="videoMediaSection" style="display:none;">
+							<input type="hidden" id="VideoId" value="0" />
+
+							<div class="col-md-12">
+								<label>Video Iframe URL Web</label>
+								<textarea id="VideoIframeUrl" class="form-control"
+										  rows="4"
+										  placeholder="Paste YouTube/Vimeo iframe embed code here For Web"></textarea>
+							</div>
+
+							<div class="col-md-12">
+								<label>Video Iframe URL Mobile</label>
+								<textarea id="VideoIframeUrlMob" class="form-control"
+										  rows="4"
+										  placeholder="Paste YouTube/Vimeo iframe embed code here For Mobile"></textarea>
+							</div>
+
+							
+						</div>
+
+
+					</div>
+
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveTopBanner()">Save Top Banner</button>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	@* Mid banner *@
+	<div class="modal fade" id="MidBannerModal" tabindex="-1" role="dialog" data-backdrop="static">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+
+				<div class="modal-header">
+					<h5 class="modal-title">Mid Banner Images</h5>
+					<button type="button" class="close" data-dismiss="modal">
+						<span>&times;</span>
+					</button>
+				</div>
+
+				<div class="modal-body" style="height: 400px;overflow-y: scroll;padding-bottom: 150px;">
+
+					<div class="row">
+						<div class="col-md-12">
+
+							<!-- =================== IMAGE 1 =================== -->
+							<div class="col-md-12" style="border:1px solid #c8c5c5;margin-bottom:10px;padding-bottom: 30px;">
+								
+								<!-- WEB VERSION -->
+								<div class="row">
+									<input type="hidden" id="MidImage1Id" value="0" />
+									<input type="hidden" id="HiddenMidWebImage1Url" />
+									<div class="col-md-6">
+										<div class="d-flex">
+											<label>Web Image #1</label>
+											<a id="MidWebOldImage1Url" href="#" target="_blank"
+											   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+										</div>
+										<input type="file" class="form-control" id="MidWebImage1File" accept="image/*">
+									</div>
+
+									<div class="col-md-6">
+										<label>Web Alt Text #1</label>
+										<input type="text" class="form-control" id="MidWebImage1Alt" placeholder="Enter Web Alt Text">
+									</div>
+
+									<div class="col-md-12 mt-2">
+										<label>Web Redirect URL #1</label>
+										<input type="text" class="form-control" id="MidWebImage1RedirectUrl" placeholder="https://example.com">
+									</div>
+
+								</div>
+
+								<!-- MOBILE VERSION -->
+								<div class="row mt-2">
+									<input type="hidden" id="HiddenMidMobileImage1Url" />
+									<div class="col-md-6">
+										<div class="d-flex">
+											<label>Mobile Image #1</label>
+											<a id="MidMobileOldImage1Url" href="#" target="_blank"
+											   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+										</div>
+										<input type="file" class="form-control" id="MidMobileImage1File" accept="image/*">
+									</div>
+
+									<div class="col-md-6">
+										<label>Mobile Alt Text #1</label>
+										<input type="text" class="form-control" id="MidMobileImage1Alt" placeholder="Enter Mobile Alt Text">
+									</div>
+
+									<div class="col-md-10 mt-2">
+										<label>Mobile Redirect Route #1</label>
+										<input type="text" class="form-control" id="MidMobileImage1RedirectRoute" placeholder="app://route/page">
+									</div>
+									<br />
+									<div class="col-md-2" style="margin-top:25px">
+										<button type="button" class="btn btn-danger btn-sm" onclick="ClearMidBannerSlotFull(1)">Clear Both</button>
+									</div>
+								</div>
+
+							</div>
+
+							<!-- =================== IMAGE 2 =================== -->
+							<div class="col-md-12" style="border:1px solid #c8c5c5;margin-bottom:10px;padding-bottom: 30px;">
+								<!-- WEB VERSION -->
+								<div class="row">
+									<input type="hidden" id="MidImage2Id" value="0" />
+									<input type="hidden" id="HiddenMidWebImage2Url" />
+									<div class="col-md-6">
+										<div class="d-flex">
+											<label>Web Image #2</label>
+											<a id="MidWebOldImage2Url" href="#" target="_blank"
+											   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+										</div>
+										<input type="file" class="form-control" id="MidWebImage2File" accept="image/*">
+									</div>
+
+									<div class="col-md-6">
+										<label>Web Alt Text #2</label>
+										<input type="text" class="form-control" id="MidWebImage2Alt" placeholder="Enter Web Alt Text">
+									</div>
+
+									<div class="col-md-12 mt-2">
+										<label>Web Redirect URL #2</label>
+										<input type="text" class="form-control" id="MidWebImage2RedirectUrl" placeholder="https://example.com">
+									</div>
+								</div>
+								<!-- MOBILE VERSION -->
+								<div class="row mt-2">
+									<input type="hidden" id="HiddenMidMobileImage2Url" />
+									<div class="col-md-6">
+										<div class="d-flex">
+											<label>Mobile Image #2</label>
+											<a id="MidMobileOldImage2Url" href="#" target="_blank"
+											   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+										</div>
+										<input type="file" class="form-control" id="MidMobileImage2File" accept="image/*">
+									</div>
+
+									<div class="col-md-6">
+										<label>Mobile Alt Text #2</label>
+										<input type="text" class="form-control" id="MidMobileImage2Alt" placeholder="Enter Mobile Alt Text">
+									</div>
+
+
+									<div class="col-md-10 mt-2">
+										<label>Mobile Redirect Route #2</label>
+										<input type="text" class="form-control" id="MidMobileImage2RedirectRoute" placeholder="app://route/page">
+									</div>
+									<br />
+									<div class="col-md-2" style="margin-top:25px">
+										<button type="button" class="btn btn-danger btn-sm" onclick="ClearMidBannerSlotFull(2)">Clear Both</button>
+									</div>
+								</div>
+							</div>
+
+							<!-- =================== IMAGE 3 =================== -->
+							<div class="col-md-12" style="border:1px solid #c8c5c5;margin-bottom:10px;padding-bottom: 30px;">
+								<!-- WEB VERSION -->
+								<div class="row">
+									<input type="hidden" id="MidImage3Id" value="0" />
+									<input type="hidden" id="HiddenMidWebImage3Url" />
+									<div class="col-md-6">
+										<div class="d-flex">
+											<label>Web Image #3</label>
+											<a id="MidWebOldImage3Url" href="#" target="_blank"
+											   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+										</div>
+										<input type="file" class="form-control" id="MidWebImage3File" accept="image/*">
+									</div>
+
+									<div class="col-md-6">
+										<label>Web Alt Text #3</label>
+										<input type="text" class="form-control" id="MidWebImage3Alt" placeholder="Enter Web Alt Text">
+									</div>
+									<div class="col-md-12 mt-2">
+										<label>Web Redirect URL #3</label>
+										<input type="text" class="form-control" id="MidWebImage3RedirectUrl" placeholder="https://example.com">
+									</div>
+								</div>
+								
+								<!-- MOBILE VERSION -->
+								<div class="row mt-2">
+									<input type="hidden" id="HiddenMidMobileImage3Url" />
+									<div class="col-md-6">
+										<div class="d-flex">
+											<label>Mobile Image #3</label>
+											<a id="MidMobileOldImage3Url" href="#" target="_blank"
+											   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+										</div>
+										<input type="file" class="form-control" id="MidMobileImage3File" accept="image/*">
+									</div>
+
+									<div class="col-md-6">
+										<label>Mobile Alt Text #3</label>
+										<input type="text" class="form-control" id="MidMobileImage3Alt" placeholder="Enter Mobile Alt Text">
+									</div>
+
+									<div class="col-md-10 mt-2">
+										<label>Mobile Redirect Route #3</label>
+										<input type="text" class="form-control" id="MidMobileImage3RedirectRoute" placeholder="app://route/page">
+									</div>
+									<br />
+									<div class="col-md-2" style="margin-top:25px">
+										<button type="button" class="btn btn-danger btn-sm" onclick="ClearMidBannerSlotFull(3)">Clear Both</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveMidBanner()">Save Mid Banner</button>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	@* for sevice *@
+	<div class="modal fade" id="ServiceModal" tabindex="-1" role="dialog" data-backdrop="static">
+		<div class="modal-dialog modal-xl" role="document" style="width: 800px;">
+			<div class="modal-content">
+
+				<div class="modal-header">
+					<h4 class="modal-title">Service Manager</h4>
+					<button type="button" class="close" data-dismiss="modal">
+						<span>&times;</span>
+					</button>
+				</div>
+
+				<div class="modal-body" style="height: 400px;overflow-y: scroll;padding-bottom: 150px;">
+
+					<div class="row">
+						<div class="col-md-12" style="border:1px solid #c8c5c5;margin-bottom:10px;padding-bottom: 30px;">
+							<h5 class="mb-3">Service Slot 1</h5>
+							<input type="hidden" id="ServiceId_1" value="0" />
+							<input type="hidden" id="Position_1" value="1" />
+							<div class="col-md-4">
+								<label>Icon Image</label>
+								<a id="OldIconUrl_1" href="#" target="_blank" style="display:none;margin-bottom:5px;color: black;font-weight: 700;">View Old</a>
+								<input type="file" class="form-control" id="IconFile_1" accept="image/*">
+							</div>
+
+							<div class="col-md-4">
+								<label>Title First</label>
+								<input type="text" class="form-control" id="TitleFirst_1" placeholder="Title First">
+							</div>
+
+							<div class="col-md-4">
+								<label>Title Last</label>
+								<input type="text" class="form-control" id="TitleLast_1" placeholder="Title Last">
+							</div>
+
+							<div class="col-md-12">
+								<label>Description</label>
+								<input type="text" class="form-control" id="Description_1" placeholder="Description">
+							</div>
+							
+
+							<!-- SERVICE DROPDOWN -->
+							<div class="col-md-10 mt-3">
+								<label>Service List</label>
+								<div class="dropdown">
+									<div class="dropdown-toggle dropdown-heding">Click to select Service</div>
+									<input type="hidden" id="SelectedServiceIds_1" value="" />
+
+									<div class="dropdown-content dropdown-content-service-1">
+										<input type="text" id="ServiceSearch_1" class="form-control"
+											   placeholder="Search service..."
+											   style="margin-bottom:8px;position:sticky;top:0;background:white;z-index:10;">
+
+										<div id="NoServiceMessage_1"
+											 style="display:none; padding:8px; color:#888; font-style:italic;">
+											No service available
+										</div>
+
+										<div id="ServiceItemSection_1"></div>
+									</div>
+								</div>
+							</div>
+							<br />
+							<div class="col-md-2" style="margin-top:25px">
+								<button type="button" class="btn btn-danger btn-sm" onclick="ClearServiceSlotFull(1)">Clear</button>
+							</div>
+
+						</div>
+
+						<div class="col-md-12" style="border:1px solid #c8c5c5;margin-bottom:10px;padding-bottom: 30px;">
+							<h5 class="mb-3">Service Slot 2</h5>
+							<input type="hidden" id="ServiceId_2" value="0" />
+							<input type="hidden" id="Position_2" value="2" />
+
+							<div class="row">
+
+								<div class="col-md-4">
+									<label>Icon Image</label>
+									<a id="OldIconUrl_2" href="#" target="_blank" style="display:none;margin-bottom:5px;color: black;font-weight: 700;">View Old</a>
+									<input type="file" class="form-control" id="IconFile_2" accept="image/*">
+								</div>
+
+								<div class="col-md-4">
+									<label>Title First</label>
+									<input type="text" class="form-control" id="TitleFirst_2" placeholder="Title First">
+								</div>
+
+								<div class="col-md-4">
+									<label>Title Last</label>
+									<input type="text" class="form-control" id="TitleLast_2" placeholder="Title Last">
+								</div>
+
+								<div class="col-md-12 mt-3">
+									<label>Description</label>
+									<input type="text" class="form-control" id="Description_2" placeholder="Description">
+								</div>
+								
+
+								<!-- SERVICE DROPDOWN -->
+								<div class="col-md-10 mt-3">
+									<label>Service List</label>
+									<div class="dropdown">
+										<div class="dropdown-toggle dropdown-heding">Click to select Service</div>
+										<input type="hidden" id="SelectedServiceIds_2" value="" />
+
+										<div class="dropdown-content dropdown-content-service-2">
+											<input type="text" id="ServiceSearch_2" class="form-control"
+												   placeholder="Search service..."
+												   style="margin-bottom:8px;position:sticky;top:0;background:white;z-index:10;">
+
+											<div id="NoServiceMessage_2"
+												 style="display:none; padding:8px; color:#888; font-style:italic;">
+												No service available
+											</div>
+
+											<div id="ServiceItemSection_2"></div>
+										</div>
+									</div>
+								</div>
+								<br />
+								<div class="col-md-2" style="margin-top:25px">
+									<button type="button" class="btn btn-danger btn-sm" onclick="ClearServiceSlotFull(2)">Clear</button>
+								</div>
+
+							</div>
+						</div>
+
+						<div class="col-md-12" style="border:1px solid #c8c5c5;margin-bottom:10px;padding-bottom: 30px;">
+
+							<h5 class="mb-3">Service Slot 3</h5>
+
+							<input type="hidden" id="ServiceId_3" value="0" />
+							<input type="hidden" id="Position_3" value="3" />
+
+							<div class="row">
+
+								<div class="col-md-4">
+									<label>Icon Image</label>
+									<a id="OldIconUrl_3" href="#" target="_blank"
+									   style="display:none;margin-bottom:5px;color: black;font-weight: 700;">View Old</a>
+									<input type="file" class="form-control" id="IconFile_3" accept="image/*">
+								</div>
+
+								<div class="col-md-4">
+									<label>Title First</label>
+									<input type="text" class="form-control" id="TitleFirst_3"
+										   placeholder="Title First">
+								</div>
+
+								<div class="col-md-4">
+									<label>Title Last</label>
+									<input type="text" class="form-control" id="TitleLast_3"
+										   placeholder="Title Last">
+								</div>
+
+								<div class="col-md-12 mt-3">
+									<label>Description</label>
+									<input type="text" class="form-control" id="Description_3" placeholder="Description">
+								</div>
+								
+								<!-- SERVICE DROPDOWN -->
+								<div class="col-md-10 mt-3">
+									<label>Service List</label>
+									<div class="dropdown">
+
+										<div class="dropdown-toggle dropdown-heding">
+											Click to select Service
+										</div>
+
+										<input type="hidden" id="SelectedServiceIds_3" value="" />
+
+										<div class="dropdown-content dropdown-content-service-3">
+
+											<input type="text" id="ServiceSearch_3" class="form-control"
+												   placeholder="Search service..."
+												   style="margin-bottom:8px;position:sticky;top:0;background:white;z-index:10;">
+
+											<div id="NoServiceMessage_3"
+												 style="display:none; padding:8px; color:#888; font-style:italic;">
+												No service available
+											</div>
+
+											<div id="ServiceItemSection_3"></div>
+
+										</div>
+									</div>
+								</div>
+								<br />
+								<div class="col-md-2" style="margin-top:25px">
+									<button type="button" class="btn btn-danger btn-sm" onclick="ClearServiceSlotFull(3)">Clear</button>
+								</div>
+							</div>
+
+						</div>
+
+						<div class="col-md-12" style="border:1px solid #c8c5c5;margin-bottom:10px;padding-bottom: 30px;">
+							<h5 class="mb-3">Service Slot 4</h5>
+							<input type="hidden" id="ServiceId_4" value="0" />
+							<input type="hidden" id="Position_4" value="4" />
+
+							<div class="row">
+
+								<div class="col-md-4">
+									<label>Icon Image</label>
+									<a id="OldIconUrl_4" href="#" target="_blank"
+									   style="display:none;margin-bottom:5px;color: black;font-weight: 700;">View Old</a>
+									<input type="file" class="form-control" id="IconFile_4" accept="image/*">
+								</div>
+
+								<div class="col-md-4">
+									<label>Title First</label>
+									<input type="text" class="form-control" id="TitleFirst_4"
+										   placeholder="Title First">
+								</div>
+
+								<div class="col-md-4">
+									<label>Title Last</label>
+									<input type="text" class="form-control" id="TitleLast_4"
+										   placeholder="Title Last">
+								</div>
+
+								<div class="col-md-12 mt-3">
+									<label>Description</label>
+									<input type="text" class="form-control" id="Description_4" placeholder="Description">
+								</div>
+								
+								<!-- SERVICE DROPDOWN -->
+								<div class="col-md-10 mt-3">
+									<label>Service List</label>
+									<div class="dropdown">
+
+										<div class="dropdown-toggle dropdown-heding">
+											Click to select Service
+										</div>
+
+										<input type="hidden" id="SelectedServiceIds_4" value="" />
+
+										<div class="dropdown-content dropdown-content-service-4">
+
+											<input type="text" id="ServiceSearch_4" class="form-control"
+												   placeholder="Search service..."
+												   style="margin-bottom:8px;position:sticky;top:0;background:white;z-index:10;">
+
+											<div id="NoServiceMessage_4"
+												 style="display:none; padding:8px; color:#888; font-style:italic;">
+												No service available
+											</div>
+
+											<div id="ServiceItemSection_4"></div>
+
+										</div>
+									</div>
+								</div>
+								<br />
+								<div class="col-md-2" style="margin-top:25px">
+									<button type="button" class="btn btn-danger btn-sm" onclick="ClearServiceSlotFull(4)">Clear</button>
+								</div>
+							</div>
+
+						</div>
+
+						<div class="col-md-12" style="border:1px solid #c8c5c5;margin-bottom:10px;padding-bottom: 30px;">
+							<h5 class="mb-3">Service Slot 5</h5>
+							<input type="hidden" id="ServiceId_5" value="0" />
+							<input type="hidden" id="Position_5" value="5" />
+							<div class="row">
+								<div class="col-md-4">
+									<label>Icon Image</label>
+									<a id="OldIconUrl_5" href="#" target="_blank"
+									   style="display:none;margin-bottom:5px;color: black;font-weight: 700;">View Old</a>
+									<input type="file" class="form-control" id="IconFile_5" accept="image/*">
+								</div>
+								<div class="col-md-4">
+									<label>Title First</label>
+									<input type="text" class="form-control" id="TitleFirst_5"
+										   placeholder="Title First">
+								</div>
+								<div class="col-md-4">
+									<label>Title Last</label>
+									<input type="text" class="form-control" id="TitleLast_5"
+										   placeholder="Title Last">
+								</div>
+								<div class="col-md-12 mt-3">
+									<label>Description</label>
+									<input type="text" class="form-control" id="Description_5" placeholder="Description">
+								</div>
+								
+								<!-- SERVICE DROPDOWN -->
+								<div class="col-md-10 mt-3">
+									<label>Service List</label>
+									<div class="dropdown">
+
+										<div class="dropdown-toggle dropdown-heding">
+											Click to select Service
+										</div>
+
+										<input type="hidden" id="SelectedServiceIds_5" value="" />
+
+										<div class="dropdown-content dropdown-content-service-5">
+
+											<input type="text" id="ServiceSearch_5" class="form-control"
+												   placeholder="Search service..."
+												   style="margin-bottom:8px;position:sticky;top:0;background:white;z-index:10;">
+
+											<div id="NoServiceMessage_5"
+												 style="display:none; padding:8px; color:#888; font-style:italic;">
+												No service available
+											</div>
+
+											<div id="ServiceItemSection_5"></div>
+
+										</div>
+									</div>
+								</div>
+								<br />
+								<div class="col-md-2" style="margin-top:25px">
+									<button type="button" class="btn btn-danger btn-sm" onclick="ClearServiceSlotFull(5)">Clear</button>
+								</div>
+							</div>
+
+						</div>
+
+					</div>
+
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveAllServices()">Save All Services</button>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+	@* Heading Modal *@
+	<div class="modal fade" id="HeadingModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="HeadingModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="HeadingModalLabel">Heading</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="HeadingTitle">Title</label>
+							<input type="text" class="form-control" id="HeadingTitle" placeholder="Enter Title">
+						</div>
+						<div class="form-group col-md-12">
+							<label for="Description">Description</label>
+							<textarea class="form-control" required style="height: 200px; width: 99%;" id="Description" name="Description"></textarea>
+						</div>
+						<input type="hidden" id="HeadingId" />
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveHeading()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	@* Rating Modal *@
+	<div class="modal fade" id="RatingModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="RatingModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="RatingModalLabel">Rating</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body">
+					<div class="row">
+						<div class="form-group col-md-6">
+							<label for="TripAdvisorRating">Trip Advisor Rating</label>
+							<input type="text" class="form-control" id="TripAdvisorRating" placeholder="Enter Trip Advisor Rating" min="0.1" max="5" step="0.1" required>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="TrustpilotRating">Trustpilot Rating</label>
+							<input type="text" class="form-control" id="TrustpilotRating" placeholder="Enter Trustpilot Rating" min="0.1" max="5" step="0.1" required>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="GoogleRating">Google Rating</label>
+							<input type="text" class="form-control" id="GoogleRating" placeholder="Enter Google Rating" min="0.1" max="5" step="0.1" required>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="ReviewsRating">Reviews Rating</label>
+							<input type="text" class="form-control" id="ReviewsRating" placeholder="Enter Reviews Rating" min="0.1" max="5" step="0.1" required>
+						</div>
+						<input type="hidden" id="RatingId" />
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveRating()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	@* FAQ Modal *@
+	<div class="modal fade" id="FAQModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="FAQModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="FAQModalLabel">FAQs</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body" style="height: 400px;overflow-y: scroll;padding-bottom: 50px;">
+					<div id="faq-container" class="row">
+						<!-- FAQ items appended here -->
+					</div>
+				</div>
+				<div class="modal-footer">
+					<div class="col-md-2">
+						<button type="button" class="btn btn-primary" onclick="addEmptyFaqField()">Add FAQ+</button>
+					</div>
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveFaqs()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	@* Popular Related Destinations *@
+	<div class="modal fade" id="PopularRelatedDestinationsModal" tabindex="-1" role="dialog" data-backdrop="static">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content">
+
+				<div class="modal-header">
+					<h5 class="modal-title">Popular Related Destinations</h5>
+					<button type="button" class="close" data-dismiss="modal">
+						<span>&times;</span>
+					</button>
+				</div>
+
+				<div class="modal-body">
+
+					<div class="row border p-3">
+
+						<!-- Hidden ID -->
+						<input type="hidden" id="PopularId" value="0" />
+						<input type="hidden" id="OldImageUrlData" value="0" />
+						<!-- IMAGE UPLOAD -->
+						<div class="col-md-6">
+							<div class="d-flex">
+								<label>Destination Image</label>
+								<a id="OldImageUrl" href="#" target="_blank"
+								   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+							</div>
+							<input type="file" class="form-control" id="PopularImageFile" accept="image/*">
+						</div>
+
+						<!-- ALT TEXT -->
+						<div class="col-md-6">
+							<label>Alt Tag</label>
+							<input type="text" class="form-control" id="PopularAltTag" placeholder="Alt text (SEO)">
+						</div>
+
+						<div class="col-md-12">
+							<label>Destination Name Title</label>
+							<input type="text" class="form-control" id="Name" placeholder="Name Title">
+						</div>
+
+						<div class="col-md-12">
+							<label>Price Title</label>
+							<input type="text" class="form-control" id="SubName" placeholder="Price Title">
+						</div>
+						<!-- WEB REDIRECT -->
+						<div class="col-md-12 mt-3">
+							<label>Web Redirect URL</label>
+							<input type="text" class="form-control" id="PopularWebRedirectUrl" placeholder="https://destination-url.com">
+						</div>
+
+						<!-- MOBILE REDIRECT -->
+						<div class="col-md-12 mt-3">
+							<label>App Redirect Route</label>
+							<input type="text" class="form-control" id="PopularAppRedirectRoute" placeholder="app://route/page">
+						</div>
+
+					</div>
+
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SavePopularDestination()">Save</button>
+				</div>
+
+			</div>
+		</div>
+	</div>
+
+
+
+</div>
+
+
+@section scripts {
+	<script>
+
+		// Toggle  dropdown
+		$(document).on("click", ".dropdown-toggle", function (event) {
+			event.stopPropagation();
+			$('.dropdown-content').not($(this).siblings('.dropdown-content')).hide(); // Hide other dropdowns
+			$(this).siblings('.dropdown-content').toggle();
+		});
+
+		// Close dropdown when clicking outside
+		$(document).click(function (event) {
+			if (!$(event.target).closest('.dropdown').length) {
+				$('.dropdown-content').hide();
+			}
+		});
+
+		function SavePage() {
+			debugger;
+			var PageName = ($("#PageName").val() || "").trim();
+			var PageSlug = ($("#PageSlug").val() ||"");
+			var pageStatus = $("#PageStatus").val() === "true";
+			var footerHeading = $("#footerHeading").val() === "true";
+
+			var CountryEnum = ($("#CountryEnum").val() ||"0");
+			if (CountryEnum == "0" || CountryEnum == "")
+			{
+				alert('Select Country Origin');
+				return;
+			}
+
+			var Module = ($("#Module").val() ||"0");
+			if (Module == "0"|| Module == "") 
+			{
+				alert('Select Module');
+				return;
+			}
+
+			if (PageName == '')
+			{
+				alert('page name can not empty!...');
+				return;
+			}
+
+			if (PageSlug == '') {
+				alert('slug can not empty!...');
+				return;
+			}
+
+			var pageType = ($("#PageType").val() ||"0");
+			if (pageType == "0" || pageType == "")
+			{
+				alert('Select Page Type');
+				return;
+			}
+
+			var selectedPageId = ($("#PageId").val() ||"0");
+
+
+			let confirmMessage = "";
+
+			if (parseInt(selectedPageId) > 0) 
+			{
+				confirmMessage = "Are you sure you want to UPDATE this page?\n\nPage Slug: " + PageSlug;
+			} 
+			else 
+			{
+				confirmMessage = "Are you sure you want to CREATE this new page?\n\nPage Slug: " + PageSlug;
+			}
+			if (!confirm(confirmMessage)) 
+			{
+				return;
+			}
+
+			$.ajax({
+				url: "/common/SaveCountryCityPagePage",
+				type: "POST",
+				data: { Name: PageName, Slug: PageSlug, CountryEnum: CountryEnum, Id: selectedPageId,Module: Module,PageType: pageType, StatusFlag: pageStatus, FooterHeading: footerHeading },
+				success: function (response)
+				{
+					if (response.status === "success")
+					{
+						alert(response.message);
+						PageSelected();
+					}
+					else
+					{
+						alert(response.message);
+					}
+				},
+				error: function (xhr) {
+					console.error(xhr);
+					alert("An error occurred while saving the coupon.");
+				},
+				complete: function () 
+				{
+
+				}
+				
+			});
+		}
+
+
+		function LoadModule() 
+		{
+			ClosePopularRelatedsection();
+			let country = $("#CountryEnum").val();
+			let moduleSection = $("#ModuleSection");
+			let PageListSection = $("#PageListSection");
+			let moduleDropdown = $("#Module");
+			moduleDropdown.html('<option value="0">Select Module</option>');
+			if (country === "0" || country == null) {
+				moduleSection.hide();
+				return;
+			}
+			ResetPageForm();
+			PageListSection.hide();
+			moduleSection.show();
+			let modules = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ModuleEnum));
+			let filtered = [];
+			if (country === "1") //india
+			{
+				filtered = modules.filter(m => m.Value === "1");
+			}
+			else 
+			{
+				filtered = modules.filter(m => m.Value !== "5" && m.Value !== "4");
+			}
+
+			filtered.forEach(m => {
+				moduleDropdown.append(`<option value="${m.Value}">${m.Text}</option>`);
+			});
+		}
+		
+		function GetPageList() 
+		{
+			ClosePopularRelatedsection();
+			let country = $("#CountryEnum").val();
+			let module = $("#Module").val();
+			ResetPageForm();
+			if (country === "0" || module === "0") 
+			{
+				$("#PageListSection").hide();
+				$("#Id").html('<option value="0">Select Page</option>');
+				return;
+			}
+			$.ajax({
+				url: "/Common/GetCountryCityPagesList",
+				type: "GET",
+				data: {
+					countryEnum: country,
+					moduleId: module
+				},
+				success: function (res) 
+				{
+					if (res.status === "success") {
+						let pageDropdown = $("#Id");
+						pageDropdown.html('<option value="0">Select Page</option>');
+
+						if (res.data.length > 0) 
+						{
+							res.data.forEach(p => {
+								pageDropdown.append(`<option value="${p.id}">${p.name}</option>`);
+							});
+
+							$("#PageListSection").show();
+
+						} 
+						else 
+						{
+							$("#PageListSection").hide();
+							alert("No pages available for the selected module.");
+						}
+					}
+					else 
+					{
+						alert(res.message);
+					}
+				},
+				error: function (err) {
+					console.log(err);
+					alert("Something went wrong.");
+				}
+			});
+
+		}
+
+		function PageSelected()
+		{
+			let pageId = $("#Id").val();
+			if (pageId === "0" || pageId === "") 
+			{
+				ClosePopularRelatedsection();
+				ResetPageForm();
+				return;
+			}
+			$.ajax({
+				url: "/Common/GetCountryCityPageByPageId",
+				type: "GET",
+				data: { id: pageId },
+				success: function (res) {
+					if (res.status === "success" && res.data != null) {
+
+						let p = res.data;
+
+						// Fill values
+						$("#PageType").val(p.pageType);
+						$("#PageName").val(p.name);
+						$("#PageSlug").val(p.slug);
+						$("#footerHeading").val(p.footerHeading.toString());
+						$("#PageStatus").val(p.statusFlag.toString());
+						$("#PageId").val(p.id);
+
+						// Show status section
+						$("#statusSection").show();
+						$("#DataSection").show();
+						$("#save").text("Update Page");
+
+						LoadPopularDestinations();
+					}
+					else
+					{
+						alert("No data found for this page.");
+						ResetPageForm();
+					}
+				},
+				error: function () {
+					alert("Something went wrong.");
+					ResetPageForm();
+				}
+			});
+
+		}
+
+		function ClearTopBannerSlotFull(slot) 
+		{
+			$("#WebImage" + slot + "File").val("");               
+			$("#WebImage" + slot + "Id").val("0");                
+			$("#HiddenWebImage" + slot + "Url").val("");          
+			$("#WebImage" + slot + "Alt").val("");                
+			$("#WebOldImage" + slot + "Url").hide().attr("href", "#");
+
+			$("#MobileImage" + slot + "File").val("");
+			$("#MobileImage" + slot + "Id").val("0");
+			$("#HiddenMobileImage" + slot + "Url").val("");
+			$("#MobileImage" + slot + "Alt").val("");
+			$("#MobileOldImage" + slot + "Url").hide().attr("href", "#");
+			
+		}
+
+		function resetTopBannerForm() {
+
+			$("#MediaType").val("1");
+			$("#imageMediaSection").show();
+			$("#videoMediaSection").hide();
+
+
+			// Reset all 3 web & mobile slots
+			for (let i = 1; i <= 3; i++) {
+
+				$("#WebImage" + i + "Id").val("0");
+				$("#MobileImage" + i + "Id").val("0");
+				$("#WebImage" + i + "File").val("");
+				$("#MobileImage" + i + "File").val("");
+
+				$("#WebImage" + i + "Alt").val("");
+				$("#MobileImage" + i + "Alt").val("");
+
+				$("#HiddenWebImage" + i + "Url").val("");
+				$("#HiddenMobileImage" + i + "Url").val("");
+
+				$("#WebOldImage" + i + "Url").hide().attr("href", "#");
+				$("#MobileOldImage" + i + "Url").hide().attr("href", "#");
+			}
+
+			// reset video
+			$("#VideoId").val("0");
+			$("#VideoIframeUrl").val("");
+			$("#VideoIframeUrlMob").val("");
+		}
+
+		function openTopBannerModal() 
+		{
+			let pageId = $("#PageId").val();
+
+			if (!pageId || pageId === "0") {
+				alert("Page ID missing");
+				return;
+			}
+			$.ajax({
+				url: "/Common/GetTopBannerByPageId",
+				type: "GET",
+				data: { pageId: pageId },
+				success: function (res) {
+
+					if (res.status === "success" && res.data && res.data.length > 0) {
+
+						resetTopBannerForm();
+
+						let list = res.data;
+
+						// console.log(list);
+
+						let images = list.filter(x => x.mediaType === 1);
+						let video = list.find(x => x.mediaType === 2);
+
+						if (video)
+						{
+							$("#MediaType").val("2");
+							$("#imageMediaSection").hide();
+							$("#videoMediaSection").show();
+
+							$("#VideoId").val(video.id);
+							$("#VideoIframeUrl").val(video.videoIframe);
+							$("#VideoIframeUrlMob").val(video.mobileVideoIframe);
+						}
+						else 
+						{
+							$("#MediaType").val("1");
+							$("#imageMediaSection").show();
+							$("#videoMediaSection").hide();
+						}
+
+						images.forEach((img, index) => {
+
+							let slot = index + 1;
+
+							// WEB
+							$("#WebImage" + slot + "Id").val(img.id);
+							$("#WebImage" + slot + "Alt").val(img.webAltTag);
+							$("#HiddenWebImage" + slot + "Url").val(img.webImageUrl);
+
+							if (img.webImageUrl)
+								$("#WebOldImage" + slot + "Url").show().attr("href", img.webImageUrl);
+
+							// MOBILE
+							$("#MobileImage" + slot + "Id").val(img.id);
+							$("#MobileImage" + slot + "Alt").val(img.mobileAltTag);
+							$("#HiddenMobileImage" + slot + "Url").val(img.mobileImageUrl);
+
+							if (img.mobileImageUrl)
+								$("#MobileOldImage" + slot + "Url").show().attr("href", img.mobileImageUrl);
+						});
+					}
+					else 
+					{
+						resetTopBannerForm();
+					}
+					$("#TopBannerModal").modal("show");
+				}
+			});
+		}
+
+		function SaveTopBanner()
+		{
+			let pageId = $("#PageId").val();
+			if (!pageId || pageId === "0")
+			{
+				alert("PageId missing!");
+				return;
+			}
+
+			let mediaType = $("#MediaType").val();
+
+			let formData = new FormData();
+
+			let dtoList = [];
+
+			// ---------------------------- IMAGE MODE ----------------------------
+			if (mediaType === "1") {
+
+				for (let i = 1; i <= 3; i++) {
+
+					let dto = {
+						Id: $("#WebImage" + i + "Id").val() || 0,
+						PageId: pageId,
+						MediaType: 1,
+						WebImageUrl: $("#HiddenWebImage" + i + "Url").val() || "",
+						WebAltTag: $("#WebImage" + i + "Alt").val() || "",
+						MobileImageUrl: $("#HiddenMobileImage" + i + "Url").val() || "",
+						MobileAltTag: $("#MobileImage" + i + "Alt").val() || "",
+						VideoIframe: ""
+					};
+
+					dtoList.push(dto);
+
+					// WEB FILE
+					formData.append("WebImageFile_" + i, $("#WebImage" + i + "File")[0].files[0] || null);
+
+					// MOBILE FILE (✔ FIXED: Correct ID for image 3)
+					formData.append("MobileImageFile_" + i, $("#MobileImage" + i + "File")[0].files[0] || null);
+
+
+				}
+			}
+
+			// ---------------------------- VIDEO MODE ----------------------------
+			if (mediaType === "2") {
+				let dtoVideo = {
+					Id: $("#VideoId").val() || 0,
+					PageId: pageId,
+					MediaType: 2,
+					WebImageUrl: "",
+					WebAltTag: "",
+					MobileImageUrl: "",
+					MobileAltTag: "",
+					VideoIframe: $("#VideoIframeUrl").val() || "",
+					MobileVideoIframe: $("#VideoIframeUrlMob").val() || ""
+				};
+
+				dtoList.push(dtoVideo);
+			}
+
+			// Append DTO list as JSON
+			formData.append("dtoList", JSON.stringify(dtoList));
+
+			// console.log("====== TOP BANNER PAYLOAD ======");
+			// console.log(dtoList);
+			// console.log("================================");
+
+
+			// ---------------------------- API CALL ----------------------------
+			$.ajax({
+				url: "/Common/SaveTopBannerList",
+				type: "POST",
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function (res) {
+					debugger;
+					if (res.status === "success") {
+						alert(res.message);
+						$("#TopBannerModal").modal("hide");
+						PageSelected();
+					} 
+					else 
+					{
+						alert(res.message);
+					}
+				}
+			});
+		}
+
+		function openMidBannerModal() {
+
+			let pageId = $("#PageId").val();
+
+			if (!pageId || pageId === "0") {
+				alert("Page ID missing");
+				return;
+			}
+
+			$.ajax({
+				url: "/Common/GetMidBannerByPageId",
+				type: "GET",
+				data: { pageId: pageId },
+				success: function (res) {
+
+					resetMidBannerForm();
+
+					if (res.status === "success" && res.data && res.data.length > 0) 
+					{
+						let list = res.data;
+
+						list.forEach((item, index) => {
+
+							let slot = index + 1;
+
+							$("#MidImage" + slot + "Id").val(item.id);
+
+							// WEB
+							$("#MidWebImage" + slot + "Alt").val(item.webAltTag);
+							$("#MidWebImage" + slot + "RedirectUrl").val(item.webRedirectUrl);
+							$("#HiddenMidWebImage" + slot + "Url").val(item.webImageUrl);
+
+							if (item.webImageUrl)
+								$("#MidWebOldImage" + slot + "Url").show().attr("href", item.webImageUrl);
+
+							// MOBILE
+							$("#MidMobileImage" + slot + "Alt").val(item.mobileAltTag);
+							$("#MidMobileImage" + slot + "RedirectRoute").val(item.mobileRedirectRoute);
+							$("#HiddenMidMobileImage" + slot + "Url").val(item.mobileImageUrl);
+
+							if (item.mobileImageUrl)
+								$("#MidMobileOldImage" + slot + "Url").show().attr("href", item.mobileImageUrl);
+						});
+					}
+					else
+					{
+						resetMidBannerForm();
+					}
+					$("#MidBannerModal").modal("show");
+				}
+			});
+		}
+
+		function resetMidBannerForm() {
+
+			for (let i = 1; i <= 3; i++) {
+
+				$("#MidImage" + i + "Id").val("0");
+
+				// WEB RESET
+				$("#MidWebImage" + i + "File").val("");
+				$("#MidWebImage" + i + "Alt").val("");
+				$("#MidWebImage" + i + "RedirectUrl").val("");
+				$("#HiddenMidWebImage" + i + "Url").val("");
+				$("#MidWebOldImage" + i + "Url").hide().attr("href", "#");
+
+				// MOBILE RESET
+				$("#MidMobileImage" + i + "File").val("");
+				$("#MidMobileImage" + i + "Alt").val("");
+				$("#MidMobileImage" + i + "RedirectRoute").val("");
+				$("#HiddenMidMobileImage" + i + "Url").val("");
+				$("#MidMobileOldImage" + i + "Url").hide().attr("href", "#");
+			}
+		}
+
+		function ClearMidBannerSlotFull(slot) 
+		{
+			$("#MidWebImage" + slot + "File").val("");
+			$("#MidWebImage" + slot + "Alt").val("");                   
+			$("#MidWebImage" + slot + "RedirectUrl").val("");           
+			$("#HiddenMidWebImage" + slot + "Url").val("");             
+			$("#MidWebOldImage" + slot + "Url").hide().attr("href", "#");
+
+			$("#MidMobileImage" + slot + "File").val("");
+			$("#MidMobileImage" + slot + "Alt").val("");
+			$("#MidMobileImage" + slot + "RedirectRoute").val("");
+			$("#HiddenMidMobileImage" + slot + "Url").val("");
+			$("#MidMobileOldImage" + slot + "Url").hide().attr("href", "#");
+
+			$("#MidImage" + slot + "Id").val("0");
+		}
+
+		function SaveMidBanner() {
+
+			let pageId = $("#PageId").val();
+
+			if (!pageId || pageId === "0") {
+				alert("PageId missing!");
+				return;
+			}
+
+			let formData = new FormData();
+			let dtoList = [];
+
+			for (let i = 1; i <= 3; i++) {
+
+				let dto = {
+					Id: $("#MidImage" + i + "Id").val() || 0,
+					PageId: pageId,
+					WebImageUrl: $("#HiddenMidWebImage" + i + "Url").val() || "",
+					WebAltTag: $("#MidWebImage" + i + "Alt").val() || "",
+					WebRedirectUrl: $("#MidWebImage" + i + "RedirectUrl").val() || "",
+
+					MobileImageUrl: $("#HiddenMidMobileImage" + i + "Url").val() || "",
+					MobileAltTag: $("#MidMobileImage" + i + "Alt").val() || "",
+					MobileRedirectRoute: $("#MidMobileImage" + i + "RedirectRoute").val() || "",
+					StatusFlag: true
+				};
+
+				dtoList.push(dto);
+
+				formData.append("MidWebImageFile_" + i, $("#MidWebImage" + i + "File")[0].files[0] || null);
+				formData.append("MidMobileImageFile_" + i, $("#MidMobileImage" + i + "File")[0].files[0] || null);
+			}
+
+			formData.append("dtoList", JSON.stringify(dtoList));
+
+			// console.log("======= MID BANNER PAYLOAD =======");
+			// console.log(dtoList);
+			// console.log("==================================");
+
+			$.ajax({
+				url: "/Common/SaveMidBannerList",
+				type: "POST",
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function (res) 
+				{
+					if (res.status === "success") {
+						alert(res.message);
+						$("#MidBannerModal").modal("hide");
+						PageSelected();
+					}
+					else 
+					{
+						alert(res.message);
+					}
+				}
+			});
+		}
+
+		function openServiceModal() {
+
+			let pageId = $("#PageId").val();
+
+			if (!pageId || pageId === "0") 
+			{
+				alert("Page ID missing!");
+				return;
+			}
+
+			$.ajax({
+				url: "/Common/GetServiceListByPageId",
+				type: "GET",
+				data: { pageId: pageId },
+				success: function (res) {
+
+					// console.log("🔵 FULL SERVICE API RESPONSE:", res);
+
+					if (res.status !== "success" || !res.data) 
+					{
+						resetServiceModal();
+						$("#ServiceModal").modal("show");
+						return;
+					}
+
+					let serviceList = res.data.services;
+					let extraList = res.data.extraList;
+					let extraType = res.data.extraType;
+
+
+					resetServiceModal();
+
+					serviceList.forEach(item => {
+
+						let slot = item.position; // 1 to 5
+
+						$("#ServiceId_" + slot).val(item.id);
+						$("#Position_" + slot).val(slot);
+
+						// ICON
+						if (item.iconUrl) {
+							$("#OldIconUrl_" + slot).show().attr("href", item.iconUrl);
+						} else {
+							$("#OldIconUrl_" + slot).hide().attr("href", "#");
+						}
+
+						// TEXT FIELDS
+						$("#TitleFirst_" + slot).val(item.titleFirst);
+						$("#TitleLast_" + slot).val(item.titleLast);
+						$("#Description_" + slot).val(item.description);
+
+						// STORED SERVICE IDS
+						$("#SelectedServiceIds_" + slot).val(item.data || "");
+
+						let selectedValues = item.data.split(',').filter(x => x.trim() !== "");
+
+						// ========================
+						//   BUILD DROPDOWN LIST
+						// ========================
+						let container = $("#ServiceItemSection_" + slot);
+						container.empty();
+
+						if (!extraList || extraList.length === 0) 
+						{
+							$("#NoServiceMessage_" + slot).show();
+						} 
+						else 
+						{
+							$("#NoServiceMessage_" + slot).hide();
+
+							$.each(extraList, function (i, row) {
+								container.append(`
+									<div class="checkbox module-item module-item-${slot}">
+										<label>
+											<input type="checkbox" name="Selected_${slot}" value="${row.value}">
+											${row.text}
+										</label>
+									</div>
+								`);
+							});
+						}
+
+						// Apply checked values from DB
+						applySelectedService(slot);
+
+						// Sort: checked → top
+						sortServiceItems(slot,selectedValues);
+
+						// Apply uniform if installed
+						if ($.fn.uniform) {
+							$("input[name='Selected_" + slot + "']").uniform();
+						}
+
+					});
+
+					$("#ServiceModal").modal("show");
+				}
+			});
+		}
+		
+		function applySelectedService(slot)
+		{
+
+			let selected = $("#SelectedServiceIds_" + slot)
+				.val()
+				.split(',')
+				.filter(x => x.trim() !== "");
+
+			$("input[name='Selected_" + slot + "']").each(function () {
+				$(this).prop("checked", selected.includes($(this).val()));
+			});
+		}
+
+		// function sortServiceItems(slot)
+		// {
+		// 	let container = $("#ServiceItemSection_" + slot);
+		// 	let items = container.find(".module-item").get();
+
+		// 	items.sort(function (a, b) {
+		// 		let aChecked = $(a).find("input").prop("checked");
+		// 		let bChecked = $(b).find("input").prop("checked");
+
+		// 		return (aChecked === bChecked) ? 0 : (aChecked ? -1 : 1);
+		// 	});
+
+		// 	$(items).appendTo(container);
+		// }
+
+
+		// Generic handler for all service slot checkboxes
+		// $(document).on("change", "input[name^='Selected_']", function () {
+
+		// 	let name = $(this).attr("name");   // Example: Selected_3
+		// 	let slot = name.split("_")[1];     // Extract slot number → "3"
+
+		// 	// Collect all checked values for this slot
+		// 	let selectedValues = $("input[name='Selected_" + slot + "']:checked")
+		// 		.map(function () { return $(this).val(); })
+		// 		.get();
+
+		// 	selectedValues = [...new Set(selectedValues)]; // remove duplicates
+
+		// 	// Store in hidden field
+		// 	$("#SelectedServiceIds_" + slot).val(selectedValues.join(","));
+
+		// 	// Sort after selecting
+		// 	sortServiceItems(slot);
+
+		// 	// console.log("Updated Slot " + slot + " Selected IDs →", selectedValues);
+		// });
+
+
+
+		$(document).on("change", "input[name^='Selected_']", function () {
+
+			let name = $(this).attr("name");
+			let slot = name.split("_")[1];
+			let hidden = $("#SelectedServiceIds_" + slot);
+
+			// Previous selection order
+			let selectedValues = hidden.val()
+				.split(',')
+				.filter(x => x.trim() !== "");
+
+			let value = $(this).val();
+
+			if ($(this).is(":checked")) {
+				// Add at end only if not already added
+				if (!selectedValues.includes(value)) {
+					selectedValues.push(value);
+				}
+			} else {
+				// Remove if unchecked
+				selectedValues = selectedValues.filter(x => x !== value);
+			}
+
+			// Save in hidden field (in exact order user selected)
+			hidden.val(selectedValues.join(","));
+
+			// Re-sort UI using selection order
+			sortServiceItems(slot, selectedValues);
+		});
+
+		function sortServiceItems(slot, orderedSelected) {
+
+			let container = $("#ServiceItemSection_" + slot);
+			let items = container.find(".module-item").get();
+
+			items.sort(function (a, b) {
+
+				let aVal = $(a).find("input").val();
+				let bVal = $(b).find("input").val();
+
+				let aIndex = orderedSelected.indexOf(aVal);
+				let bIndex = orderedSelected.indexOf(bVal);
+
+				// both selected → order by user selection
+				if (aIndex !== -1 && bIndex !== -1) {
+					return aIndex - bIndex;
+				}
+
+				// selected first
+				if (aIndex !== -1) return -1;
+				if (bIndex !== -1) return 1;
+
+				return 0; // unchanged order for unselected items
+			});
+
+			$(items).appendTo(container);
+		}
+
+
+
+		// ✅ GENERIC SEARCH FOR ALL SERVICE SLOTS
+		$(document).on("keyup", "[id^='ServiceSearch_']", function () {
+
+			let inputId = $(this).attr("id");
+			let slot = inputId.split("_")[1];
+
+			let searchText = $(this).val().toLowerCase();
+
+			// ✔ Your actual class: .module-item-{slot}
+			let items = $(".module-item-" + slot);
+			let noMsg = $("#NoServiceMessage_" + slot);
+
+			let visibleCount = 0;
+
+			items.each(function () {
+
+				let txt = $(this).text().toLowerCase();
+				let match = txt.includes(searchText);
+
+				$(this).toggle(match);
+
+				if (match) visibleCount++;
+			});
+
+			// Show "No Service" message
+			if (visibleCount === 0) {
+				noMsg.show();
+			} else {
+				noMsg.hide();
+			}
+		});
+
+		function SaveAllServices()
+		{
+
+			let pageId = $("#PageId").val();
+
+			if (!pageId || pageId === "0") {
+				alert("Page ID missing!");
+				return;
+			}
+
+			let formData = new FormData();
+			let dtoList = [];
+
+			// Loop through all 5 service slots
+			for (let slot = 1; slot <= 5; slot++) {
+
+				let dto = {
+					Id: $("#ServiceId_" + slot).val() || 0,
+					PageId: pageId,
+					Position: slot,     
+
+					TitleFirst: $("#TitleFirst_" + slot).val() || "",
+					TitleLast: $("#TitleLast_" + slot).val() || "",
+					IconUrl: $("#OldIconUrl_" + slot).is(":visible") ? $("#OldIconUrl_" + slot).attr("href") : "",
+					Description: $("#Description_" + slot).val() || "",
+					Data: $("#SelectedServiceIds_" + slot).val() || "",
+					StatusFlag: true
+				};
+
+				dtoList.push(dto);
+
+				// Attach icon file
+				let file = $("#IconFile_" + slot)[0].files[0] || null;
+				formData.append("IconFile_" + slot, file);
+			}
+
+			// Append DTO list JSON
+			formData.append("dtoList", JSON.stringify(dtoList));
+
+			// console.log("🟦 SERVICE PAYLOAD DTO LIST:", dtoList);
+
+			$.ajax({
+				url: "/Common/SaveServiceList",
+				type: "POST",
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function (res) 
+				{
+					if (res.status === "success") {
+						alert(res.message);
+						$("#ServiceModal").modal("hide");
+						PageSelected();
+					}
+					else 
+					{
+						alert(res.message);
+					}
+				}
+			});
+		}
+
+		function resetServiceModal() {
+
+			for (let slot = 1; slot <= 5; slot++) {
+
+				$("#ServiceId_" + slot).val("0");
+				$("#Position_" + slot).val(slot);
+
+				// Icon
+				$("#IconFile_" + slot).val("");
+				$("#OldIconUrl_" + slot).hide().attr("href", "#");
+
+				// Titles + Description
+				$("#TitleFirst_" + slot).val("");
+				$("#TitleLast_" + slot).val("");
+				$("#Description_" + slot).val("");
+
+				// Services
+				$("#SelectedServiceIds_" + slot).val("");
+			}
+		}
+
+		function ClearServiceSlotFull(slot) {
+
+			// ID Reset
+			$("#ServiceId_" + slot).val("0");
+			$("#Position_" + slot).val(slot);
+
+			$("#TitleFirst_" + slot).val("");
+			$("#TitleLast_" + slot).val("");
+			$("#Description_" + slot).val("");
+
+			$("#IconFile_" + slot).val("");
+			$("#OldIconUrl_" + slot).hide().attr("href", "#");
+
+			$("#SelectedServiceIds_" + slot).val("");
+		}
+
+		$(document).ready(function () {
+
+			$('#Description').summernote({
+					placeholder: 'Add Description here...',
+					tabsize: 2,
+					height: 200
+			});
+
+		});
+
+		function openHeadingModal() 
+		{
+			let pageId = $("#PageId").val();
+
+			if (!pageId || pageId === "0") {
+				alert("Page ID missing!");
+				return;
+			}
+			$.ajax({
+				url: "/Common/GetCountryCityPageHeadingData",
+				type: "GET",
+				data: { pageId: pageId },
+				success: function (res) 
+				{
+					resetHeadingModal();
+					if (res.status === "success" && res.data)
+					{
+						let h = res.data;
+
+						$("#HeadingId").val(h.id);
+						$("#HeadingTitle").val(h.title || "");
+						$("#Description").summernote("code", h.description || "");
+					}
+
+					$("#HeadingModal").modal("show");
+				},
+				error: function (err) {
+					console.error(" Error loading heading:", err);
+					alert("Failed to load heading.");
+				}
+			});
+		}
+
+
+		function resetHeadingModal() 
+		{
+			$("#HeadingId").val("0");
+			$("#HeadingTitle").val("");
+			$("#Description").summernote("code", "");
+		}
+
+		function SaveHeading() 
+		{
+			let pageId = $("#PageId").val();
+			let headingId = $("#HeadingId").val();
+			let headingTitle = ($("#HeadingTitle").val() || "").trim();
+			let description = $("#Description").val() || "";
+
+			if (!headingTitle || !description) {
+				alert("All fields are required.");
+				return;
+			}
+
+			let formData = new FormData();
+			formData.append("Id", headingId);
+			formData.append("PageId", pageId);
+			formData.append("Title", headingTitle);
+			formData.append("Description", description);
+			formData.append("statusflag", true);
+
+			$.ajax({
+				url: "/Common/CountryCityDynamicPageHeadingNew",
+				type: "POST",
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function (response) {
+
+					if (response.status === "success") 
+					{
+						alert(response.message);
+						$("#HeadingModal").modal("hide");
+						PageSelected();
+					} 
+					else 
+					{
+						alert(response.message);
+					}
+				}
+			});
+		}
+
+
+		function openRatingModal() 
+		{
+
+			let pageId = $("#PageId").val();
+
+			if (!pageId || pageId === "0") {
+				alert("Page ID missing!");
+				return;
+			}
+
+			$.ajax({
+				url: "/Common/GetCountryCityPageRatingNew",
+				type: "GET",
+				data: { pageId: pageId },
+				success: function (res) {
+
+					let data = res.data;
+
+					// RESET FIRST
+					$("#RatingId").val("0");
+					$("#TripAdvisorRating").val("");
+					$("#TrustpilotRating").val("");
+					$("#GoogleRating").val("");
+					$("#ReviewsRating").val("");
+
+					if (data) {
+						$("#RatingId").val(data.id);
+						$("#TripAdvisorRating").val(data.tripAdvisorRating);
+						$("#TrustpilotRating").val(data.trustpilotRating);
+						$("#GoogleRating").val(data.googleRating);
+						$("#ReviewsRating").val(data.reviewsRating);
+					}
+
+					$("#RatingModal").modal("show");
+				},
+				error: function (err) {
+					console.log("Error loading rating:", err);
+				}
+			});
+		}
+
+		function SaveRating() {
+
+			let pageId = $("#PageId").val();
+			let id = $("#RatingId").val();
+
+			let trip = ($("#TripAdvisorRating").val() || "").trim();
+			let trust = ($("#TrustpilotRating").val() || "").trim();
+			let google = ($("#GoogleRating").val() || "").trim();
+			let review = ($("#ReviewsRating").val() || "").trim();
+
+			if (!trip || !trust || !google || !review) {
+				alert("All fields are required.");
+				return;
+			}
+
+			// validate decimals 0.1 - 5
+			if (![trip, trust, google, review].every(isValidRating)) {
+				alert("All ratings must be numbers between 0.1 and 5.");
+				return;
+			}
+
+			let formData = new FormData();
+			formData.append("Id", id);
+			formData.append("PageId", pageId);
+			formData.append("TripAdvisorRating", trip);
+			formData.append("TrustpilotRating", trust);
+			formData.append("GoogleRating", google);
+			formData.append("ReviewsRating", review);
+			formData.append("statusflag", true);
+
+			$.ajax({
+				url: "/Common/CountryCityDynamicPageRatingNew",
+				type: "POST",
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function (res) {
+
+					if (res.status === "success") {
+
+						alert(res.message);
+
+						$("#RatingId").val("0");
+						$("#TripAdvisorRating").val("");
+						$("#TrustpilotRating").val("");
+						$("#GoogleRating").val("");
+						$("#ReviewsRating").val("");
+
+						$("#RatingModal").modal("hide");
+						PageSelected();
+					}
+					else 
+					{
+						alert(res.message);
+					}
+				}
+			});
+		}
+		function isValidRating(value) 
+		{
+			let num = parseFloat(value);
+			return !isNaN(num) && num >= 0.1 && num <= 5;
+		}
+
+		var faqCount = 1;  // global counter
+
+		function resetFAQModal() {
+			$("#faq-container").empty();
+			faqCount = 1;
+		}
+
+		function openFAQModal() {
+
+			let pageId = $("#PageId").val();   // keep same as other modules
+
+			if (!pageId || pageId === "0") {
+				alert("Select/Create Page.");
+				return;
+			}
+
+			resetFAQModal();
+
+			$.ajax({
+				url: "/Common/GetPageFAQsNew",
+				type: "GET",
+				data: { pageId: pageId },
+				success: function (res) 
+				{
+					if (res.status === "success" && res.data) {
+						generateFaqField(res.data);
+					}
+					else 
+					{
+						generateFaqField([]);
+					}
+					$("#FAQModal").modal("show");
+				},
+				error: function (xhr, status, error) {
+					console.log("Error fetching FAQs:", error);
+					generateFaqField([]);
+					$("#FAQModal").modal("show");
+				}
+			});
+		}
+
+
+		function addEmptyFaqField() {
+
+			let idx = faqCount;
+
+			let $div = $(`
+				<div class="col-md-12" id="faq_${idx}">
+					<input type="hidden" name="Id" value="0" id="Id_${idx}" />
+
+					<label>
+					Question ${idx}
+						<input type="text"
+							   class="form-control"
+							   id="Question_${idx}"
+							   name="Question"
+							   placeholder="Question"
+							   autocomplete="off" />
+					</label>
+					&nbsp;
+					<button type="button"
+							class="btn btn-danger remove-faq"
+							data-id="${idx}">
+						Remove
+					</button>
+
+					<textarea class="summernote"
+							  style="height: 200px; width: 99%;"
+							  autocomplete="off"
+							  name="Answer"
+							  id="Answer_${idx}"></textarea>
+				</div>
+			`);
+
+			$("#faq-container").append($div);
+
+			initializeSummernote(`#Answer_${idx}`);
+
+			faqCount++;
+		}
+
+		function generateFaqField(list) {
+
+			$("#faq-container").empty();
+			faqCount = 1;
+
+			if (!list || list.length === 0) {
+				addEmptyFaqField();
+				return;
+			}
+
+			list.forEach(item => {
+
+				let idx = faqCount;
+
+				let $div = $(`
+					<div class="col-md-12" id="faq_${idx}">
+						<input type="hidden" name="Id" value="${item.id}" id="Id_${idx}" />
+
+						<label>
+							<input type="text"
+								   class="form-control"
+								   id="Question_${idx}"
+								   name="Question"
+								   value="${item.question}"
+								   placeholder="Question"
+								   autocomplete="off" />
+						</label>
+						&nbsp;
+						<button type="button"
+								class="btn btn-danger remove-faq"
+								data-id="${idx}">
+							Remove
+						</button>
+
+						<textarea class="summernote"
+								  style="height: 200px; width: 99%;"
+								  autocomplete="off"
+								  name="Answer"
+								  id="Answer_${idx}"></textarea>
+					</div>
+				`);
+
+				$("#faq-container").append($div);
+
+				initializeSummernote(`#Answer_${idx}`);
+
+				// Set Summernote content
+				$(`#Answer_${idx}`).summernote("code", item.answer || "");
+
+				faqCount++;
+			});
+		}
+
+		function initializeSummernote(selector) {
+			$(selector).summernote({
+				height: 200,
+				tabsize: 2,
+				placeholder:"Enter Answer hare...",
+				dialogsInBody: true
+			});
+		}
+		
+		
+		$(document).on("click", ".remove-faq", function () {
+			let id = $(this).data("id");
+			$("#faq_" + id).remove();
+		});
+
+		function SaveFaqs() {
+
+			let pageId = $("#PageId").val();
+
+			if (!pageId || pageId === "0") {
+				alert("Select/Create Page.");
+				return;
+			}
+
+			let faqs = [];
+
+			for (let i = 1; i < faqCount; i++) {
+
+				let $row = $("#faq_" + i);
+				if ($row.length === 0) continue; // removed row
+
+				let id = parseInt($("#Id_" + i).val()) || 0;
+				let question = ($("#Question_" + i).val() || "").trim();
+				let answer = $("#Answer_" + i).summernote("code") || "";
+
+				if (question === "") continue;
+
+				faqs.push({
+					Id: id,
+					PageId: pageId,
+					Question: question,
+					Answer: answer,
+					StatusFlag: true
+				});
+			}
+
+			if (faqs.length === 0) 
+			{
+				alert("Please enter at least one question.");
+				return;
+			}
+
+			// console.log("📤 Sending FAQs:", faqs);
+
+			$.ajax({
+				type: "POST",
+				url: "/Common/SaveFAQsNew",
+				data: JSON.stringify(faqs),
+				contentType: "application/json",
+				dataType: "json",
+				success: function (response) 
+				{
+					alert(response.message);
+					if (response.status === "success")
+					{
+						$("#FAQModal").modal("hide");
+						PageSelected();
+					}
+				},
+				error: function (xhr, textStatus, errorThrown) {
+					console.log("Error occurred while saving FAQs.");
+					console.log("Status:", textStatus);
+					console.log("Error:", errorThrown);
+					console.log("Response Text:", xhr.responseText);
+				}
+			});
+		}
+
+
+		// Open Popular Destination Modal
+		function openPopularRelatedDestinationsModal(id = 0) 
+		{
+
+			resetPopularModal(); // clear all
+
+			let pageId = $("#PageId").val();
+			if (!pageId || pageId === "0") {
+				alert("Page ID missing!");
+				return;
+			}
+
+			// If id = 0 → NEW ENTRY
+			if (id == 0) {
+				$("#PopularRelatedDestinationsModal").modal("show");
+				return;
+			}
+
+			// Fetch single destination record
+			$.ajax({
+				url: "/Common/GetPopularDestinationById",
+				type: "GET",
+				data: { id: id },
+				success: function (res) {
+
+					if (res.status !== "success") {
+						alert(res.message);
+						return;
+					}
+
+					let item = res.data;
+
+					$("#PopularId").val(item.id);
+					$("#PopularAltTag").val(item.altTag);
+					$("#PopularWebRedirectUrl").val(item.webRedirectUrl);
+					$("#PopularAppRedirectRoute").val(item.mobileRedirectRoute);
+					$("#Name").val(item.name);
+					$("#SubName").val(item.subName);
+					
+
+					if (item.imageUrl) 
+					{
+						$("#OldImageUrl").show().attr("href", item.imageUrl);
+						$("#OldImageUrlData").val(item.imageUrl);
+					}
+
+					$("#PopularRelatedDestinationsModal").modal("show");
+				}
+			});
+		}
+
+		function SavePopularDestination() {
+
+			let pageId = $("#PageId").val();
+			if (!pageId || pageId === "0") {
+				alert("Page ID missing!");
+				return;
+			}
+
+			let dto = {
+				Id: $("#PopularId").val() || 0,
+				PageId: pageId,
+				AltTag: $("#PopularAltTag").val() || "",
+				WebRedirectUrl: $("#PopularWebRedirectUrl").val() || "",
+				MobileRedirectRoute: $("#PopularAppRedirectRoute").val() || "",
+				Name: $("#Name").val() || "",
+				SubName: $("#SubName").val() || "",
+				ImageUrl: $("#OldImageUrlData").val() || "",
+				StatusFlag: true
+			};
+
+			let formData = new FormData();
+			formData.append("dto", JSON.stringify(dto));
+
+			let file = $("#PopularImageFile")[0].files[0];
+			formData.append("PopularImageFile", file || null);
+
+			$.ajax({
+				url: "/Common/SavePopularDestination",
+				type: "POST",
+				processData: false,
+				contentType: false,
+				data: formData,
+				success: function (res) {
+					if (res.status === "success") 
+					{
+						alert("Saved successfully!");
+						$("#PopularRelatedDestinationsModal").modal("hide");
+						PageSelected();
+					} 
+					else
+					{
+						alert(res.message);
+					}
+				}
+			});
+		}
+
+
+		function resetPopularModal() {
+			$("#PopularId").val("0");
+			$("#PopularAltTag").val("");
+			$("#PopularWebRedirectUrl").val("");
+			$("#PopularAppRedirectRoute").val("");
+			$("#Name").val("");
+			$("#SubName").val("");
+			$("#PopularImageFile").val("");
+			$("#OldImageUrlData").val("");
+			$("#OldImageUrl").hide().attr("href", "#");
+		}
+
+		function ClosePopularRelatedsection() {
+			if ($("#popularRelatedSection").is(":visible")) {
+				$("#popularRelatedSection").slideUp();
+			}
+		}
+
+		function renderMessage(message, cssClass = "text-muted") 
+		{
+				$("#PopularRelatedDestinationsList").html(`
+					<table class="table table-bordered table-striped">
+						<tbody>
+							<tr>
+								<td colspan="4" class="${cssClass}" style="text-align:center;">
+									${message}
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				`);
+			}
+
+		function LoadPopularDestinations() {
+
+			$("#popularRelatedSection").slideDown();
+
+			let pageId = $("#PageId").val();
+
+			// Helper function for message rendering
+			
+
+			// Page ID missing
+			if (!pageId || pageId === "0") {
+				renderMessage("Page ID missing.", "text-danger");
+				return;
+			}
+
+			$.ajax({
+				url: "/Common/GetPopularDestinationList",
+				type: "GET",
+				data: { pageId: pageId },
+				success: function (res) {
+
+					if (res.status !== "success" || !res.data || res.data.length == 0) {
+						renderMessage("No destinations found.", "text-muted");
+						return;
+					}
+
+					let list = res.data;
+
+					// Build table
+					let html = `
+						<table class="table table-bordered table-striped">
+							<thead>
+								<tr>
+									<th style="width: 120px;">Image</th>
+									<th>Destination Name Title</th>
+									<th>Price Title</th>
+									<th style="width: 150px;">Actions</th>
+								</tr>
+							</thead>
+							<tbody>
+					`;
+
+					list.forEach(item => {
+						html += `
+							<tr>
+								<td>
+									<img src="${item.imageUrl}" style="width:100px;height:auto;" />
+								</td>
+								<td>${item.name}</td>
+								<td>${item.subName}</td>
+								<td>
+									<button class="btn btn-sm btn-primary" onclick="openPopularRelatedDestinationsModal(${item.id})">
+										Edit
+									</button>
+									<button class="btn btn-sm btn-danger" onclick="DeletePopularDestination(${item.id})">
+										Delete
+									</button>
+								</td>
+							</tr>
+						`;
+					});
+
+					html += `
+							</tbody>
+						</table>
+					`;
+
+					$("#PopularRelatedDestinationsList").html(html);
+				},
+				error: function () {
+					renderMessage("Error loading data.", "text-danger");
+				}
+			});
+		}
+
+
+
+		function LoadPopularDestinationsold() 
+		{
+
+			$("#popularRelatedSection").slideDown();
+
+			let pageId = $("#PageId").val();
+
+			if (!pageId || pageId === "0") {
+				$("#PopularRelatedDestinationsList").html("<p class='text-danger'>Page ID missing.</p>");
+				return;
+			}
+
+			$.ajax({
+				url: "/Common/GetPopularDestinationList",
+				type: "GET",
+				data: { pageId: pageId },
+				success: function (res) {
+					debugger;
+					if (res.status !== "success" || !res.data || res.data.length==0) 
+					{
+						$("#PopularRelatedDestinationsList").html("<p class='text-muted'>No destinations found.</p>");
+						return;
+					}
+
+					let list = res.data;
+
+
+					// Build table
+					let html = `
+						<table class="table table-bordered table-striped">
+							<thead>
+								<tr>
+									<th style="width: 120px;">Image</th>
+									<th>Destination Name Title</th>
+									<th>Price Title</th>
+									<th style="width: 150px;">Actions</th>
+								</tr>
+							</thead>
+							<tbody>
+					`;
+
+					list.forEach(item => {
+						html += `
+							<tr>
+								<td>
+									<img src="${item.imageUrl}" style="width:100px;height:auto;" />
+								</td>
+								<td>${item.name}</td>
+								<td>${item.subName}</td>
+								<td>
+									<button class="btn btn-sm btn-primary" onclick="openPopularRelatedDestinationsModal(${item.id})">
+										Edit
+									</button>
+									<button class="btn btn-sm btn-danger" onclick="DeletePopularDestination(${item.id})">
+										Delete
+									</button>
+								</td>
+							</tr>
+						`;
+					});
+
+					html += `
+							</tbody>
+						</table>
+					`;
+
+					$("#PopularRelatedDestinationsList").html(html);
+				},
+				error: function () {
+					$("#PopularRelatedDestinationsList").html("<p class='text-danger'>Error loading data.</p>");
+				}
+			});
+		}
+
+		function DeletePopularDestination(id) 
+		{
+
+			if (!confirm("Are you sure you want to delete this destination?")) return;
+
+			$.ajax({
+				url: "/Common/DeletePopularDestination",
+				type: "POST",
+				data: { id: id },
+				success: function (res) {
+
+					if (res.status === "success") 
+					{
+						alert(res.message);
+						PageSelected();
+					} 
+					else
+					{
+						alert(res.message);
+					}
+				},
+				error: function () {
+					alert("Something went wrong!");
+				}
+			});
+		}
+
+
+
+		function onMediaTypeChange()
+		{
+			let type = $("#MediaType").val(); // 1 = Image, 2 = Video
+
+			if (type == "1") 
+			{
+				$("#imageMediaSection").show();
+				$("#videoMediaSection").hide();
+			} 
+			else 
+			{
+				$("#imageMediaSection").hide();
+				$("#videoMediaSection").show();
+			}
+		}
+
+		function ResetPageForm() {
+
+			$("#PageType").val("0");
+			$("#PageName").val("");
+			$("#PageSlug").val("");
+			$("#footerHeading").val("true");
+			$("#PageStatus").val("true");
+			$("#PageId").val("0");
+			$("#save").text("Create Page+");
+			$("#statusSection").hide();
+			$("#DataSection").hide();
+		}
+
+	</script>
+
+}
+

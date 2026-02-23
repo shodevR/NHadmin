@@ -1,0 +1,140 @@
+﻿@model IEnumerable<dynamic>
+
+@{
+    ViewBag.Title = "User Booking Details";
+}
+<style>
+    h2 {
+        font-size: 24px;
+        margin-bottom: 20px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    table.table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        background-color: #fff;
+    }
+
+    table thead {
+        background-color: #000c55;
+        color: #f5f5f5;
+        text-align: center;
+    }
+
+    .table > thead > tr > th {
+        border-bottom: 1px solid #E6E8EB;
+        color: #f5f5f5;
+
+    }
+        table thead th {
+            padding: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            color: #f5f5f5;
+        }
+
+    table tbody td {
+        padding: 10px;
+        vertical-align: middle;
+        text-align: center;
+        color: #333;
+        border-color: #dee2e6;
+    }
+
+    table tbody tr:nth-child(even) {
+        background-color: #f8f9fa;
+    }
+
+    table tbody tr:hover {
+        background-color: #e9f1ff;
+    }
+
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: #f4f4f4;
+    }
+
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid #dee2e6;
+    }
+
+    .table td,
+    .table th {
+        white-space: nowrap;
+    }
+
+    div[style*="overflow-x:auto"] {
+        box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        padding: 10px;
+        border-radius: 6px;
+        background: #fdfdfd;
+    }
+</style>
+<div class="row">
+    <div class="col-md-3 text-start"><h2>User Booking Details</h2></div>
+    <div class="col-md-3 text-start">
+        <button onclick="window.location.href='/Common/UserDetails'" type="button" class="btn btn-primary">Back To User Details</button>
+    </div>
+
+</div>
+
+
+
+<div style="overflow-x:auto;">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>BookingDetails</th>
+                <th>ModuleType</th>
+                <th>ServiceId</th>
+                <th>ServiceName</th>
+                <th>OptionId</th>
+                <th>OptionName</th>
+                <th>OptionAdultPrice</th>
+                <th>OptionChildPrice</th>
+                <th>FinalOptionAdultPrice</th>
+                <th>FinalOptionChildPrice</th>
+                <th>FinalOptionPrice</th>
+                <th>FinalPrice</th>
+                <th>NoOfAdult</th>
+                <th>NoOfChild</th>
+                <th>TravelDate</th>
+                <th>Status</th>
+                <th>CreatedDate</th>
+                <th>Cart</th>
+                <th>Tax</th>
+                <th>Discount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.BookingDetailsId</td>
+                    <td>@item.ModuleType</td>
+                    <td>@item.ServiceId</td>
+                    <td>@item.ServiceName</td>
+                    <td>@item.OptionId</td>
+                    <td>@item.OptionName</td>
+                    <td>@item.OptionAdultPrice</td>
+                    <td>@item.OptionChildPrice</td>
+                    <td>@item.FinalOptionAdultPrice</td>
+                    <td>@item.FinalOptionChildPrice</td>
+                    <td>@item.FinalOptionPrice</td>
+                    <td>@item.FinalPrice</td>
+                    <td>@item.NoOfAdult</td>
+                    <td>@item.NoOfChild</td>
+                    <td>@(item.TravelDate?.ToString("yyyy-MM-dd"))</td>
+                    <td>@item.BookingStatus</td>
+                    <td>@(item.CreatedDate?.ToString("yyyy-MM-dd HH:mm"))</td>
+                    <td>@item.CartId</td>
+                    <td>@item.Tax</td>
+                    <td>@item.Discount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

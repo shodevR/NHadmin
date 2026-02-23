@@ -1,0 +1,206 @@
+﻿@model HotelReview
+
+<h2>@(Model.ReviewId == 0 ? "Create Hotel Review" : "Edit Hotel Review")</h2>
+
+<form asp-action="CreateOrEditHotelReview" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="ReviewId" />
+
+    <div class="form-group">
+        <label class="control-label">Country</label>
+        <select id="countrySelect" class="form-control" asp-items="ViewBag.Countries"></select>
+    </div>
+
+    <div class="form-group">
+        <label class="control-label">City</label>
+        <select id="citySelect" class="form-control" asp-items="ViewBag.Cities"></select>
+    </div>
+
+    <div class="form-group" id="hotelSelectionGroup">
+        <label class="control-label">Hotel</label>
+        <select asp-for="Hid" id="hotelSelect" class="form-control" asp-items="ViewBag.Hotels"></select>
+    </div>
+
+
+    <div class="form-group">
+        <label>Profile Image</label>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <input type="file" name="userImage" id="userImageInput" class="form-control" style="width: 20%;" />
+            <div id="existingImageLink" style="@(string.IsNullOrEmpty(Model.UserImageUrl) ? "display:none;" : "")">
+                <a id="imageLink" href="@Model.UserImageUrl" target="_blank"></a>
+            </div>
+        </div>
+        <input type="hidden" name="ExistingUserImageUrl" value="@Model.UserImageUrl" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.UserImageUrl))
+    {
+        <div class="form-group">
+            <label>Existing Profile Image</label>
+            <div class="row">
+                <div class="col-md-3">
+                    <img src="@Model.UserImageUrl" alt="Profile Image" class="img-thumbnail" style="width: 100px; height: 100px;" />
+                </div>
+            </div>
+        </div>
+    }
+    <div class="form-group">
+        <label asp-for="UserName"></label>
+        <input asp-for="UserName" type="text" class="form-control" required />
+    </div>
+    <div class="form-group">
+        <label asp-for="Rating"></label>
+        <input asp-for="Rating" type="number" class="form-control" min="1" max="5" required />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="ReviewText"></label>
+        <textarea asp-for="ReviewText" class="form-control" required></textarea>
+    </div>
+
+    <div class="form-group">
+        <label>Review Images</label>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <input type="file" name="reviewImages" id="reviewImagesInput" class="form-control" style="width: 20%;" multiple />
+            <div id="existingReviewImagesLinks" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                @if (Model.ReviewImages != null && Model.ReviewImages.Count > 0)
+                {
+                    foreach (var imageUrl in Model.ReviewImages)
+                    {
+                        var fileName = System.IO.Path.GetFileName(imageUrl);
+                        <a href="@imageUrl" target="_blank" style="white-space: nowrap;">@fileName</a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model.ReviewImages != null && Model.ReviewImages.Count > 0)
+    {
+        <div class="form-group">
+            <label>Existing Review Images</label>
+            <div class="row">
+                @foreach (var imageUrl in Model.ReviewImages)
+                {
+                    <div class="col-md-3">
+                        <img src="@imageUrl" alt="Review Image" class="img-thumbnail" style="width: 100px; height: 100px;" />
+                        <!-- ✅ Hidden input to keep existing images on post -->
+                        <input type="hidden" name="ExistingReviewImages" value="@imageUrl" />
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="form-group">
+        <label asp-for="VisitedDate"></label>
+        <input asp-for="VisitedDate" type="date" class="form-control" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="HotelReviewList" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function() {
+        $('#countrySelect').change(function() {
+            var countryCode = $(this).val();
+            if (countryCode) {
+                $.get('@Url.Action("GetCities", "Hotel")', { countryCode: countryCode }, function(data) {
+                    $('#citySelect').empty();
+                    $('#citySelect').append('<option value="">Select City</option>');
+                    // Check if data is valid
+                        $.each(data, function(index, city) {
+                            // Make sure city is a string
+                            var cityName = String(city);
+                            if (cityName) {
+                                $('#citySelect').append($('<option>', {
+                                    value: cityName,
+                                    text: cityName
+                                }));
+                            }
+                        });
+                }).fail(function(xhr, status, error) {
+                    console.error("Error fetching cities:", error);
+                    $('#citySelect').empty().append('<option value="">Select City</option>');
+                });
+            } else {
+                $('#citySelect').empty().append('<option value="">Select City</option>');
+                $('#hotelSelectionGroup').hide();
+                $('#hotelSelect').empty().append('<option value="">Select Hotel</option>');
+            }
+        });
+
+        $('#citySelect').change(function() {
+            var city = $(this).val();
+            var countryCode = $('#countrySelect').val();
+
+            if (city && countryCode) {
+                $.get('@Url.Action("GetHotelsByCity", "Hotel")', {
+                    countryCode: countryCode,
+                    city: city
+                }, function(data) {
+                    $('#hotelSelect').empty();
+                    $('#hotelSelect').append('<option value="">Select Hotel</option>');
+                    $.each(data, function(index, hotel) {
+                        $('#hotelSelect').append($('<option>', {
+                            value: hotel.hid,
+                            text: hotel.name
+                        }));
+                    });
+                    $('#hotelSelectionGroup').show();
+
+                    // Set selected hotel if editing
+                    @if (Model.Hid > 0)
+                    {
+                                        <text>
+                                            $('#hotelSelect').val('@Model.Hid');
+                                        </text>
+                    }
+                });
+            } else {
+                $('#hotelSelectionGroup').hide();
+                $('#hotelSelect').empty().append('<option value="">Select Hotel</option>');
+            }
+        });
+
+            // Initialize existing image links
+            var imageUrl = "@Model.UserImageUrl";
+            if (imageUrl) {
+                var fileName = imageUrl.substring(imageUrl.lastIndexOf('/') + 1);
+                $('#imageLink').text(fileName);
+            }
+
+            // Image change handlers
+            $('#userImageInput').on('change', function () {
+                $('#existingImageLink').toggle(!$(this).val());
+            });
+
+            $('#reviewImagesInput').on('change', function () {
+                $('#existingReviewImagesLinks').toggle(!$(this).val());
+            });
+
+            // Form validation
+            $('form').submit(function (e) {
+                var isValid = true;
+                $('.form-control[required]').each(function () {
+                    if (!$(this).val()) {
+                        isValid = false;
+                        $(this).addClass('is-invalid');
+                    } else {
+                        $(this).removeClass('is-invalid');
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields.');
+                }
+            });
+        });
+    </script>
+}

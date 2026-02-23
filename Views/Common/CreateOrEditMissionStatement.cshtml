@@ -1,0 +1,135 @@
+﻿@using NHBackendMigration.Constant
+@model MissionStatement
+
+<h2>@(Model.Id == 0 ? "Create" : "Edit") Mission Statement</h2>
+
+<form asp-action="CreateOrEditMissionStatement" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label asp-for="Heading"></label>
+        <input asp-for="Heading" class="form-control" />
+        <span asp-validation-for="Heading" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label class="control-label">Country Origin</label>
+        <select name="CountryEnum" class="form-control" id="CountryEnum">
+            <option value="">Select Origin</option>
+            @foreach (var type in ViewBag.CountryEnum)
+            {
+                <option value="@type.Value" selected="@(Model?.CountryEnum == (CountryOriginEnum)Enum.Parse(typeof(CountryOriginEnum), type.Value) ? "selected" : null)">
+                    @type.Text
+                </option>
+            }
+        </select>
+    </div>
+    <div class="form-group">
+        <label class="control-label">Type</label>
+        <select asp-for="ReviewSectionType" class="form-control">
+            <option value="">Select Type</option>
+            @foreach (var type in ViewBag.ReviewSectionModule)
+            {
+                <option value="@type.Value" selected="@(Model?.ReviewSectionType == (ReviewSectionModule)Enum.Parse(typeof(ReviewSectionModule), type.Value) ? "selected" : null)">
+                    @type.Text
+                </option>
+            }
+        </select>
+    </div>    
+    <div class="form-group">
+        <label asp-for="Content"></label>
+        <textarea asp-for="Content" class="form-control ContentSummerNot"></textarea>
+        <span asp-validation-for="Content" class="text-danger"></span>
+    </div>
+    <div class="form-group">
+        <label asp-for="IsLandingStatemnt" class="control-label"></label>
+        <select asp-for="IsLandingStatemnt" class="form-control" id="IsLandingStatemnt">
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+        </select>
+    </div>
+
+
+
+    <button type="submit" class="btn btn-primary mt-2">Save</button>
+</form>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        var AllBanner = @Html.Raw(Json.Serialize(ViewBag.ReviewSectionModule));
+         let isSubmitting = false;
+        $("#CountryEnum").change(function () {
+            var selectedCountry = $(this).val();
+            var BannerDropdown = $("#ReviewSectionType");
+            BannerDropdown.empty();
+            BannerDropdown.append('<option value="">Select Banner</option>');
+
+            if (selectedCountry === "1") {
+                BannerDropdown.append('<option value="1">Holiday</option>');
+            } else {
+                $.each(AllBanner, function (index, country) {
+                    BannerDropdown.append(`<option value="${country.value}">${country.text}</option>`);
+                });
+            }
+        });
+
+        $('.ContentSummerNot').summernote({
+            height: 400,
+            placeholder: 'Add Content here...',
+            callbacks: {
+                onImageUpload: function (files) {
+                    for (let i = 0; i < files.length; i++) {
+                        uploadImageToBlob(files[i]);
+                    }
+                }
+            }
+        });
+        // Upload image to blob via backend
+        function uploadImageToBlob(file) {
+            let formData = new FormData();
+            formData.append("file", file);
+            $.ajax({
+                url: '/Common/UploadToCloud',
+                type: 'POST',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (result) 
+                {
+                    if (result.status && result.imageURLs)
+                    {
+                        const imgNode = $('<img>').attr('src', result.imageURLs)[0];
+                        $('.ContentSummerNot').summernote('insertNode', imgNode);
+                    } 
+                    else 
+                    {
+                        alert(result.message || "Image upload failed.");
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while uploading image.");
+                }
+            });
+        }
+
+
+
+        $("form").submit(function (e) {
+            if (isSubmitting) {
+                e.preventDefault();
+                return false;
+            }
+            var heading = $("input[name='Heading']").val().trim();
+            var country = $("#CountryEnum").val();
+            var type = $("#ReviewSectionType").val();
+            var content = $("textarea[name='Content']").val().trim();
+            var IsLandingStatemnt = $("#IsLandingStatemnt").val().trim();
+
+            if (!heading || !country || !type || !content) {
+                alert("All fields are required.");
+                e.preventDefault();
+            }
+             isSubmitting = true;
+            $(this).find("button[type='submit']").prop("disabled", true);
+        });
+    });
+</script>

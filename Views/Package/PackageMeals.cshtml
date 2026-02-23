@@ -1,0 +1,166 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Package Meals Types";
+}
+
+<style>
+    .table-sticky thead th {
+        position: sticky;
+        top: 0;
+        background: #090b53;
+        z-index: 10;
+        text-align:center;
+    }
+    td{
+        text-align:center;
+    }
+</style>
+<div class="row">
+    <div class="col-md-6">
+        <form id="packageMealsTypeForm">
+            <input type="hidden" id="PackageMealsTypeId" />
+            <div class="form-group">
+                <label for="PackageMealsTypeName">Package Meals Types Name</label>
+                <input type="text" class="form-control" id="PackageMealsTypeName" placeholder="Enter Package Meals Types Name" required autocomplete="off" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="reset" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 10%;">
+                Reset
+            </button>
+
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <br />
+        <div class="panel panel-white">
+            <div class="panel-heading clearfix">
+                <h4 class="panel-title">Package Meals Types List</h4>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table table-sticky">
+                        <thead>
+                            <tr>
+                                <th class="w5" style="color:white;">S.NO</th>
+                                <th class="w10" style="color:white;">Package Meals Types Name</th>
+                                <th class="w10" style="color:white;">Actions</th>
+
+                            </tr>
+                        </thead>
+                    </table>
+                    <div class="scroll_this">
+                        <table class="table" id="tableBodyData">
+                            <tbody>
+                                <tr><td colspan="3" style="font-size: 18px;font-weight: 800;" class="text-center">No package Meals Types found...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+               let isSubmitting = false;
+
+        $(document).ready(function () {
+            loadPackageMealsType(); 
+            $("#packageMealsTypeForm").submit(function (e) {
+                e.preventDefault();
+
+                if (isSubmitting) return;
+                isSubmitting = true;
+
+                var packageMealId = $("#PackageMealsTypeId").val();
+                var packageMealName = ($("#PackageMealsTypeName").val()).trim();
+
+                if (packageMealName == '') {
+                    alert('Package Meals Types Name cannot be empty!');
+                    isSubmitting = false;
+                    return;
+                }
+
+                $.ajax({
+                    url: "/Package/SaveMealsTypes",
+                    type: "POST",
+                    data: {
+                        PackageMealId: packageMealId,
+                        PackageMealName: packageMealName
+                    },
+                    success: function (response) {
+                        if (response.status === "success") {
+                            alert(response.message);
+                            loadPackageMealsType();
+                            resetForm();
+                        } else {
+                            alert(response.message);
+                        }
+                        isSubmitting = false; 
+                    },
+                    error: function () {
+                        alert("Something went wrong while saving the data.");
+                        isSubmitting = false;
+                    }
+                });
+            });
+        });
+
+
+        // Load CancellationPolicy
+        function loadPackageMealsType() {
+            $.ajax({
+                url: "/Package/GetMealsTypes",
+                type: "GET",
+                success: function (data)
+                {
+                    var tbody = $("#tableBodyData tbody");
+                    tbody.empty(); // Clear existing rows
+                    if (data.length > 0) {
+                        $.each(data, function (index, item) {
+                            var row = `<tr>
+                                <td class="w5" >${index + 1}</td>
+                                <td class="w10">${item.packageMealName}</td>
+                                <td class="w10">
+                                    <button class="btn btn-sm btn-warning" onclick="editAccommodationTypes(${item.packageMealId})">Edit</button>
+                                </td>
+                                        </tr>`;
+                            tbody.append(row);
+                        });
+                    }
+                    else
+                    {
+                        tbody.append(`<tr><td colspan="3" style="font-size: 18px;font-weight: 800;" class="text-center">No package Transfer Types found...</td></tr>`);
+                    }
+                }
+            });
+        }
+
+        // Edit Package Type
+        function editAccommodationTypes(id) {
+            $.ajax({
+                url: "/Package/GetMealsTypesById?id=" + id,
+                type: "GET",
+                success: function (data)
+                {
+                    $("#PackageMealsTypeId").val(data.packageMealId);
+                    $("#PackageMealsTypeName").val(data.packageMealName);
+                    // Scroll to top smoothly
+                    $("html, body").animate({ scrollTop: 0 }, "slow");
+                }
+            });
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#PackageMealsTypeId").val("");
+            $("#PackageMealsTypeName").val("");
+        }
+    </script>
+}

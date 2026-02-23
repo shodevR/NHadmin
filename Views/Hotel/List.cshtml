@@ -1,0 +1,65 @@
+﻿@model IEnumerable<CityHotelViewModel>
+
+<h2>Saved Hotels</h2>
+<a asp-action="Create" class="btn btn-primary">Add New</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Country</th>
+            <th>Type</th>
+            <th>City</th>
+            <th>Average Price</th>
+            <th>Image</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.CountryCode</td>
+                <td>@item.Kind</td>
+                <td>@item.CityName</td>
+                <td>@item.AvgPrice</td>
+                <td>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        @if (!string.IsNullOrEmpty(item.CityImage))
+                        {
+                            <div style="text-align: center;">
+                                <img src="@item.CityImage" alt="@item.CityName" style="max-height:50px; border:1px solid #ddd; border-radius:5px;" />
+                                <div style="font-size: 11px; color: #555;">Desktop</div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="font-size: 11px; color: #999;">No Desktop</div>
+                        }
+                        @if (!string.IsNullOrEmpty(item.MobileImage))
+                        {
+                            <div style="text-align: center;">
+                                <img src="@item.MobileImage" alt="@item.CityName" style="max-height:50px; border:1px solid #ddd; border-radius:5px;" />
+                                <div style="font-size: 11px; color: #555;">Mobile</div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="font-size: 11px; color: #999;">No Mobile</div>
+                        }
+                    </div>
+                </td>
+                <td>
+                    <a asp-action="Create" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Edit</a>
+                    <form asp-action="Delete" method="post" style="display:inline;">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-danger btn-sm"
+                                onclick="return confirm('Are you sure you want to delete this item?')">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+

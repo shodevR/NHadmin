@@ -1,0 +1,269 @@
+﻿@using NHBackendMigration.Models
+@model IEnumerable<SmartActivityType>
+
+@{
+    ViewData["Title"] = "Smart Search - Types";
+}
+
+<style>
+    .smart-nav a {
+        padding: 10px 20px;
+        display: inline-block;
+        font-weight: 600;
+        border: 1px solid #ccc;
+        margin-right: 4px;
+        background: #f0f0f0;
+        text-decoration: none;
+        color: #000;
+    }
+
+        .smart-nav a.active {
+            background: #007bff;
+            color: #fff;
+        }
+
+    #typePopup {
+        display: none;
+        position: fixed;
+        top: 5%;
+       
+        width: 40%;
+        background: #fff;
+        padding: 20px;
+        border: 2px solid #000;
+        z-index: 9999;
+    }
+
+    #overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgb(0,0,0,0.5);
+        z-index: 9998;
+    }
+    .popup-modal {
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: #fff;
+    border-radius: 10px;
+    animation: fadeIn 0.2s ease-in-out;
+    display: none;
+    box-shadow: 0 0 20px rgba(0,0,0,.25);
+}
+
+.popup-modal.popup-small {
+    width: 350px;
+    max-width: 95%;
+}
+
+#overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,.6);
+    z-index: 9990;
+    display: none;
+}
+
+@@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+</style>
+
+
+<div class="smart-nav mb-3 hide">
+    <a href="/Activities/Type" class="active">Types</a>
+    <a href="/Activities/Group">Groups</a>
+    <a href="/Activities/Experience">Experience</a>
+    <a href="/Activities/AddOns">AddOns</a>
+</div>
+
+
+<button class="btn btn-primary" onclick="openPopup(0)">+ Add Type</button>
+
+<table class="table table-bordered table-striped" border="1" cellpadding="8" width="100%">
+    <thead>
+        <tr>
+            <th width="40">ID</th>
+            <th>Name</th>
+            <th width="150">Web Image</th>
+            <th width="150">Mobile Image</th>
+            <th width="100">Status</th>
+            <th width="200">Actions</th>
+        </tr>
+    </thead>
+    <tbody id="typeTable">
+        @foreach (var x in Model)
+        {
+            <tr data-id="@x.Id">
+                <td>@x.Id</td>
+                <td>@x.Name</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(x.WebImage))
+                    {
+                        <img src="@x.WebImage" width="70" height="40" style="object-fit:cover;border:1px solid #ccc;" />
+                    }
+                    else
+                    {
+                        <span>No Image</span>
+                    }
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(x.MobileImage))
+                    {
+                        <img src="@x.MobileImage" width="70" height="40" style="object-fit:cover;border:1px solid #ccc;" />
+                    }
+                    else
+                    {
+                        <span>No Image</span>
+                    }
+                </td>
+                <td>
+                    <span class="status">@((x.IsActive) ? "Active" : "Inactive")</span>
+                </td>
+                <td>
+                    <button class="btn btn-warning btn-sm editBtn" onclick="openPopup(@x.Id)">Edit</button>
+                    <button class="btn btn-sm @(x.IsActive ? "btn-success" : "btn-secondary")" onclick="toggleStatus(@x.Id)">@(x.IsActive ? "Active" : "Inactive")</button>
+                    <button class="btn btn-danger btn-sm deleteBtn" onclick="deleteType(@x.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+
+<div id="overlay"></div>
+
+<div id="typePopup" class="popup-modal card shadow">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 id="popupTitle" class="m-0">Add/Edit Type</h5>
+        <button type="button" class="btn-close" onclick="closePopup()"></button>
+    </div>
+
+    <div class="card-body">
+        <input type="hidden" id="Type_Id" />
+
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" id="Type_Name" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Alt Text</label>
+            <input type="text" id="Type_AltText" class="form-control" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" id="Type_IsActive" checked />
+            <label class="form-check-label">Active</label>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Web Image</label>
+            <input type="file" id="WebImageFile" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Mobile Image</label>
+            <input type="file" id="MobileImageFile" class="form-control" />
+        </div>
+    </div>
+
+    <div class="card-footer text-end">
+        <button class="btn btn-danger me-2" onclick="closePopup()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveType()">Save</button>
+    </div>
+</div>
+
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+
+    function openPopup(id) {
+        resetForm();
+
+        if (id > 0) {
+            $.get("/Activities/GetTypeById?id=" + id, function (res) {
+                $("#Type_Id").val(res.id);
+                $("#Type_Name").val(res.name);
+                $("#Type_AltText").val(res.altText);
+                $("#Type_IsActive").prop("checked", res.isActive);
+            });
+        }
+
+        $("#overlay").show();
+        $("#typePopup").show();
+    }
+
+    function closePopup() {
+        $("#overlay").hide();
+        $("#typePopup").hide();
+    }
+
+    function resetForm() {
+        $("#Type_Id").val(0);
+        $("#Type_Name").val("");
+        $("#Type_AltText").val("");
+        $("#Type_IsActive").prop("checked", true);
+        $("#WebImageFile").val("");
+        $("#MobileImageFile").val("");
+    }
+
+    function saveType() {
+        let formData = new FormData();
+        formData.append("Id", $("#Type_Id").val());
+        formData.append("Name", $("#Type_Name").val());
+        formData.append("AltText", $("#Type_AltText").val());
+        formData.append("IsActive", $("#Type_IsActive").is(":checked"));
+
+        let wFile = $("#WebImageFile")[0].files[0];
+        let mFile = $("#MobileImageFile")[0].files[0];
+        if (wFile) formData.append("WebImageFile", wFile);
+        if (mFile) formData.append("MobileImageFile", mFile);
+
+        $.ajax({
+            url: "/Activities/SaveType",
+            type: "POST",
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (res) {
+                if (res.status.includes("Success")) {
+                    location.reload();
+                } else {
+                    alert(res.message);
+                }
+            }
+        });
+    }
+
+    function toggleStatus(id) {
+        $.post("/Activities/Toggle", { id: id, mode: "type" }, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            }
+        });
+    }
+
+    function deleteType(id) {
+        if (!confirm("Delete this item?")) return;
+        $.post("/Activities/Delete", { id: id, mode: "type" }, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            }
+        });
+    }
+
+</script>

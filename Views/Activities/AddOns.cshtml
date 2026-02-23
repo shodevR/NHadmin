@@ -1,0 +1,214 @@
+﻿@using NHBackendMigration.Models
+@model IEnumerable<SmartActivityAddOn>
+
+@{
+    ViewData["Title"] = "Smart Search - AddOns";
+}
+
+<style>
+    .smart-nav a {
+        padding: 10px 20px;
+        display: inline-block;
+        font-weight: 600;
+        border: 1px solid #ccc;
+        margin-right: 4px;
+        background: #f0f0f0;
+        text-decoration: none;
+        color: #000;
+    }
+
+        .smart-nav a.active {
+            background: #007bff;
+            color: #fff;
+        }
+
+    #addonPopup {
+        display: none;
+        position: fixed;
+        top: 5%;
+        
+        width: 40%;
+        background: #fff;
+        padding: 20px;
+        border: 2px solid #000;
+        z-index: 9999;
+    }
+
+    #overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 9998;
+    }
+    .popup-modal {
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: #fff;
+    border-radius: 10px;
+    animation: fadeIn 0.2s ease-in-out;
+    display: none;
+    box-shadow: 0 0 20px rgba(0,0,0,.25);
+}
+
+.popup-modal.popup-small {
+    width: 350px;
+    max-width: 95%;
+}
+
+#overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,.6);
+    z-index: 9990;
+    display: none;
+}
+
+@@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+</style>
+
+
+<div class="smart-nav mb-3">
+    <a href="/Activities/Type">Types</a>
+    <a href="/Activities/Group">Groups</a>
+    <a href="/Activities/Experience">Experience</a>
+    <a href="/Activities/AddOns" class="active">AddOns</a>
+</div>
+
+
+<button class="btn btn-primary" onclick="openAddOnPopup(0)">+ Add AddOn</button>
+
+<table class="table table-bordered table-striped" border="1" cellpadding="8" width="100%">
+    <thead>
+        <tr>
+            <th width="40">ID</th>
+            <th>Name</th>
+            <th width="80">Status</th>
+            <th width="200">Actions</th>
+        </tr>
+    </thead>
+    <tbody id="addonTable">
+        @foreach (var x in Model)
+        {
+            <tr data-id="@x.Id">
+                <td>@x.Id</td>
+                <td>@x.Name</td>
+               
+                <td>
+                    <span class="status">@((x.IsActive) ? "Active" : "Inactive")</span>
+                </td>
+                <td>
+                    <button class="btn btn-warning btn-sm editBtn" onclick="openAddOnPopup(@x.Id)">Edit</button>
+                    <button class="btn btn-sm @(x.IsActive ? "btn-success" : "btn-secondary")" onclick="toggleAddOn(@x.Id)">@(x.IsActive ? "Active" : "Inactive")</button>
+                    <button class="btn btn-danger btn-sm deleteBtn" onclick="deleteAddOn(@x.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<div id="overlay"></div>
+<div id="addonPopup" class="popup-modal popup-small card shadow">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="m-0">Add/Edit AddOn</h5>
+        <button type="button" class="btn-close" onclick="closeAddOnPopup()"></button>
+    </div>
+
+    <div class="card-body">
+        <input type="hidden" id="AddOn_Id" />
+
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" id="AddOn_Name" class="form-control" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" id="AddOn_IsActive" class="form-check-input" checked />
+            <label class="form-check-label">Active</label>
+        </div>
+    </div>
+
+    <div class="card-footer text-end">
+        <button class="btn btn-danger me-2" onclick="closeAddOnPopup()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveAddOn()">Save</button>
+    </div>
+</div>
+
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+
+    function openAddOnPopup(id) {
+        resetAddOnForm();
+
+        if (id > 0) {
+            $.get("/Activities/GetAddOnById?id=" + id, function (res) {
+                $("#AddOn_Id").val(res.id);
+                $("#AddOn_Name").val(res.name);
+                $("#AddOn_IsActive").prop("checked", res.isActive);
+            });
+        }
+
+        $("#overlay").show();
+        $("#addonPopup").show();
+    }
+
+    function closeAddOnPopup() {
+        $("#overlay").hide();
+        $("#addonPopup").hide();
+    }
+
+    function resetAddOnForm() {
+        $("#AddOn_Id").val(0);
+        $("#AddOn_Name").val("");
+        $("#AddOn_IsActive").prop("checked", true);
+    }
+
+    function saveAddOn() {
+        let form = {
+            Id: $("#AddOn_Id").val(),
+            Name: $("#AddOn_Name").val(),
+            IsActive: $("#AddOn_IsActive").is(":checked")
+        };
+
+        $.post("/Activities/SaveAddOn", form, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            } else alert(res.message);
+        });
+    }
+
+    function toggleAddOn(id) {
+        $.post("/Activities/Toggle", { id: id, mode: "addon" }, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            }
+        });
+    }
+
+    function deleteAddOn(id) {
+        if (!confirm("Delete this AddOn?")) return;
+
+        $.post("/Activities/Delete", { id: id, mode: "addon" }, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            }
+        });
+    }
+
+</script>

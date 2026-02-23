@@ -1,0 +1,268 @@
+﻿@using NHBackendMigration.Models
+@model IEnumerable<SmartActivityGroup>
+
+@{
+    ViewData["Title"] = "Smart Search - Groups";
+}
+
+<style>
+    .smart-nav a {
+        padding: 10px 20px;
+        display: inline-block;
+        font-weight: 600;
+        border: 1px solid #ccc;
+        margin-right: 4px;
+        background: #f0f0f0;
+        text-decoration: none;
+        color: #000;
+    }
+
+        .smart-nav a.active {
+            background: #007bff;
+            color: #fff;
+        }
+
+    #groupPopup {
+        display: none;
+        position: fixed;
+        top: 5%;
+        
+        width: 40%;
+        background: #fff;
+        padding: 20px;
+        border: 2px solid #000;
+        z-index: 9999;
+    }
+
+    #overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgb(0,0,0,0.5);
+        z-index: 9998;
+    }
+    .popup-modal {
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: #fff;
+    border-radius: 10px;
+    animation: fadeIn 0.2s ease-in-out;
+    display: none;
+    box-shadow: 0 0 20px rgba(0,0,0,.25);
+}
+
+.popup-modal.popup-small {
+    width: 350px;
+    max-width: 95%;
+}
+
+#overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,.6);
+    z-index: 9990;
+    display: none;
+}
+
+@@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+</style>
+
+
+<div class="smart-nav mb-3">
+    <a href="/Activities/Type">Types</a>
+    <a href="/Activities/Group" class="active">Groups</a>
+    <a href="/Activities/Experience">Experience</a>
+    <a href="/Activities/AddOns">AddOns</a>
+</div>
+
+
+<button class="btn btn-primary" onclick="openGroupPopup(0)">+ Add Group</button>
+
+<table class="table table-bordered table-striped" border="1" cellpadding="8" width="100%">
+    <thead>
+        <tr>
+            <th width="40">ID</th>
+            <th>Name</th>
+            <th width="150">Web Image</th>
+            <th width="150">Mobile Image</th>
+            <th width="100">Status</th>
+            <th width="200">Actions</th>
+        </tr>
+    </thead>
+    <tbody id="groupTable">
+        @foreach (var x in Model)
+        {
+            <tr data-id="@x.Id">
+                <td>@x.Id</td>
+                <td>@x.Name</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(x.WebImage))
+                    {
+                        <img src="@x.WebImage" width="70" height="40" style="object-fit:cover;border:1px solid #ccc;" />
+                    }
+                    else
+                    {
+                        <span>No Image</span>
+                    }
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(x.MobileImage))
+                    {
+                        <img src="@x.MobileImage" width="70" height="40" style="object-fit:cover;border:1px solid #ccc;" />
+                    }
+                    else
+                    {
+                        <span>No Image</span>
+                    }
+                </td>
+               
+                <td>
+                    <span class="status">@((x.IsActive) ? "Active" : "Inactive")</span>
+                </td>
+                <td>
+                    <button class="btn btn-warning btn-sm editBtn" onclick="openGroupPopup(@x.Id)">Edit</button>
+                    <button class="btn btn-sm @(x.IsActive ? "btn-success" : "btn-secondary")" onclick="toggleGroup(@x.Id)">@(x.IsActive ? "Active" : "Inactive")</button>
+                    <button class="btn btn-danger btn-sm deleteBtn" onclick="deleteGroup(@x.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<div id="overlay"></div>
+
+<div id="groupPopup" class="popup-modal card shadow">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 id="popupTitle" class="m-0">Add/Edit Group</h5>
+        <button type="button" class="btn-close" onclick="closeGroupPopup()"></button>
+    </div>
+
+    <div class="card-body">
+        <input type="hidden" id="Group_Id" />
+
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" id="Group_Name" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Alt Text</label>
+            <input type="text" id="Group_AltText" class="form-control" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" id="Group_IsActive" class="form-check-input" checked />
+            <label class="form-check-label">Active</label>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Web Image</label>
+            <input type="file" id="Group_WebImageFile" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Mobile Image</label>
+            <input type="file" id="Group_MobileImageFile" class="form-control" />
+        </div>
+    </div>
+
+    <div class="card-footer text-end">
+        <button class="btn btn-danger me-2" onclick="closeGroupPopup()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveGroup()">Save</button>
+    </div>
+</div>
+
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+
+    function openGroupPopup(id) {
+        resetGroupForm();
+
+        if (id > 0) {
+            $.get("/Activities/GetGroupById?id=" + id, function (res) {
+                $("#Group_Id").val(res.id);
+                $("#Group_Name").val(res.name);
+                $("#Group_AltText").val(res.altText);
+                $("#Group_IsActive").prop("checked", res.isActive);
+            });
+        }
+
+        $("#overlay").show();
+        $("#groupPopup").show();
+    }
+
+    function closeGroupPopup() {
+        $("#overlay").hide();
+        $("#groupPopup").hide();
+    }
+
+    function resetGroupForm() {
+        $("#Group_Id").val(0);
+        $("#Group_Name").val("");
+        $("#Group_AltText").val("");
+        $("#Group_IsActive").prop("checked", true);
+        $("#Group_WebImageFile").val("");
+        $("#Group_MobileImageFile").val("");
+    }
+
+    function saveGroup() {
+        let formData = new FormData();
+        formData.append("Id", $("#Group_Id").val());
+        formData.append("Name", $("#Group_Name").val());
+        formData.append("AltText", $("#Group_AltText").val());
+        formData.append("IsActive", $("#Group_IsActive").is(":checked"));
+
+        let wFile = $("#Group_WebImageFile")[0].files[0];
+        let mFile = $("#Group_MobileImageFile")[0].files[0];
+
+        if (wFile) formData.append("WebImageFile", wFile);
+        if (mFile) formData.append("MobileImageFile", mFile);
+
+        $.ajax({
+            url: "/Activities/SaveGroup",
+            type: "POST",
+            data: formData,
+            contentType: false,
+            processData: false
+        }).done(function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            } else alert(res.message);
+        });
+    }
+
+    function toggleGroup(id) {
+        $.post("/Activities/Toggle", { id: id, mode: "group" }, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            }
+        });
+    }
+
+    function deleteGroup(id) {
+        if (!confirm("Delete this group?")) return;
+
+        $.post("/Activities/Delete", { id: id, mode: "group" }, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            }
+        });
+    }
+
+</script>

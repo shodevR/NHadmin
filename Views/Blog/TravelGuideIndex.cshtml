@@ -1,0 +1,336 @@
+﻿@using NHBackendMigration.Constant
+@{
+	ViewBag.Title = "Travel Guide List";
+}
+<style>
+	.panel {
+		padding: 12px;
+		padding-top: 5px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 15px;
+	}
+</style>
+
+<div class="page-title">
+	<div class="btnAndTitle">
+		<h3 class="breadcrumb-header">@ViewBag.Title</h3>
+		<a class="btn btn-primary" href="/Blog/TravelGuideCreate" target="_blank">Create Travel Guide+</a>
+
+	</div>
+
+</div>
+<div id="main-wrapper">
+	<div class="row">
+		<div class="col-md-3">
+			<label>Search Text</label>
+			<input type="text" class="form-control" name="SearchText" id="SearchText" autocomplete="off" />
+		</div>
+		<div class="col-md-3">
+			<label>Country Origin</label>
+			<select class="form-control" id="CountryOrigin" name="CountryOrigin">
+				<option value="0">All Country Origin</option>
+				<option value="@((int)CountryOriginEnum.India)">@CountryOriginEnum.India.ToString()</option>
+				<option value="@((int)CountryOriginEnum.UAE)">@CountryOriginEnum.UAE.ToString()</option>
+			</select>
+		</div>
+		<div class="col-md-3">
+			<label class="control-label">Country</label>
+
+			<select class="form-control" id="CountryId" name="CountryId" onchange="GetCityList()">
+				<option value="0">-- Select Country --</option>
+				@if (ViewBag.CountryList != null)
+				{
+					foreach (var cn in ViewBag.CountryList)
+					{
+						<option value="@cn.ID">
+							@cn.Name
+						</option>
+					}
+				}
+			</select>
+		</div>
+
+		<div class="col-md-3">
+
+			<div class="form-group">
+				<label>City</label>
+				<select class="form-control" id="CityId">
+				</select>
+			</div>
+		</div>
+
+		<div class="col-md-3">
+			<label>Published</label>
+			<select class="form-control" id="IsPublish">
+				<option value="2">All</option>
+				<option value="1">Published</option>
+				<option value="0">Drafted</option>
+			</select>
+		</div>
+		<div class="col-md-12">
+			<div class="col-md-1">
+				<br />
+				<button class="btn btn-primary" style="margin-top: 4px;" onclick="Search()" type="submit">
+					Search
+				</button>
+			</div>
+			<div class="col-md-1">
+				<br />
+				<button class="btn btn-primary" style="margin-top: 4px;" onclick="ExportTravelGuide()">
+					Export
+				</button>
+			</div>
+			<div class="col-md-2">
+				<br />
+				<label><b>Total Blog: </b></label>
+				<label id="lblTotalTravelGuide" name="lblTotalTravelGuide" style="color:red; font-weight:bold"></label>
+			</div>
+		</div>
+		<div class="col-md-12">
+			<div class="panel panel-white">
+				<div class="panel-body">
+					<div class="table-responsive">
+						<table class="table">
+							<thead>
+								<tr>
+									<th class="w5">S.NO</th>
+									<th class="w20">Title</th>
+									<th class="w10">Slug</th>
+									<th class="w10">Country Origin</th>
+									<th class="w15">Country</th>
+									<th class="w15">City</th>
+									<th class="w10">Published</th>
+									<th class="w10">Status</th>
+									<th class="w5">Actions</th>
+								</tr>
+							</thead>
+						</table>
+						<div class="scroll_this">
+							<table class="table" id="tableBodyData">
+								<tbody>
+									<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">Please select data from filter...</td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div><!-- Row -->
+</div>
+
+@section scripts {
+	<script>
+
+		$(document).ready(function () {
+			Search();
+		});
+
+		function Search() {
+			var CountryId = parseInt($("#CountryId").val(), 10) || 0;
+			var StateId = parseInt($("#StateId").val(), 10) || 0;
+			var CityId = parseInt($("#CityId").val(), 10) || 0;
+			var isPublish = parseInt($("#IsPublish").val(), 10) || 0;
+			var countryOrigin = parseInt($("#CountryOrigin").val(), 10) || 0;
+			var searchText = $("#SearchText").val().trim();
+
+			$.ajax({
+				url: "/Blog/GetTravelGuideList",
+				type: "GET",
+				data: {
+					CountryId: CountryId,
+					StateId: StateId,
+					CityId: CityId,
+					IsPublish: isPublish,
+					SearchText: searchText,
+					countryOrigin: countryOrigin
+				},
+				dataType: "json",
+				success: function (data) {
+					$("#lblTotalTravelGuide").text(data.length);
+					var tbody = $("#tableBodyData tbody");
+					tbody.empty(); // Clear existing rows
+
+					if (data.length > 0) {
+						$.each(data, function (index, travelGuide) {
+							var row = `<tr>
+										   <td class="w5" >${index + 1}</td>
+										   <td class="w20">${travelGuide.title}</td>
+										   <td class="w10">${travelGuide.slug}</td>
+										   <td class="w10">${travelGuide.countryOrigin}</td>
+										   <td class="w15">${travelGuide.country}</td>
+										   <td class="w15">${travelGuide.city}</td>
+										   <td class="w10">${travelGuide.isPublished}</td>
+										   <td id="cBtn${travelGuide.travelGuideId}" class="w10">
+												<button class="${travelGuide.statusFlag === false ? 'btn btn-danger' : 'btn btn-success'}"
+													  onclick="changeStatus(${travelGuide.travelGuideId}, ${travelGuide.statusFlag})">
+													${travelGuide.statusFlag === false ? 'In-Active' : 'Active'}
+												</button></td>
+										   <td class="w5">
+											   <a target="_blank" href="/Blog/TravelGuideCreate?TravelGuideId=${travelGuide.travelGuideId}">
+											   <i class="fa fa-edit editBtn btn btn-sm btn-warning"></i>
+											</a>
+										  </td>
+									  </tr>`;
+							tbody.append(row);
+						});
+					}
+					else {
+						tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No Travel Guide found...</td></tr>`);
+					}
+				},
+				error: function (error) {
+					console.log("Error fetching Travel Guides:", error);
+				}
+			});
+
+		}
+		// Reset Form
+		function changeStatus(TravelGuideId, newStatus) {
+			// Convert string status to boolean
+			const msg = `Are you sure you want to ${newStatus ? 'Deactivate' : 'Activate'} this Travel Guide?`;
+			newStatus = newStatus === true ? false : true;
+
+			if (!confirm(msg)) {
+				return;
+			}
+
+			$.ajax({
+				url: '/Blog/UpdateTravelGuideStatus',
+				type: 'POST',
+				data: { TravelGuideId: TravelGuideId, NewStatus: newStatus },
+				success: function (response) {
+					alert(response.message);
+					if (response.status.toLowerCase() === "success") {
+						updateStatusInDOM(TravelGuideId, newStatus);
+					}
+				},
+				error: function () {
+					alert('An error occurred while updating the Travel Guide comment status.');
+				}
+			});
+		}
+
+		function updateStatusInDOM(TravelGuideId, newStatus) {
+			const statusElement = document.getElementById(`cBtn${TravelGuideId}`);
+
+
+			statusElement.innerHTML = `<button class="${newStatus === false ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${TravelGuideId}, ${newStatus})">           ${newStatus === false ? 'In-Active' : 'Active'}</button>`;
+		}
+
+
+		function GetCityList(id) {
+			var CountryId = { CountryId: $("#CountryId").val() };
+			$.ajax({
+				type: "POST",
+				url: '@Url.Action("GetCityList", "Home")',
+				dataType: "json",
+				data: CountryId,
+				cache: false,
+				success: function (data) {
+					debugger;
+
+					var s = '<option value="0">Please Select a City</option>';
+					for (var i = 0; i < data.length; i++) {
+						s += '<option value="' + data[i].id + '">' + data[i].name + '</option>';
+					}
+					$("#CityId").html(s);
+				}
+			});
+
+		}
+
+		 function ExportTravelGuide()
+		{
+			var CountryId = parseInt($("#CountryId").val(), 10) || 0;
+			var StateId = parseInt($("#StateId").val(), 10) || 0;
+			var CityId = parseInt($("#CityId").val(), 10) || 0;
+			var isPublish = parseInt($("#IsPublish").val(), 10) || 0;
+			var searchText = $("#SearchText").val().trim();
+			var countryOrigin = parseInt($("#CountryOrigin").val(), 10) || 0;
+
+			// console.log(data);
+
+			try
+			{
+				$.ajax({
+					url: "/Blog/ExportTravelGuide",
+					type: 'POST',
+					data: {
+								CountryId: CountryId,
+								StateId: StateId,
+								CityId: CityId,
+								IsPublish: isPublish,
+								SearchText: searchText,
+								countryOrigin: countryOrigin
+						  },
+					xhrFields: {
+						responseType: 'blob'
+					},
+					success: function (data, status, xhr) {
+						debugger
+						var blob = new Blob([data], {
+							type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+						});
+
+						var downloadUrl = URL.createObjectURL(blob);
+						var a = document.createElement("a");
+						a.href = downloadUrl;
+
+						var filename = "TravelGuideList.xlsx";
+						var disposition = xhr.getResponseHeader('Content-Disposition');
+						// if (disposition && disposition.indexOf('filename=') !== -1) {
+						// 	filename = disposition.split('filename=')[1].replace(/['"]/g, "");
+						// }
+
+						a.download = filename;
+						document.body.appendChild(a);
+						a.click();
+						a.remove();
+
+						// ✅ Hide modal after download starts
+						//$('#ExportBookings').modal('hide');
+					},
+					error: function () {
+						alert("Failed to export. Please try again.");
+					}
+				});
+
+				// if (!response.ok) {
+				//     throw new Error('Network response was not ok');
+				// }
+
+				// const result = await response.json();
+
+				// // Handle empty response
+				// if (!result.staycations || result.staycations.length === 0) {
+
+				//     return { staycations: [], totalPage: 1 };
+				// }
+
+				// // console.log('Staycations:', result.Staycations);
+				// // console.log('Total Page:', result.totalPage);
+				// return result;
+			}
+			catch (error) {
+				console.error('Error fetching Travel Guide list:', error);
+				return { staycations: [], totalPage: 0 }; // Return empty list to prevent crashes
+			}
+		}
+	</script>
+}

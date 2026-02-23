@@ -1,0 +1,464 @@
+﻿@model List<DbHotels>
+@{
+    ViewData["Title"] = "Hotel List";
+    int totalPages = ViewBag.TotalPages;
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<style>
+    td.address-cell {
+        white-space: normal;
+        word-break: break-word;
+        max-width: 250px;
+    }
+
+    /* Freeze hotel id, name, address */
+    .freeze-col {
+        position: sticky;
+        left: 0;
+        background: #fff;
+        z-index: 2;
+    }
+
+    .freeze-col-2 {
+        position: sticky;
+        left: 80px; /* adjust based on Hid col width */
+        background: #fff;
+        z-index: 2;
+    }
+
+    .freeze-col-3 {
+        position: sticky;
+        left: 250px; /* adjust based on Hid + Name col width */
+        background: #fff;
+        z-index: 2;
+    }
+
+    /* Make table scrollable horizontally */
+    .table-wrapper {
+        overflow-x: auto;
+        max-width: 100%;
+    }
+
+    th a.sort-link {
+        text-decoration: none;
+        color: inherit;
+        position: relative;
+        padding-right: 15px;
+    }
+
+        th a.sort-link.asc::after {
+            content: "▲"; /* up arrow */
+            position: absolute;
+            right: 0;
+            font-size: 0.7em;
+        }
+
+        th a.sort-link.desc::after {
+            content: "▼"; /* down arrow */
+            position: absolute;
+            right: 0;
+            font-size: 0.7em;
+        }
+
+</style>
+
+<form method="get" class="mb-3">
+    <select name="countryCode" id="countryDropdown">
+        <option value="">-- Select Country --</option>
+    </select>
+
+    <select name="city" id="cityDropdown">
+        <option value="">-- Select City --</option>
+    </select>
+
+    <input type="text" name="search" value="@ViewBag.SearchTerm" placeholder="Search hotel name" />
+
+    <select name="pageSize" onchange="this.form.submit()">
+        <option value="10" selected="@(ViewBag.PageSize == 10 ? "selected" : null)">10</option>
+        <option value="20" selected="@(ViewBag.PageSize == 20 ? "selected" : null)">20</option>
+        <option value="50" selected="@(ViewBag.PageSize == 50 ? "selected" : null)">50</option>
+        <option value="100" selected="@(ViewBag.PageSize == 100 ? "selected" : null)">100</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+<div class="table-wrapper">
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th class="freeze-col">Id</th>
+                <th class="freeze-col-2">Hotel Name</th>
+                <th class="freeze-col-3">Address</th>
+                <th>City</th>
+                <th>
+                    <a class="sort-link @(ViewBag.SortBy == "Rating" ? ViewBag.SortOrder : "")"
+                    href="?sortBy=Rating&sortOrder=@(ViewBag.SortOrder == "asc" ? "desc" : "asc")">
+                        Rating
+                    </a>
+                </th>
+                <th>
+                    <a class="sort-link @(ViewBag.SortBy == "Offer" ? ViewBag.SortOrder : "")"
+                        href="?sortBy=Offer&sortOrder=@(ViewBag.SortOrder == "asc" ? "desc" : "asc")">
+                        Offer
+                    </a>
+                </th>
+                <th>
+                    <a class="sort-link @(ViewBag.SortBy == "StrikePrice" ? ViewBag.SortOrder : "")"
+                        href="?sortBy=StrikePrice&sortOrder=@(ViewBag.SortOrder == "asc" ? "desc" : "asc")">
+                        Strike Price
+                    </a>
+                </th>
+                <th>
+                    <a class="sort-link @(ViewBag.SortBy == "tagline" ? ViewBag.SortOrder : "")"
+                       href="?sortBy=tagline&sortOrder=@(ViewBag.SortOrder == "asc" ? "desc" : "asc")">
+                        Tag Line
+                    </a>
+                </th>
+                <th>
+                    <a class="sort-link @(ViewBag.SortBy == "IsUAEExclusive" ? ViewBag.SortOrder : "")"
+                        href="?sortBy=IsUAEExclusive&sortOrder=@(ViewBag.SortOrder == "asc" ? "desc" : "asc")">
+                        UAE Exclusive
+                    </a>
+                </th>
+                <th>
+                    <a class="sort-link @(ViewBag.SortBy == "IsIndiaExclusive" ? ViewBag.SortOrder : "")"
+                        href="?sortBy=IsIndiaExclusive&sortOrder=@(ViewBag.SortOrder == "asc" ? "desc" : "asc")">
+                        India Exclusive
+                    </a>
+                </th>
+                <th>
+                    <a class="sort-link @(ViewBag.SortBy == "IsUAERecommend" ? ViewBag.SortOrder : "")"
+                        href="?sortBy=IsUAERecommend&sortOrder=@(ViewBag.SortOrder == "asc" ? "desc" : "asc")">
+                        UAE Recommend
+                    </a>
+                </th>
+                <th>
+                    <a class="sort-link @(ViewBag.SortBy == "IsIndiaRecommend" ? ViewBag.SortOrder : "")"
+                        href="?sortBy=IsIndiaRecommend&sortOrder=@(ViewBag.SortOrder == "asc" ? "desc" : "asc")">
+                        India Recommend
+                    </a>
+                </th>
+                <th>Seasonal Deal</th>
+                <th>
+                    <a class="sort-link @(ViewBag.SortBy == "IsDeals" ? ViewBag.SortOrder : "")"
+                        href="?sortBy=IsDeals&sortOrder=@(ViewBag.SortOrder == "asc" ? "desc" : "asc")">
+                        Is Deals
+                    </a>
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hotel in Model)
+            {
+                <tr>
+                    <td class="freeze-col">@hotel.Hid</td>
+                    <td class="freeze-col-2">@hotel.Name</td>
+                    <td class="freeze-col-3 address-cell">@hotel.Address</td>
+                    <td>@hotel.City</td>
+                    <td>
+                        <input type="text" value="@hotel.star_rating" style="width:60px;" readonly
+                               onchange="updateRating(@hotel.Hid, this.value)" />
+                    </td>
+                    <td>
+                        <input type="text" value="@hotel.Offer" style="width:80px;"
+                               onchange="updateOffer(@hotel.Hid, this.value)" />
+                    </td>
+                    <td>
+                        <input type="text" value="@hotel.StrikePrice" style="width:80px;"
+                               onchange="updateStrikePrice(@hotel.Hid, this.value)" />
+                    </td>
+                    <td>
+                        <input type="text" value="@hotel.tagline" style="width:80px;"
+                               onchange="updateTagline(@hotel.Hid, this.value)" />
+                    </td>
+                    <td>
+                        <input type="checkbox" @(hotel.isUAEExclusive ? "checked" : "")
+                               onchange="updateUAEExclusive(@hotel.Hid, this.checked)" />
+                    </td>
+                    <td>
+                        <input type="checkbox" @(hotel.isIndiaExclusive ? "checked" : "")
+                               onchange="updateIndiaExclusive(@hotel.Hid, this.checked)" />
+                    </td>
+                    <td>
+                        <input type="checkbox" @(hotel.isUAERecommend ? "checked" : "")
+                               onchange="updateUAERecommend(@hotel.Hid, this.checked)" />
+                    </td>
+                    <td>
+                        <input type="checkbox" @(hotel.isIndiaRecommend ? "checked" : "")
+                               onchange="updateIndiaRecommend(@hotel.Hid, this.checked)" />
+                    </td>
+                    <td>
+                        <select id="PageID_@hotel.Hid" class="form-control"
+                                onchange="updateSeasonalDeal(@hotel.Hid, this.value)">
+                            <option value="" selected="@(string.IsNullOrEmpty(hotel.SeasonalDeal) ? "selected" : null)">
+                                Select Page
+                            </option>
+
+                            @foreach (var pages in ViewBag.PageList)
+                            {
+                                <option value="@pages.PageName" selected=@(hotel.SeasonalDeal == pages.PageName ? "selected" : null)>
+                                    @pages.PageName
+                                </option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <input type="checkbox" @(hotel.isDeals ? "checked" : "")
+                               onchange="updateDeals(@hotel.Hid, this.checked)" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<!-- Pagination -->
+<nav>
+    <ul class="pagination">
+        <!-- First -->
+        @if (ViewBag.PageNumber > 1)
+        {
+            <li class="page-item">
+                <a class="page-link" href="?page=1&pageSize=@ViewBag.PageSize&search=@ViewBag.SearchTerm">First</a>
+            </li>
+        }
+
+        <!-- Previous Window -->
+        @if (ViewBag.StartPage > 1)
+        {
+            <li class="page-item">
+                <a class="page-link" href="?page=@(ViewBag.StartPage - 1)&pageSize=@ViewBag.PageSize&search=@ViewBag.SearchTerm">Previous</a>
+            </li>
+        }
+
+        <!-- Page Numbers -->
+        @for (int i = ViewBag.StartPage; i <= ViewBag.EndPage; i++)
+        {
+            <li class="page-item @(i == ViewBag.PageNumber ? "active" : "")">
+                <a class="page-link" href="?page=@i&pageSize=@ViewBag.PageSize&search=@ViewBag.SearchTerm">@i</a>
+            </li>
+        }
+
+        <!-- Next Window -->
+        @if (ViewBag.EndPage < ViewBag.TotalPages)
+        {
+            <li class="page-item">
+                <a class="page-link" href="?page=@(ViewBag.EndPage + 1)&pageSize=@ViewBag.PageSize&search=@ViewBag.SearchTerm">Next</a>
+            </li>
+        }
+
+        <!-- Last -->
+        @if (ViewBag.PageNumber < totalPages)
+        {
+            <li class="page-item">
+                <a class="page-link" href="?page=@totalPages&pageSize=@ViewBag.PageSize&search=@ViewBag.SearchTerm">Last</a>
+            </li>
+        }
+    </ul>
+</nav>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jQuery-slimScroll/1.3.8/jquery.slimscroll.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Uniform.js/2.1.2/jquery.uniform.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Load countries
+            $.getJSON('@Url.Action("GetCountries", "Hotel")', function (data) {
+                var countryDropdown = $('#countryDropdown');
+
+                $.each(data, function (i, country) {
+                    var selected = '@ViewBag.SelectedCountry' === country.countryCode ? 'selected' : '';
+                    countryDropdown.append('<option value="' + country.countryCode + '" ' + selected + '>' + country.name + '</option>');
+                });
+
+                // If country already selected, load cities
+                if ('@ViewBag.SelectedCountry' !== '') {
+                    loadCities('@ViewBag.SelectedCountry', '@ViewBag.SelectedCity');
+                }
+            });
+
+            // On country change → load cities
+            $('#countryDropdown').change(function () {
+                var countryCode = $(this).val();
+                $('#cityDropdown').html('<option value="">-- Select City --</option>'); // reset
+
+                if (countryCode) {
+                    loadCities(countryCode, '');
+                }
+            });
+
+            // Load Cities by Country
+            function loadCities(countryCode, selectedCity) {
+                $.getJSON('@Url.Action("GetCities", "Hotel")', { countryCode: countryCode }, function (data) {
+                    var cityDropdown = $('#cityDropdown');
+
+                    $.each(data, function (i, city) {
+                        var selected = selectedCity === city ? 'selected' : '';
+                        cityDropdown.append('<option value="' + city + '" ' + selected + '>' + city + '</option>');
+                    });
+                });
+            }
+        });
+
+        function updateUAEExclusive(hotelId, isExclusive) {
+            $.ajax({
+                url: '@Url.Action("UpdateUAEExclusive", "Hotel")',
+                type: 'POST',
+                data: { hotelId: hotelId, isExclusive: isExclusive },
+                success: function (response) {
+                    if (!response.success) {
+                        alert("Error updating hotel.");
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while updating.");
+                }
+            });
+        }
+
+        // India Exclusive
+        function updateIndiaExclusive(hotelId, isExclusive) {
+            $.ajax({
+                url: '@Url.Action("UpdateIndiaExclusive", "Hotel")',
+                type: 'POST',
+                data: { hotelId: hotelId, isExclusive: isExclusive },
+                success: function (response) {
+                    if (!response.success) {
+                        alert("Error updating hotel.");
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while updating.");
+                }
+            });
+        }
+
+        // UAE Recommend
+        function updateUAERecommend(hotelId, isRecommend) {
+            $.ajax({
+                url: '@Url.Action("updateUAERecommend", "Hotel")',
+                type: 'POST',
+                data: { hotelId: hotelId, isRecommend: isRecommend },
+                success: function (response) {
+                    if (!response.success) {
+                        alert("Error updating hotel.");
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while updating.");
+                }
+            });
+        }
+
+        // India Recommend
+        function updateIndiaRecommend(hotelId, isRecommend) {
+            $.ajax({
+                url: '@Url.Action("updateIndiaRecommend", "Hotel")',
+                type: 'POST',
+                data: { hotelId: hotelId, isRecommend: isRecommend },
+                success: function (response) {
+                    if (!response.success) {
+                        alert("Error updating hotel.");
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while updating.");
+                }
+            });
+        }
+
+        function updateDeals(hotelId, isDeals) {
+            $.ajax({
+                url: '@Url.Action("UpdateDeals", "Hotel")',
+                type: 'POST',
+                data: { hotelId: hotelId, isDeals: isDeals },
+                success: function (response) {
+                    if (!response.success) {
+                        alert("Error updating hotel.");
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while updating.");
+                }
+            });
+        }
+        // Update Rating (with log)
+        function updateRating(hotelId, rating) {
+            $.ajax({
+                url: '@Url.Action("UpdateRating", "Hotel")',
+                type: 'POST',
+                data: { id: hotelId, rating: rating },
+                success: function (response) {
+                    console.log("Rating updated successfully");
+                },
+                error: function () {
+                    alert("Error updating rating");
+                }
+            });
+        }
+        // Update Offer
+        function updateOffer(hotelId, offer) {
+                $.ajax({
+                url: '@Url.Action("UpdateOffer", "Hotel")',
+                type: 'POST',
+                data: { id: hotelId, offer: offer },
+                success: function (response) {
+                    console.log("offer updated successfully");
+                },
+                error: function () {
+                    alert("Error updating offer");
+                }
+            });
+        }
+
+        // Update Strike Price
+        function updateStrikePrice(hotelId, strikePrice) {
+                 $.ajax({
+                url: '@Url.Action("UpdateStrikePrice", "Hotel")',
+                type: 'POST',
+                data: { id: hotelId, strikePrice: strikePrice },
+                success: function (response) {
+                    console.log("strikePrice updated successfully");
+                },
+                error: function () {
+                    alert("Error updating strikePrice");
+                }
+            });
+        }
+
+        function updateTagline(hotelId, tagline) {
+                 $.ajax({
+                url: '@Url.Action("UpdateTagline", "Hotel")',
+                type: 'POST',
+                data: { id: hotelId, tagline: tagline },
+                success: function (response) {
+                    console.log("tagline updated successfully");
+                },
+                error: function () {
+                    alert("Error updating tagline");
+                }
+            });
+        }
+                // Update Seasonal Deal
+        function updateSeasonalDeal(hotelId, page) {
+            $.ajax({
+                url: '@Url.Action("UpdateSeasonalDeal", "Hotel")',
+                type: 'POST',
+                data: { hotelId: hotelId, page: page },
+                success: function (response) {
+                    if (response.success) {
+                        console.log("Seasonal deal updated successfully for hotel " + hotelId);
+                    } else {
+                        alert(response.message || "Error updating seasonal deal.");
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while updating seasonal deal.");
+                }
+            });
+        }
+
+    </script>
+}

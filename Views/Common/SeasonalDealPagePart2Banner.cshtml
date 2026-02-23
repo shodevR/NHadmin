@@ -1,0 +1,275 @@
+﻿@using NHBackendMigration.Constant
+@using NHBackendMigration.ViewModel
+@{
+
+	var PageId = ViewBag.PageId;
+	ViewBag.Title = (PageId == 0) ? "Create" : "Update";
+
+
+
+	// var countdownValue = "";
+	// if (Model != null && Model.CountdownDate.HasValue)
+	// {
+	//     countdownValue = Model.CountdownDate.Value.ToString("yyyy-MM-ddTHH:mm");
+	// }
+}
+<style>
+	.panel {
+		padding: 12px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 12px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+		padding: 8px;
+	}
+
+	.table-responsive {
+		margin-top: 10px;
+	}
+
+	.checkbox, .radio {
+		position: relative;
+		display: block;
+		margin-top: 0px;
+		margin-bottom: 0px;
+	}
+
+	.right-align {
+		text-align: right;
+	}
+</style>
+<div id="main-wrapper">
+	<div class="">
+		@if (PageId != 0)
+		{
+			<div class="row">
+				<div class="col-md-12">
+					<ul class="nav nav-pills" role="tablist" id="Packagetabl">
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2Create?PageId=@ViewBag.PageId">Basic Details</a></li>
+						<li role="presentation" class="active"><a href="/Common/SeasonalDealPagePart2Banner?PageId=@ViewBag.PageId">Banner</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2Data?PageId=@ViewBag.PageId">Data</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2Heading?PageId=@ViewBag.PageId">Heading</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2FAQ?PageId=@ViewBag.PageId">FAQs</a></li>
+					</ul>
+				</div>
+			</div>
+		}
+		<div class="page-title btnAndTitle">
+			<p class="breadcrumb-header">Banners</p>
+		</div>
+		<div class="text-end">
+			<button class="btn btn-primary" onclick="openModal()">Add New Banner</button>
+		</div>
+		@using (Html.BeginForm("SaveSeasonalDealPagePart2Banner", "Common", FormMethod.Post, new { enctype = "multipart/form-data" }))
+		{
+			<div class="modal fade" id="BannerModal" tabindex="-1" role="dialog" aria-labelledby="BannerModalLabel" aria-hidden="true">
+				<div class="modal-dialog modal-lg" role="document">
+					<div class="modal-content">
+						<div class="modal-header">
+							<h5 class="modal-title" id="BannerModalLabel">Banner Image</h5>
+							<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+								<span aria-hidden="true">&times;</span>
+							</button>
+						</div>
+						<div class="modal-body">
+							<form id="BannerForm">
+								<div class="row">
+									@* <div class="form-group col-md-12">
+										<label for="Title">Title</label>
+										<input type="text" class="form-control" id="Title" placeholder="Enter Title">
+									</div> *@
+									<div class="form-group col-md-6">
+										<label for="BannerImage">Banner Image</label>
+										<input type="file" class="form-control" id="BannerImage" name="BannerImage">
+									</div>
+									@* 	<div class="form-group col-md-6">
+										<label for="oldBackgroundImage">Image</label>
+										<br />
+										<a href="#" id="oldBackgroundImage" class="form-group" target="_blank">
+											see images
+										</a>
+									</div> *@
+									<div class="form-group col-md-6">
+										<label for="BannerAlt">Banner Image Alt</label>
+										<input type="text" class="form-control" id="BannerAlt" name="BannerAlt" placeholder="Enter Banner Image Alt">
+									</div>
+
+									@* <div class="form-group col-md-6">
+										<label for="Subtitle">Sub Title</label>
+										<input type="text" class="form-control" id="Subtitle" placeholder="Enter Sub Title">
+									</div>
+									<div class="form-group col-md-6">
+										<label for="SubtitleRemark">Sub Title Remark</label>
+										<input type="text" class="form-control" id="SubtitleRemark" placeholder="Enter Sub Title Remark">
+									</div> *@
+
+									<input type="hidden" id="Id" name="Id" />
+									<input type="hidden" id="PageId" name="PageId" value="@ViewBag.PageId" />
+								</div>
+							</form>
+						</div>
+						<div class="modal-footer">
+							<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+							<button type="submit" class="btn btn-success">Save Changes</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		}
+
+		<div class="row">
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<div class="table-responsive">
+							<table class="table">
+								<thead>
+									<tr>
+										<th class="w10">S.NO</th>
+										<th class="w30">Banner Image</th>
+										<th class="w30">Banner Alt</th>
+										<th class="w10">Status</th>
+										<th class="w10">Actions</th>
+									</tr>
+								</thead>
+							</table>
+							<div class="scroll_this">
+								<table class="table" id="tableBodyData">
+									<tbody>
+
+										@* @if (ViewBag.BannerList != null && ((List<SeasonalDealPagePart2BannerImage>)ViewBag.BannerList).Count > 0)
+										{
+											int i = 1;
+											foreach (var sn in (List<SeasonalDealPagePart2BannerImage>)ViewBag.BannerList) // Cast ViewBag to List
+											{
+												<tr>
+													<td class="w10">@i</td>
+													<td class="w30"><img src="@($"https://blueberrydatastorage.blob.core.windows.net/{sn.BannerImage}")" height="50px" /></td>
+													<td class="w30">@sn.BannerAlt</td>
+													<td class="w10" id="@sn.Id">
+														<button class="@(sn.StatusFlag == false ? "btn btn-danger" : "btn btn-success")"
+																onclick="changeStatus(@sn.Id, '@sn.StatusFlag')">
+															@(sn.StatusFlag == true ? "Active" : "Inactive")
+														</button>
+													</td>
+													<td class="w10">
+														<button class="btn btn-warning"
+																onclick="editModal(@sn.Id)">
+															Edit
+														</button>
+													</td>
+												</tr>
+												i++;
+											}
+										}
+										else
+										{
+											<tr>
+												<td colspan="5" style="font-size: 18px; font-weight: 800;" class="text-center">No Banner data found...</td>
+											</tr>
+										} *@
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+
+
+@section scripts {
+	<script>
+	
+		function openModal() {
+			$('#BannerModal').modal('show');
+		}
+		function editModal(Id) {
+			debugger
+			var PageId = document.getElementById("PageId").value;
+			if (PageId == "0") {
+				alert('Select/Create Page.');
+				return;
+			}
+			$.ajax({
+				url: "/common/GetSeasonalDealPagePart2Banner",
+				type: "GET",
+				data: { Id: Id },
+				dataType: "json",
+				success: function (data) {
+					if(data!=null){
+					document.getElementById("Id").value = data.id;
+					document.getElementById("BannerAlt").value = data.bannerAlt;
+					}
+					else
+					{
+						$('#Id').val('');
+						$("#HeadingForm")[0].reset();
+					}
+					$('#BannerModal').modal('show');
+
+				},
+				error: function (error) {
+					console.log("Error fetching Banner data:", error);
+				}
+			});
+		}
+		function changeStatus(BannerId, currentStatus) {
+			   // Convert string status to boolean
+			   const newStatus = currentStatus === 'True' ? false : true;
+			   const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this Banner?`;
+
+			   if (!confirm(msg)) {
+				   return;
+			   }
+
+			   $.ajax({
+				   url: '/common/UpdateSeasonalDealPagePart2BannerStatus',
+				   type: 'POST',
+				   data: { Id: BannerId, NewStatus: newStatus },
+				   success: function (response)
+				   { debugger
+					   alert(response.message);
+					   if (response.status.toLowerCase() === "success") {
+						   updateStatusInDOM(BannerId, newStatus);
+					   }
+				   },
+				   error: function () {
+					   alert('An error occurred while updating the Banner status.');
+				   }
+			   });
+		   }
+
+		   function updateStatusInDOM(BannerId, newStatus)
+		   {
+			   debugger
+			   const statusElement = document.getElementById(`${BannerId}`);
+			   const newStatusText = newStatus ? 'Active' : 'Inactive';
+
+			   statusElement.innerHTML = `<button class="${newStatusText === 'Inactive' ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${BannerId}, '${newStatusText}')">${newStatusText}</button>`;
+		   }
+	</script>
+}

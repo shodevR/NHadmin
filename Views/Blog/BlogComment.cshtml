@@ -1,0 +1,175 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Blog Comments";
+}
+<style>
+    .custom-file-input {
+        color: transparent;
+    }
+
+    .table .btn-group {
+        position: absolute !important;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .custom-file-input::-webkit-file-upload-button {
+        visibility: hidden;
+    }
+
+    .custom-file-input::before {
+        content: 'Select Image';
+        color: black;
+        display: inline-block;
+        background: -webkit-linear-gradient(top, #f9f9f9, #e3e3e3);
+        border: 1px solid #999;
+        border-radius: 3px;
+        padding: 5px 8px;
+        outline: none;
+        white-space: nowrap;
+        -webkit-user-select: none;
+        cursor: pointer;
+        text-shadow: 1px 1px #fff;
+        font-weight: 700;
+        font-size: 10pt;
+    }
+
+    .custom-file-input:hover::before {
+        border-color: black;
+    }
+
+    .custom-file-input:active {
+        outline: 0;
+    }
+
+        .custom-file-input:active::before {
+            background: -webkit-linear-gradient(top, #e3e3e3, #f9f9f9);
+        }
+
+    .custom-file-box {
+        height: 200px;
+        width: 100%;
+        padding: 15px;
+        margin-top: 5px;
+        border: 1px solid #8e8e8e;
+        border-radius: 10px;
+    }
+</style>
+<div class="page-title btnAndTitle">
+    <p class="breadcrumb-header">@ViewData["Title"]</p>
+</div>
+<div class="row">
+
+    <div class="col-md-12">
+        <br />
+        <div class="panel-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="w5">S.NO</th>
+                            <th class="w15">User Name</th>
+                            <th class="w15">Email</th>
+                            <th class="w35">Comments</th>
+                            <th class="w15">PageUrl</th>
+                            <th class="w15">Status</th>
+
+                            @* <th class="w15">Actions</th> *@
+                        </tr>
+                    </thead>
+                </table>
+                <div class="scroll_this">
+                    <table class="table" id="tableBodyData">
+                        <tbody>
+                            <tr><td colspan="4" style="font-size: 18px;font-weight: 800;" class="text-center">No Comments found...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+
+
+        $(document).ready(function () {
+            loadCategorys(); // Load Data when Page Loads
+
+        });
+
+        // Load Categorys
+        function loadCategorys() {
+            $.ajax({
+                url: "/Blog/GetBlogComments",
+                type: "GET",
+                success: function (data) {
+
+                    var tbody = $("#tableBodyData tbody");
+                    tbody.empty(); // Clear existing rows
+
+                    if (data.length > 0) {
+                        $.each(data, function (index, item) {
+                            var row = `<tr>
+                                                                                                    <td class="w5" >${index + 1}</td>
+                                                                                                            <td class="w15">${item.userName}</td>
+                                                                                                                                    <td class="w15">${item.emailId}</td>
+                                                                                                                                                                                                    <td class="w35">${item.comment}</td><td class="w35">${item.pageUrl}</td>
+
+                                                                                                                                    <td id="cBtn${item.commentId}" class="w15">
+                                                                    <button class="${item.statusFlag === false ? 'btn btn-danger' : 'btn btn-success'}"
+                                                                                                                                    onclick="changeStatus(${item.commentId}, ${item.statusFlag})">
+                                                                                        ${item.statusFlag === false ? 'Deactive' : 'Active'}
+                                                            </button></td>
+                                                              
+
+                                                                                                </tr>`;
+                            tbody.append(row);
+                        });
+                    }
+                    else {
+                        tbody.append(`<tr><td colspan="4" style="font-size: 18px;font-weight: 800;" class="text-center">No Category found...</td></tr>`);
+                    }
+
+                }
+            });
+        }
+
+
+        function changeStatus(CommentId, newStatus) {
+            // Convert string status to boolean
+            const msg = `Are you sure you want to ${newStatus ? 'Deactivate' : 'Activate'} this comment?`;
+            newStatus = newStatus === true ? false : true;
+
+            if (!confirm(msg)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Blog/UpdateBlogCommentStatus',
+                type: 'POST',
+                data: { CommentId: CommentId, NewStatus: newStatus },
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") {
+                        updateStatusInDOM(CommentId, newStatus);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating the blog comment status.');
+                }
+            });
+        }
+
+        function updateStatusInDOM(CommentId, newStatus) {
+            const statusElement = document.getElementById(`cBtn${CommentId}`);
+
+
+            statusElement.innerHTML = `<button class="${newStatus === false ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${CommentId}, ${newStatus})">           ${newStatus === false ? 'Deactive' : 'Active'}</button>`;
+        }
+    </script>
+}

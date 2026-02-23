@@ -1,0 +1,809 @@
+﻿@using System.Linq
+@using Newtonsoft.Json
+@model Staycations_Ent
+@using NHBackendMigration.ViewModel
+@{
+    var staycationId = ViewBag.StaycationId;
+    var Staycation = ViewBag.StaycationData;
+    ViewBag.Title = "Create Staycation";
+    var countdownValue = "";
+    if (Model != null && Model.CountdownDate.HasValue)
+    {
+        countdownValue = Model.CountdownDate.Value.ToString("yyyy-MM-ddTHH:mm");
+    }
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 0px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 0px;
+    }
+
+    .table-responsive {
+        margin-top: 10px;
+    }
+
+    .checkbox, .radio {
+        position: relative;
+        display: block;
+        margin-top: 0px;
+        margin-bottom: 0px;
+    }
+</style>
+<div id="main-wrapper">
+    <div class="">
+        @if (Staycation.StaycationId != null && staycationId != 0)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Staycationtabl">
+                        <li role="presentation" class="active"><a href="/Staycation/Create?StaycationId=@Staycation.StaycationId" id="basicDetails">Basic Details</a></li>
+                        <li role="presentation"><a href="/Staycation/Description?StaycationId=@Staycation.StaycationId" id="description">Description</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomOption?StaycationId=@Staycation.StaycationId" id="roomOption">Room Option</a></li>
+                        <li role="presentation"><a href="/Staycation/HouseRule?StaycationId=@staycationId" id="houseRule">House Rules</a></li>
+                        <li role="presentation"><a href="/Staycation/MealsMap?StaycationId=@staycationId" id="mealsMap">Map Meals</a></li>
+                        <li role="presentation"><a href="/Staycation/StaycationFacilityMap?StaycationId=@staycationId" id="facilityMap">Map Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomFacilityMap?StaycationId=@staycationId&RoomId=0" id="roomfacilityMap">Map Room Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/Images?StaycationId=@Staycation.StaycationId" id="images">Images</a></li>
+                        <li role="presentation"><a href="/Staycation/PropertyImages?StaycationId=@staycationId" id="propertyimages"> Property Images</a></li>
+                        <li role="presentation"><a href="/Staycation/BuyingPrice?StaycationId=@staycationId" id="buyingPrice">Buying Price</a></li>
+                        <li role="presentation"><a href="/Staycation/SellingPrice?StaycationId=@staycationId" id="sellingPrice">Selling Price</a></li>
+                    </ul>
+                    <br>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header" id="StaycationTitle">
+                @((staycationId != 0 && staycationId != null) ? "Update Staycation" : "Create Staycation")
+            </p>
+        </div>
+
+
+
+        <div class="row">
+
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <div class="scroll_this">
+                                <div class="col-md-4 m-b-lg">
+                                    <label>Staycation Name</label>
+                                    <input id="StaycationName" placeholder="Staycation Name" class="form-control" required value="@Staycation.StaycationName" name="StaycationName" />
+                                    <input type="hidden" id="StaycationId" value="@Staycation.StaycationId" name="StaycationId" />
+                                </div>
+                                <div class="col-md-4 m-b-lg" id="slugContainer">
+                                    <label>Slug</label>
+                                    <input class="form-control" id="Slug" placeholder="Slug" name="Slug" value="@Staycation.Slug" />
+                                </div>
+                                <div class="col-md-4 m-b-lg">
+                                    <label>Staycation Type</label>
+                                    <select class="form-control" id="StaycationTypeId" name="StaycationTypeId">
+                                        <option value="">-- Select Staycation Type --</option>
+                                        @if (ViewBag.staycationtype != null)
+                                        {
+                                            foreach (var staycationType in ViewBag.staycationtype)
+                                            {
+                                                <option value="@staycationType.StaycationTypeId" selected="@(staycationType.StaycationTypeId == Staycation.StaycationTypeId ? "selected" : null)">
+                                                    @staycationType.StaycationTypeName
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Country</label>
+                                    <select class="form-control" id="CountryId" name="CountryId" onchange="getStateList()">
+                                        <option value="0">-- Select Country --</option>
+                                        @if (ViewBag.country != null)
+                                        {
+                                            foreach (var cn in ViewBag.country)
+                                            {
+                                                <option value="@cn.ID" selected="@(cn.ID == Staycation.CountryId ? "selected" : null)">
+                                                    @cn.Name
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg" id="StateSection">
+                                    <label for="packageTypeSelect">State</label>
+                                    <select id="StateId" name="StateName" class="form-control" onchange="GetCityByCountryStateId()">
+                                        <option value="0">Select State</option>
+                                        @if (ViewBag.States != null)
+                                        {
+                                            foreach (var state in ViewBag.States)
+                                            {
+                                                <option value="@state.Id" selected="@(state.Id == Staycation.StateId ? "selected" : null)">
+                                                    @state.Name
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>City</label>
+                                    <select class="form-control" id="CityId">
+                                        <option value="0">Select City</option>
+                                        @if (ViewBag.city != null)
+                                        {
+                                            foreach (var cn in ViewBag.city)
+                                            {
+                                                <option value="@cn.CityId" selected="@(cn.CityId == Staycation.CityId ? "selected" : null)">
+                                                    @cn.CityName
+                                                </option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg" style="display:none">
+                                    <label>Recommended</label>
+                                    <select class="form-control" id="IsRecommended" name="IsRecommended">
+                                        <option value="false" selected="@(Staycation.IsRecommended == false ? "selected" : null)">No</option>
+                                        <option value="true" selected="@(Staycation.IsRecommended == true ? "selected" : null)">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Hotel Category</label>
+                                    <select class="form-control" id="HotelCategory" name="HotelCategory">
+                                        <option value="1" selected="@(Staycation.HotelCategory == 1 ? "selected" : null)">1 Star</option>
+                                        <option value="2" selected="@(Staycation.HotelCategory == 2 ? "selected" : null)">2 Star</option>
+                                        <option value="3" selected="@(Staycation.HotelCategory == 3 ? "selected" : null)">3 Star</option>
+                                        <option value="4" selected="@(Staycation.HotelCategory == 4 ? "selected" : null)">4 Star</option>
+                                        <option value="5" selected="@(Staycation.HotelCategory == 5 ? "selected" : null)">5 Star</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Check-In</label>
+                                    <input id="CheckIn" placeholder="2PM" class="form-control" value="@Staycation.CheckIn" name="CheckIn" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Check-Out</label>
+                                    <input id="CheckOut" placeholder="12PM" class="form-control" value="@Staycation.CheckOut" name="CheckOut" />
+                                </div>
+
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Featured Staycation</label>
+                                    <select class="form-control" id="IsFeatured" name="IsFeatured">
+                                        <option value="false" selected="@(Staycation.IsFeatured == false ? "selected" : null)">No</option>
+                                        <option value="true" selected="@(Staycation.IsFeatured == true ? "selected" : null)">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Staycations Guests Love</label>
+                                    <select class="form-control" id="IsGuestLove" name="IsGuestLove">
+                                        <option value="false" selected="@(Staycation.IsGuestLove == false ? "selected" : null)">No</option>
+                                        <option value="true" selected="@(Staycation.IsGuestLove == true ? "selected" : null)">Yes</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Locality</label>
+                                    <input class="form-control" id="Locality" placeholder="Locality" name="Locality" value="@Staycation.Locality" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Location</label>
+                                    <input class="form-control" id="Location" placeholder="Location" name="Location" value="@Staycation.Location" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Staycation Address</label>
+                                    <input class="form-control" id="StaycationAddress" placeholder="Staycation Address" name="StaycationAddress" value="@Staycation.StaycationAddress" />
+                                </div>
+
+
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Reviews & Rating</label>
+                                    <select class="form-control" id="Rating" name="Rating">
+                                        <option value="1" selected="@(Staycation.Rating == 1 ? "selected" : null)">1 Star</option>
+                                        <option value="2" selected="@(Staycation.Rating == 2 ? "selected" : null)">2 Star</option>
+                                        <option value="3" selected="@(Staycation.Rating == 3 ? "selected" : null)">3 Star</option>
+                                        <option value="4" selected="@(Staycation.Rating == 4 ? "selected" : null)">4 Star</option>
+                                        <option value="5" selected="@(Staycation.Rating == 5 ? "selected" : null)">5 Star</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>No of Reviews</label>
+                                    <input class="form-control" id="NoOfReviews" placeholder="No Of Reviews" name="NoOfReviews" value="@Staycation.NoOfReviews" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Review Remark</label>
+                                    <input class="form-control" id="ReviewRemark" placeholder="Review Remark" name="ReviewRemark" value="@Staycation.ReviewRemark" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Property Type</label>
+                                    <div class="dropdown">
+                                        <div class="dropdown-toggle dropdown-heding" id="PropertyTypeDropdown">
+                                            Select Property Type
+                                        </div>
+                                        <input type="hidden" id="PropertyType" name="PropertyType" value="@Staycation.PropertyType" />
+                                        <div class="dropdown-content">
+                                            <div class="checkbox"><label><input type="checkbox" name="SelectedPropertyType" value="Hotels" />Hotels</label></div>
+                                            <div class="checkbox"><label><input type="checkbox" name="SelectedPropertyType" value="Apartments" />Apartments</label></div>
+                                            <div class="checkbox"><label><input type="checkbox" name="SelectedPropertyType" value="Villas" />Villas</label></div>
+                                            <div class="checkbox"><label><input type="checkbox" name="SelectedPropertyType" value="Homestays" />Homestays</label></div>
+                                            <div class="checkbox"><label><input type="checkbox" name="SelectedPropertyType" value="Resorts" />Resorts</label></div>
+                                            <div class="checkbox"><label><input type="checkbox" name="SelectedPropertyType" value="Lodges" />Lodges</label></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Cancellation Policy</label>
+                                    <input class="form-control" id="CancellationPolicyId" placeholder="Cancellation Policy" name="CancellationPolicyId" value="@Staycation.CancellationPolicyId" />
+                                </div>
+                                <div class="col-md-3 m-b-lg" style="display:none">
+                                    <label>Family Special</label>
+                                    <select class="form-control" id="IsFamilySpecial" name="IsFamilySpecial">
+                                        <option value="false" selected="@(Staycation.IsFamilySpecial == false ? "selected" : null)">No</option>
+                                        <option value="true" selected="@(Staycation.IsFamilySpecial == true ? "selected" : null)">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg" style="display:none">
+                                    <label>Best Price Guranteed</label>
+                                    <select class="form-control" id="IsBestPricingGuranteed" name="IsBestPricingGuranteed">
+                                        <option value="false" selected="@(Staycation.IsBestPricingGuranteed == false ? "selected" : null)">No</option>
+                                        <option value="true" selected="@(Staycation.IsBestPricingGuranteed == true ? "selected" : null)">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Nights</label>
+                                    <input class="form-control" id="Duration" placeholder="No. Of Nights" name="Duration" value="@Staycation.Duration" />
+                                </div>
+
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Cut Price in % *</label>
+                                    <input class="form-control" type="number" id="CutPrice" value="@Staycation.CutPrice"
+                                           name="CutPrice" placeholder="Cut Price in %" autocomplete="off" min="0" max="90" step="0.01"
+                                           onblur="if (this.value > 90) this.value = 0; else if (this.value < 0) this.value = 0;" />
+                                </div>
+
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Tag on Thumbnail</label>
+                                    <input id="MidTagline" placeholder="Best Seller" class="form-control" value="@Staycation.MidTagline" name="MidTagline" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Tag 2 middle of card</label>
+                                    <input id="TagOnPrice" placeholder="Get flat ...% OFF" class="form-control" name="TagOnPrice" value="@Staycation.TagOnPrice" />
+                                </div>
+
+                                <div class="col-md-3 m-b-lg">
+                                    <label for="SeatsLeftTag">Seats Left Tag</label>
+                                    <input class="form-control" id="SeatsLeftTag" value="@Model.SeatsLeftTag" name="SeatsLeftTag" placeholder="Seats Left Tag" autocomplete="off" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label for="GrandTotalTag">Grand Total Tag(for booking page)</label>
+                                    <input class="form-control" id="GrandTotalTag" value="@Model.GrandTotalTag" name="GrandTotalTag" placeholder="for booking page" autocomplete="off" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label for="DiscountTag">Discount Tag(for booking page)</label>
+                                    <input class="form-control" id="DiscountTag" value="@Model.DiscountTag" name="DiscountTag" placeholder="for booking page" autocomplete="off" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label for="CouponTag">Coupon Tag(for booking page)</label>
+                                    <input class="form-control" id="CouponTag" value="@Model.CouponTag" name="CouponTag" placeholder="for booking page" autocomplete="off" />
+                                </div>
+
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Staycation Features</label>
+                                    <div class="dropdown">
+                                        <div class="dropdown-toggle dropdown-heding" id="FeatureDropdown">
+                                            Click to select Features
+                                        </div>
+                                        <input type="hidden" id="FeatureId" name="FeatureId" value="@Staycation.FeatureIds" />
+                                        <div class="dropdown-content">
+                                            @foreach (var Feature in ViewBag.Features)
+                                            {
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" name="SelectedFeatures"
+                                                               value="@Feature.FeatureId" />
+                                                        @Feature.FeatureName
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3" @(ViewBag.PackageId == 0 ? "style=display:none;" : "")>
+                                    <label>Countdown Show</label>
+                                    <select class="form-control" id="IsCountdownShowId" name="IsCountdownShow">
+                                        <option value="false" selected="@(Model.IsCountdownShow == false ? "selected" : null)">No</option>
+                                        <option value="true" selected="@(Model.IsCountdownShow == true ? "selected" : null)">Yes</option>
+                                    </select>
+                                </div>
+
+
+                                <div class="col-md-3" @(ViewBag.PackageId == 0 ? "style=display:none;" : "")>
+                                    <label>Countdown Expiry Date and Time</label>
+                                    <input class="form-control"
+                                           id="CountdownInput"
+                                           name="CountdownDate"
+                                           value="@countdownValue"
+                                           placeholder="Countdown Date"
+                                           autocomplete="off"
+                                           type="datetime-local"
+                                           min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
+                                           @(Model != null && Model.IsCountdownShow == false ? "disabled" : "") />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Countdown Tag</label>
+                                    <input class="form-control" type="text" id="CountdownTag" value="@Model.CountdownTag" name="CountdownTag" placeholder="Countdown Tag" autocomplete="off" />
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Smart Experience</label>
+                                    <div class="dropdown">
+                                        <div class="dropdown-toggle dropdown-heding" id="SmartExperience">
+                                            Click to select Smart Experience
+                                        </div>
+                                        <input type="hidden" id="SmartExperience" name="SmartExperience" value="@Staycation.SmartExperience" />
+                                        <div class="dropdown-content">
+                                            @foreach (var se in ViewBag.SmartExperience)
+                                            {
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" name="SelectedSmartExperience"
+                                                               value="@se.Id" />
+                                                        @se.Name
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Smart Inclusion</label>
+                                    <div class="dropdown">
+                                        <div class="dropdown-toggle dropdown-heding" id="SmartInclusion">
+                                            Click to select Smart Inclusion
+                                        </div>
+                                        <input type="hidden" id="SmartInclusion" name="SmartInclusion" value="@Staycation.SmartInclusion" />
+                                        <div class="dropdown-content">
+                                            @foreach (var si in ViewBag.SmartInclusion)
+                                            {
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" name="SelectedSmartInclusion"
+                                                               value="@si.Id" />
+                                                        @si.Name
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Smart Preffered Hotel</label>
+                                    <div class="dropdown">
+                                        <div class="dropdown-toggle dropdown-heding" id="SmarPrefferedHotel">
+                                            Click to select Smart Preffered Hotel
+                                        </div>
+                                        <input type="hidden" id="SmarPrefferedHotel" name="SmarPrefferedHotel" value="@Staycation.SmarPrefferedHotel" />
+                                        <div class="dropdown-content">
+                                            @foreach (var sp in ViewBag.SmarPrefferedHotel)
+                                            {
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" name="SelectedSmarPrefferedHotel"
+                                                               value="@sp.Id" />
+                                                        @sp.Name
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 m-b-lg">
+                                    <label>Smart Group</label>
+                                    <div class="dropdown">
+                                        <div class="dropdown-toggle dropdown-heding" id="SmartGroup">
+                                            Click to select Smart Group
+                                        </div>
+                                        <input type="hidden" id="SmartGroup" name="SmartGroup" value="@Staycation.SmartGroup" />
+                                        <div class="dropdown-content">
+                                            @foreach (var sg in ViewBag.SmartGroup)
+                                            {
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" name="SelectedSmartGroup"
+                                                               value="@sg.Id" />
+                                                        @sg.Name
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 m-b-lg">
+                                    <label>Short Description</label>
+                                    <textarea id="ShortDescription" rows="6" class="form-control" name="ShortDescription">@Staycation.ShortDescription</textarea>
+                                </div>
+                                <div class="col-md-12 m-b-lg">
+                                    <label>Terms & Condition</label>
+                                    <textarea id="TermsNConditions" rows="6" class="form-control" name="TermsNConditions">@Staycation.TermsNConditions</textarea>
+                                </div>
+                                <div class="col-md-12 m-b-lg">
+                                    <label>What's Near By(Add Places comma separated)</label>
+                                    <textarea id="WhatsNearBy" rows="3" class="form-control" name="WhatsNearBy">@Staycation.WhatsNearBy</textarea>
+                                </div>
+                                <div class="col-md-12 m-b-lg">
+                                    <label>Top Attractions(Add Places comma separated)</label>
+                                    <textarea id="TopAttractions" rows="3" class="form-control" name="TopAttractions">@Staycation.TopAttractions</textarea>
+                                </div>
+                                <div class="col-md-12 m-b-lg">
+                                    <label>Public Transport(Add Places comma separated)</label>
+                                    <textarea id="PublicTransport" rows="3" class="form-control" name="PublicTransport">@Staycation.PublicTransport</textarea>
+                                </div>
+                                <div class="col-md-12 m-b-lg">
+                                    <label>Restaurants & Cafes(Add Places comma separated)</label>
+                                    <textarea id="RestaurantsAndCafes" rows="3" class="form-control" name="RestaurantsAndCafes">@Staycation.RestaurantsAndCafes</textarea>
+                                </div>
+                                <div class="col-md-12 m-b-lg">
+                                    <label>Closest Airports(Add Places comma separated)</label>
+                                    <textarea id="ClosestAirports" rows="3" class="form-control" name="ClosestAirports">@Staycation.ClosestAirports</textarea>
+                                </div>
+                                <div class="col-md-12 m-b-lg">
+                                    <label>Beaches Nearby(Add Places comma separated)</label>
+                                    <textarea id="BeachesNearby" rows="3" class="form-control" name="BeachesNearby">@Staycation.BeachesNearby</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 m-b-lg">
+                <button class="btn btn-primary" id="saveBtn">@((staycationId != 0 && staycationId != null) ? "Update" : "Save")</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    <script>
+
+        function GetCityByCountryStateId()
+        {
+            var countryId = parseInt($("#CountryId").val(), 10) || 0;
+            var stateId = parseInt($("#StateId").val(), 10) || 0;
+            $.ajax({
+                url: "/Staycation/GetCitiesByCountryId",
+                type: "GET",
+                data: {
+                    countryId: countryId,stateId:stateId
+                },
+                dataType: "json",
+                success: function (data)
+                {
+                    var stateDropdown = $("#CityId");
+                    stateDropdown.empty();
+                    stateDropdown.append('<option value="0" selected="selected">Select City</option>');
+
+                    $.each(data, function(index, state) {
+                        stateDropdown.append('<option value="' + state.cityId + '">' + state.cityName + '</option>');
+                    });
+                },
+                error: function (error) {
+                    console.log("Error fetching cities:", error);
+                }
+            });
+        }
+
+        function getStateList()
+        {
+            var countryId = parseInt($("#CountryId").val(), 10) || 0;
+            $.ajax({
+                url: "/Package/GetPackageStateList?CountryId=" + countryId,
+                type: "GET",
+                success: function(data)
+                {
+                    var stateDropdown = $("#StateId");
+                    stateDropdown.empty();
+                    stateDropdown.append('<option value="0" selected="selected">Select State</option>');
+
+                    $.each(data, function(index, state) {
+                        stateDropdown.append('<option value="' + state.id + '">' + state.name + '</option>');
+                    });
+
+                    var stateDropdown = $("#CityId");
+                    stateDropdown.empty();
+                    stateDropdown.append('<option value="0" selected="selected">Select City</option>');
+                },
+                error: function(xhr, status, error) {
+                    console.error("Error fetching states:", error);
+                }
+            });
+        }
+        // Toggle Transfer dropdown
+        $(document).on("click", ".dropdown-toggle", function (event) {
+            event.stopPropagation();
+            $('.dropdown-content').not($(this).siblings('.dropdown-content')).hide(); // Hide other dropdowns
+            $(this).siblings('.dropdown-content').toggle();
+        });
+
+        // Close dropdown when clicking outside
+        $(document).click(function (event) {
+            if (!$(event.target).closest('.dropdown').length) {
+                $('.dropdown-content').hide();
+            }
+        });
+
+         // Auto-select checkboxes based on hidden input values
+        $('input[name^="FeatureId"]').each(function () {
+            // var day = $(this).attr("id").split("-")[1];  // Extract day from ID
+            var selectedFeatures = $(this).val().split(','); // Get stored values
+
+            $("input[name='SelectedFeatures']").each(function () {
+                if (selectedFeatures.includes($(this).val())) {
+                    $(this).prop("checked", true).trigger("change");
+                }
+            });
+        });
+        $('input[name^="SmartGroup"]').each(function () {
+            // var day = $(this).attr("id").split("-")[1];  // Extract day from ID
+            var selectedSmartGroup = $(this).val().split(','); // Get stored values
+
+            $("input[name='SelectedSmartGroup']").each(function () {
+                if (selectedSmartGroup.includes($(this).val())) {
+                    $(this).prop("checked", true).trigger("change");
+                }
+            });
+        });
+        $('input[name^="SmarPrefferedHotel"]').each(function () {
+            // var day = $(this).attr("id").split("-")[1];  // Extract day from ID
+            var selectedSmarPrefferedHotel = $(this).val().split(','); // Get stored values
+
+            $("input[name='SelectedSmarPrefferedHotel']").each(function () {
+                if (selectedSmarPrefferedHotel.includes($(this).val())) {
+                    $(this).prop("checked", true).trigger("change");
+                }
+            });
+        });
+        $('input[name^="SmartInclusion"]').each(function () {
+            // var day = $(this).attr("id").split("-")[1];  // Extract day from ID
+            var selectedSmartInclusion = $(this).val().split(','); // Get stored values
+
+            $("input[name='SelectedSmartInclusion']").each(function () {
+                if (selectedSmartInclusion.includes($(this).val())) {
+                    $(this).prop("checked", true).trigger("change");
+                }
+            });
+        });
+        $('input[name^="SmartExperience"]').each(function () {
+            // var day = $(this).attr("id").split("-")[1];  // Extract day from ID
+            var selectedSmartExperience = $(this).val().split(','); // Get stored values
+
+            $("input[name='SelectedSmartExperience']").each(function () {
+                if (selectedSmartExperience.includes($(this).val())) {
+                    $(this).prop("checked", true).trigger("change");
+                }
+            });
+        });
+
+         // Auto-select checkboxes based on hidden input values
+        $('input[name^="PropertyType"]').each(function () {
+            // var day = $(this).attr("id").split("-")[1];  // Extract day from ID
+            var selectedPropertyType = $(this).val().split(','); // Get stored values
+
+            $("input[name='SelectedPropertyType']").each(function () {
+                if (selectedPropertyType.includes($(this).val())) {
+                    $(this).prop("checked", true).trigger("change");
+                }
+            });
+        });
+
+        // $("#tab-container").hide();
+        // let Staycation = {
+        //     StaycationId: 0,
+        //     StaycationName: '',
+        //     StaycationTypeId:0,
+        //     CountryId: 0,
+        //     CityId:0,
+        //     IsRecommended:0,
+        //     IsBestSeller:0,
+        //     IsFamilySpecial:0,
+        //     IsBestPricingGuranteed:0,
+        //     Location:'',
+        //     Tag2OfCard:'',
+        //     PropertyType:'',
+        //     Duration: 0,
+        //     CancellationPolicyId: 0,
+        //     TermsNConditions: '',
+        //     ShortDescription: '',
+        //     Slug: ''
+        // };
+        var RecommendedArray = [
+            { Id: false, Name: 'No' },
+            { Id: true, Name: 'Yes' }
+        ];
+
+        let StaycationId = getParameterByName("StaycationId");
+        function GetCityList(id) {
+            var CountryId = { countryId: $("#CountryId").val() };
+            $.ajax({
+                type: "GET",
+                url: "/Staycation/GetCitiesByCountryId",
+                dataType: "json",
+                data: CountryId,
+                cache: false,
+                success: function (data) {
+                    debugger;
+
+                    var s = '<option value="-1">Please Select a City</option>';
+                    for (var i = 0; i < data.length; i++) {
+                        s += '<option value="' + data[i].cityId + '">' + data[i].cityName + '</option>';
+                    }
+                    $("#CityId").html(s);
+                }
+            });
+        }
+        $(".recom").each(function () {
+            var $select = $(this);
+            $.each(RecommendedArray, function (index, item) {
+                $select.append($('<option>', {
+                    value: item.Id,
+                    text: item.Name
+                }));
+            });
+        });
+            
+        $('#IsCountdownShowId').change(function () {
+            var isCountdownEnabled = $(this).val() === "true"; // 1 = Yes, 0 = No
+            var countdownInput = $('#CountdownInput');
+
+            if (isCountdownEnabled) {
+                countdownInput.prop('disabled', false);
+            } else {
+                countdownInput.prop('disabled', true).val(""); // Disable and clear the input
+            }
+        });
+
+        $("#saveBtn").click(async function () {
+
+            $("#saveBtn").prop("disabled", true);
+            var sname=$("#StaycationName").val().trim();
+            if(sname=="")
+            {
+                alert("Staycation Name cannot be empty.");
+                $("#saveBtn").prop("disabled", false);
+                return;
+            }
+                // Get selected Features types
+            var selectedFeatures = [];
+            $("input[name='SelectedFeatures']:checked").each(function () {
+                selectedFeatures.push($(this).val());
+            });
+            var selectedSmartExperience = [];
+            $("input[name='SelectedSmartExperience']:checked").each(function () {
+                selectedSmartExperience.push($(this).val());
+            });
+            var selectedSmartInclusion = [];
+            $("input[name='SelectedSmartInclusion']:checked").each(function () {
+                selectedSmartInclusion.push($(this).val());
+            });
+            var selectedSmarPrefferedHotel = [];
+            $("input[name='SelectedSmarPrefferedHotel']:checked").each(function () {
+                selectedSmarPrefferedHotel.push($(this).val());
+            });
+            var selectedSmartGroup = [];
+            $("input[name='SelectedSmartGroup']:checked").each(function () {
+                selectedSmartGroup.push($(this).val());
+            });
+            // Get selected Property types
+            var selectedPropertyTypes = [];
+            $("input[name='SelectedPropertyType']:checked").each(function () {
+                selectedPropertyTypes.push($(this).val());
+            });
+
+            if($("#IsCountdownShowId").val() == "true")
+            {
+                if($("#CountdownInput").val() == "")
+                {
+                    alert("Please select countDown Date.");
+                    $("#saveBtn").prop("disabled", false);
+                    return false;
+                }
+            }
+            let staycationData = {
+                    StaycationId:StaycationId,
+                    StaycationName:  $("#StaycationName").val(),
+                    StaycationTypeId:parseInt($("#StaycationTypeId").val()) || 0,
+                    CountryId: parseInt($("#CountryId").val()) || 0,
+                    StateId:parseInt($("#StateId").val()) || 0,
+                    CityId:parseInt($("#CityId").val()) || 0,
+                    IsRecommended:$("#IsRecommended").val() === "true",
+                    //IsBestSeller:$("#IsBestSeller").val() === "true",
+                    MidTagline: $("#MidTagline").val(), //TagOnThumbnail
+                    IsFamilySpecial:$("#IsFamilySpecial").val() === "true",
+                    IsBestPricingGuranteed:$("#IsBestPricingGuranteed").val() === "true",
+                    Location:$("#Location").val(),
+                    StaycationAddress:$("#StaycationAddress").val(),
+                    TagOnPrice:$("#TagOnPrice").val(),//TagOnPrice
+                    //PropertyType:$("#PropertyType").val(),
+                    PropertyType:selectedPropertyTypes.join(",").trim(","), // Store as comma-separated string
+                    Duration: $("#Duration").val(),
+                    CancellationPolicyId: $("#CancellationPolicyId").val(),
+                    TermsNConditions:$("#TermsNConditions").val(),
+                    ShortDescription: $("#ShortDescription").val(),
+                    Slug: $("#Slug").val(),
+                    Status:"true",
+                    WhatsNearBy:$("#WhatsNearBy").val(),
+                    TopAttractions:$("#TopAttractions").val(),
+                    PublicTransport:$("#PublicTransport").val(),
+                    RestaurantsAndCafes:$("#RestaurantsAndCafes").val(),
+                    ClosestAirports:$("#ClosestAirports").val(),
+                    BeachesNearby:$("#BeachesNearby").val(),
+                    HotelCategory:$("#HotelCategory").val(),
+                    IsFeatured: $("#IsFeatured").val() === "true",
+                    IsGuestLove:$("#IsGuestLove").val() === "true",
+                    Rating:$("#Rating").val(),
+                    NoOfReviews:$("#NoOfReviews").val(),
+                    ReviewRemark:$("#ReviewRemark").val(),
+                    Locality:$("#Locality").val(),
+                    CutPrice: $("#CutPrice").val(),//CutPricePercent
+                    FeatureIds: selectedFeatures.join(",").trim(","), // Store as comma-separated string
+                    CheckIn:$("#CheckIn").val(),
+                    CheckOut:$("#CheckOut").val(),
+                    IsCountdownShow: $("#IsCountdownShowId").val(),
+                    CountdownDate: $("#CountdownInput").val(),
+                    GrandTotalTag: $("#GrandTotalTag").val().trim(),
+                    SeatsLeftTag: $("#SeatsLeftTag").val().trim(),
+                    DiscountTag: $("#DiscountTag").val().trim(),
+                    CouponTag: $("#CouponTag").val().trim(),
+        SmartGroup: selectedSmartGroup.join(",").trim(","),
+        SmarPrefferedHotel: selectedSmarPrefferedHotel.join(",").trim(","),
+        SmartInclusion: selectedSmartInclusion.join(",").trim(","),
+        SmartExperience: selectedSmartExperience.join(",").trim(","),
+        CountdownTag:$("#CountdownTag").val()
+            };
+
+            $.ajax({
+                url: "/Staycation/SaveStaycation",
+                type: "POST",
+                async:false,
+                dataType: 'json',
+                data: staycationData,
+                success: function (response) {
+                    console.log("Response:", response);
+                    if (response.status === "Success") {
+                        alert("Staycation Saved successfully!");
+                        window.location.href = "/Staycation/Create?StaycationId=" + response.data.staycationId;
+                    } else {
+                        alert(response.message);
+                    }
+                    $("#saveBtn").prop("disabled", false);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error:", error);
+                    alert("An error occurred while saving the Staycation.");
+                    $("#saveBtn").prop("disabled", false);
+                }
+            });
+        });
+
+    </script>
+    <script src="~/scripts/summernote.min.js"></script>
+    <link href="~/content/summernote.min.css" rel="stylesheet" />
+
+}

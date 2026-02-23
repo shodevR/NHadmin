@@ -1,0 +1,87 @@
+﻿@model IEnumerable<CustomerExperience>
+@using NHBackendMigration.Constant
+
+<div class="page-title btnAndTitle">
+    <h4>Customer Experience</h4>
+</div>
+<hr />
+<button class="btn btn-primary" id="addExperienceBtn">Add Experience</button>
+
+<table class="table table-bordered table-striped text-center align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Name</th>
+            <th>Module</th>
+            <th>Country</th>
+            <th>Ratings</th>
+            <th>Status</th>
+            <th>Actions</th>
+
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.ModuleType.ToString()</td>
+                <td>@item.CountryEnum.ToString()</td>
+                <td>@item.Ratings ⭐</td>
+                <td>
+                    <span class="badge @(item.Status == 2 ? "bg-success" : item.Status == 3 ? "bg-danger" : "bg-secondary")">
+                        @(item.Status == 2 ? "Published" : item.Status == 3 ? "Rejected" : "Pending")
+                    </span>
+                </td>
+                <td>
+                    <button class="btn btn-info btn-sm mediaBtn" data-id="@item.Id">View Media</button>
+                    <button class="btn btn-success btn-sm statusBtn" data-id="@item.Id" data-status="2">Publish</button>
+                    <button class="btn btn-danger btn-sm statusBtn" data-id="@item.Id" data-status="3">Reject</button>
+                    <button class="btn btn-warning btn-sm editExp" data-id="@item.Id">Edit</button>
+
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="modal fade" id="mediaModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="mediaContent"></div>
+    </div>
+</div>
+<div class="modal fade" id="modalForm" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).on("click", ".statusBtn", function () {
+            $.post("/Common/UpdateExperienceStatus", {
+                id: $(this).data("id"),
+                status: $(this).data("status")
+            }, function (res) {
+                if (res.status === "Success") location.reload();
+                else alert(res.message);
+            });
+        });
+        $("#addExperienceBtn").click(function () {
+            debugger;
+            $("#modalContent").load("/Common/CreateOrEditExperience", function () {
+                $("#modalForm").modal("show");
+            });
+        });
+        $(document).on("click", ".editExp", function () {
+            $("#modalContent").load("/Common/CreateOrEditExperience?id=" + $(this).data("id"), function () {
+                $("#modalForm").modal("show");
+            });
+        });
+
+        $(document).on("click", ".mediaBtn", function () {
+            $("#mediaContent").load("/Common/GetExperienceMedia?id=" + $(this).data("id"), function () {
+                $("#mediaModal").modal("show");
+            });
+        });
+    </script>
+}

@@ -1,0 +1,311 @@
+﻿@model NHBackendMigration.ViewModel.SeasonalDealPagePart2DetailEnt
+@using NHBackendMigration.Constant
+@using NHBackendMigration.ViewModel
+@{
+
+	var PageId = ViewBag.PageId;
+	ViewBag.Title = (Model.PageId == 0) ? "Create" : "Update";
+
+
+
+	// var countdownValue = "";
+	// if (Model != null && Model.CountdownDate.HasValue)
+	// {
+	//     countdownValue = Model.CountdownDate.Value.ToString("yyyy-MM-ddTHH:mm");
+	// }
+}
+<style>
+	.panel {
+		padding: 12px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 12px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+		padding: 8px;
+	}
+
+	.table-responsive {
+		margin-top: 10px;
+	}
+
+	.checkbox, .radio {
+		position: relative;
+		display: block;
+		margin-top: 0px;
+		margin-bottom: 0px;
+	}
+</style>
+<div id="main-wrapper">
+	<div class="">
+		@* @if (@Model.PageId != null && PageId != 0)
+		{
+			<div class="row">
+				<div class="col-md-12">
+					<ul class="nav nav-pills" role="tablist" id="Packagetabl">
+						<li role="presentation" class="active"><a href="/Common/SeasonalDealPagePart2Create?PageId=@Model.PageId">Basic Details</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2Banner?PageId=@Model.PageId">Banner</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2Data?PageId=@Model.PageId">Data</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2Heading?PageId=@Model.PageId">Heading</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2FAQ?PageId=@Model.PageId">FAQs</a></li>
+					</ul>
+				</div>
+			</div>
+		} *@
+		<div class="page-title btnAndTitle">
+			<p class="breadcrumb-header">
+				@((ViewBag.PageId == null || ViewBag.PageId == 0) ? "Create Seasonal Deal Category" : "Update Seasonal Deal Category")
+			</p>
+		</div>
+		<div class="row">
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<div class="table-responsive">
+							<div class=" col-md-3 m-b-lg">
+								<label class="control-label">Country Origin</label>
+								<select class="form-control" id="CountryEnum" name="CountryEnum">
+									@foreach (var type in ViewBag.CountryEnum)
+									{
+										<option value="@type.Value" selected="@(type.Value == Model.CountryEnum ? "selected" : null)">
+											@type.Text
+										</option>
+									}
+								</select>
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label>Module</label>
+								<select name="Module" class="form-control" id="Module">
+									<option value="">Select Type</option>
+									@foreach (var type in ViewBag.Module)
+									{
+										<option value="@type.Value" selected="@(type.Value == Model.Module ? "selected" : null)">
+											@type.Text
+										</option>
+										
+									}
+								</select>
+							</div>
+							<div class="col-md-6 m-b-lg">
+								<label>Page Name</label>
+								<input class="form-control" id="PageName" value="@Model.PageName" name="PageName" placeholder="Page Name" autocomplete="off" />
+								<input type="hidden" id="PageId" value="@Model.PageId" name="PageId" />
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label for="WebPageThumbnail">Web Thumbnail(Logo)</label>
+								<input type="file" class="form-control" id="WebPageThumbnail" name="WebPageThumbnail">
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label for="OldWebPageThumbnail">Web Thumbnail(Logo) URL</label>
+								<br />
+								<a href="@Model.WebPageThumbnail" id="OldWebPageThumbnail" class="form-group" target="_blank">
+									see images
+								</a>
+							</div>
+							<div class="col-md-6 m-b-lg">
+								<label>Web Thumbnail Alt</label>
+								<input class="form-control" id="WebPageThumbnailAlt" value="@Model.WebPageThumbnailAlt" name="WebPageThumbnailAlt" placeholder="Web Page Thumbnail Alt" autocomplete="off" />
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label for="AppPageThumbnail">App Thumbnail(Logo)</label>
+								<input type="file" class="form-control" id="AppPageThumbnail" name="AppPageThumbnail">
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label for="OldAppPageThumbnail">App Thumbnail(Logo) URL</label>
+								<br />
+								<a href="@Model.AppPageThumbnail" id="OldAppPageThumbnail" class="form-group" target="_blank">
+									see images
+								</a>
+							</div>
+							<div class="col-md-6 m-b-lg">
+								<label>App Thumbnail Alt</label>
+								<input class="form-control" id="AppPageThumbnailAlt" value="@Model.AppPageThumbnailAlt" name="AppPageThumbnailAlt" placeholder="App Page Thumbnail Alt" autocomplete="off" />
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label for="BannerImage">Banner Image</label>
+								<input type="file" class="form-control" id="BannerImage" name="BannerImage">
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label for="OldBannerImage">Banner Image URL</label>
+								<br />
+								<a href="@Model.BannerImage" id="OldBannerImage" class="form-group" target="_blank">
+									see images
+								</a>
+							</div>
+							<div class="col-md-6 m-b-lg">
+								<label>Banner Alt</label>
+								<input class="form-control" id="BannerAlt" value="@Model.BannerAlt" name="BannerAlt" placeholder="Banner Alt" autocomplete="off" />
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label for="MobileBannerImage">Mobile Banner Image</label>
+								<input type="file" class="form-control" id="MobileBannerImage" name="MobileBannerImage">
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label for="OldMobileBannerImage">Mobile Banner Image URL</label>
+								<br />
+								<a href="@Model.MobileBannerImage" id="OldMobileBannerImage" class="form-group" target="_blank">
+									see images
+								</a>
+							</div>
+							<div class="col-md-6 m-b-lg">
+								<label>Mobile Banner Alt</label>
+								<input class="form-control" id="MobileBannerAlt" value="@Model.MobileBannerAlt" name="MobileBannerAlt" placeholder="Mobile Banner Alt" autocomplete="off" />
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<div class="form-check">
+									<input type="checkbox" class="form-check-input" id="IsComingSoon" name="IsComingSoon"
+									@(Model.IsComingSoon ? "checked" : "") />
+									<label for="IsComingSoon">Coming Soon</label>
+								</div>
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<div class="form-check">
+									<input type="checkbox" class="form-check-input" id="IsExpire" name="IsExpire"
+									@(Model.IsExpire ? "checked" : "") />
+									<label for="IsExpire">Expired</label>
+								</div>
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label>Priority</label>
+								<select asp-for="Priority" asp-items="ViewBag.PriorityList" class="form-control"></select>
+							</div>
+							<div class="col-md-3 m-b-lg">
+								<label for="footerHeading">Footer Heading Status</label>
+								<select name="FooterHeading" class="form-control" id="footerHeading">
+									<option value="true" selected="@(Model.FooterHeading ? "selected" : null)">Show</option>
+									<option value="false" selected="@(!Model.FooterHeading ? "selected" : null)">Hidden</option>
+								</select>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-4">
+			<button class="btn btn-primary" id="submitButton">@((ViewBag.PageId == null || ViewBag.PageId == 0) ? "Create" : "Update")</button>
+		</div>
+
+	</div>
+</div>
+
+
+
+@section scripts {
+	<script>
+		$("#submitButton").click(async function () {
+			// debugger;
+			var PageId = document.getElementById("PageId").value;
+			var PageName = ($("#PageName").val() || "").trim();
+			var WebPageThumbnailAlt = ($("#WebPageThumbnailAlt").val() || "").trim();
+			var AppPageThumbnailAlt = ($("#AppPageThumbnailAlt").val() || "").trim();
+			var BannerAlt = ($("#BannerAlt").val() || "").trim();
+			var MobileBannerAlt = ($("#MobileBannerAlt").val() || "").trim();
+			var IsComingSoon = $("#IsComingSoon").is(":checked");
+			var IsExpire = $("#IsExpire").is(":checked");
+			var WebPageThumbnail = $("#WebPageThumbnail")[0].files[0];
+			var AppPageThumbnail = $("#AppPageThumbnail")[0].files[0];
+			var BannerImage = $("#BannerImage")[0].files[0];
+			var MobileBannerImage = $("#MobileBannerImage")[0].files[0];
+			var CountryEnum = document.getElementById("CountryEnum").value;
+			var Module= $("#Module").val();
+			var footerHeading = $("#footerHeading").val() === "true";
+			if (CountryEnum == "0"|| CountryEnum == "") {
+				alert('Select Origin');
+				return;
+			}
+			if (PageName === '') {
+				alert('Page name cannot be empty!');
+				return;
+			}
+			// if (PageSlug === '') {
+			// 	alert('Slug cannot be empty!');
+			// 	return;
+			// }
+			if (WebPageThumbnailAlt === '') {
+				alert('Web Page Thumbnail Alt cannot be empty!');
+				return;
+			}
+			if (AppPageThumbnailAlt === '') {
+				alert('App Page Thumbnail Alt cannot be empty!');
+				return;
+			}
+			if (BannerAlt === '') {
+				alert('Banner Alt cannot be empty!');
+				return;
+			}
+			if (MobileBannerAlt === '') {
+				alert('Mobile Banner Alt cannot be empty!');
+				return;
+			}
+
+
+			var formData = new FormData();
+			formData.append("PageId", PageId);
+			formData.append("PageName", PageName);
+			formData.append("IsComingSoon", IsComingSoon);
+			formData.append("IsExpire", IsExpire);
+			formData.append("WebPageThumbnailAlt", WebPageThumbnailAlt);
+			formData.append("AppPageThumbnailAlt", AppPageThumbnailAlt);
+			formData.append("BannerAlt", BannerAlt);
+			formData.append("MobileBannerAlt", MobileBannerAlt);
+			formData.append("CountryEnum", CountryEnum);
+			formData.append("Module", Module);
+			formData.append("Priority", $("#Priority").val());
+			formData.append("FooterHeading", footerHeading);
+
+			if (WebPageThumbnail) {
+				formData.append("Thumbnail", WebPageThumbnail); // name should match backend param
+			}
+			if (AppPageThumbnail) {
+				formData.append("AppThumbnailFile", AppPageThumbnail); // name should match backend param
+			}
+			if (BannerImage) {
+				formData.append("Banner", BannerImage); // name should match backend param
+			}
+			if (MobileBannerImage) {
+				formData.append("MobileBanner", MobileBannerImage); // name should match backend param
+			}
+			$.ajax({
+				url: "/Common/CreateOrUpdateSeasonalDealPart2",
+				type: "POST",
+				data: formData,
+				contentType: false,
+				processData: false,
+				success: function (response) {
+					if (response.status === "success")
+					{
+						alert(response.message);
+						window.location.href = "/common/SeasonalDealPagePart2Create?PageId=" + response.data.pageId;
+					}
+					else
+					{
+						alert(response.message);
+					}
+				},
+				error: function (xhr, status, error) {
+					console.error("Error:", error);
+					alert("An error occurred while saving the package.");
+				}
+			});
+		});
+	</script>
+}

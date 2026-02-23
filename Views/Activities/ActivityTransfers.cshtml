@@ -1,0 +1,165 @@
+﻿@using NHBackendMigration.ViewModel
+@{
+
+    var activityId = ViewBag.activityId;
+    ViewBag.Title = "Activity Transfers";
+    var Transfers = ViewBag.TransfersMapData;
+
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .scroll_this {
+        overflow-y: scroll;
+        height: 400px;
+        scrollbar-width: thin;
+        scrollbar-width: thin;
+    }
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .table-responsive {
+        margin-top: 10px;
+    }
+</style>
+<div id="main-wrapper">
+    <div class="">
+        @if (activityId != null && activityId != 0)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Transferstabl">
+                        <li role="presentation"><a href="/Activities/ActivityCreate?ActivityId=@activityId">Basic Details</a></li>
+                        <li role="presentation"><a href="/Activities/ActivityDescription?ActivityId=@activityId">Description</a></li>
+                        <li role="presentation"><a href="/Activities/ActivityIncludes?ActivityId=@activityId">Includes</a></li>
+                        <li role="presentation"><a href="/Activities/ActivityOptions?ActivityId=@activityId">Options</a></li>
+                        <li role="presentation" class="active"><a href="/Activities/ActivityTransfers?ActivityId=@activityId">Transfer</a></li>
+                        <li role="presentation"><a href="/Activities/ActivityImages?ActivityId=@activityId">Images</a></li>
+                        <li role="presentation"><a href="/Activities/ActivityInclusionExclusion?ActivityId=@activityId">Inclusion/Exclusion</a></li>
+                        <li role="presentation"><a href="/Activities/ActivityBuyingPrice?ActivityId=@activityId">Buying Price</a></li>
+                        <li role="presentation"><a href="/Activities/ActivitySellingPrice?ActivityId=@activityId">Selling Price</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Set Transfers In Activity</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="table mt-3">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="w5">S.NO</th>
+                                        <th class="w30">Transfer Id</th>
+                                        <th>Transfer Name</th>
+                                        <th>Is Active</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                            <div class="scroll_this">
+                                <table class="table">
+                                    <tbody id="TableBody">
+                                        @{
+                                            int sno = 1;
+                                        }
+                                        @foreach (var transfer in Transfers)
+                                        {
+                                            <tr data-transferid="@transfer.TransferId">
+                                                <td class="w5">@sno</td>
+                                                <td class="w30">@transfer.TransferId</td>
+                                                <td>@transfer.TransferName</td>
+                                                <td>
+                                                    <input type="checkbox" class="transfer-checkbox" @(transfer.IsActive ? "checked" : "") />
+                                                </td>
+                                            </tr>
+                                            sno++;
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <input type="hidden" id="ActivityId" value="@activityId" name="ActivityId" />
+            <button class="btn btn-primary" id="submitButton">Save</button>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $("#submitButton").click(function () 
+        {
+            $("#submitButton").prop("disabled", true);
+
+            let tableData = [];
+            let activityId = @ViewBag.activityId;
+
+            $("#TableBody tr").each(function () 
+            {
+                let transferId = $(this).data("transferid");
+                let isActive = $(this).find(".transfer-checkbox").is(":checked");
+
+                let rowData = {
+                    TransferId: transferId,
+                    ActivityId: activityId,
+                    IsActive: isActive
+                };
+
+                tableData.push(rowData);
+            });
+
+            $.ajax({
+                url: "/Activities/SaveActivityTransfersMap",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(tableData),
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status === 'success') 
+                    {
+                        window.location.href = "/Activities/ActivityTransfers?ActivityId=" + response.data;
+                    }
+                    $("#submitButton").prop("disabled", false);
+                },
+                error: function (xhr) {
+                    console.error("Error:", xhr.responseText);
+                    $("#submitButton").prop("disabled", false);
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,213 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title="Sitemap Editor";
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+</style>
+<div class="page-title">
+    <h3 class="breadcrumb-header" id="packageTitle">Sitemap Editor</h3>
+</div>
+<div class="row">
+   
+    <div class="col-md-12">
+        <div class="row">
+            <div class="col-md-3">
+                <label for="CountryEnumSearch" class="control-label">Country Origin</label>
+                <select class="form-control" id="CountryEnumSearch" name="CountryEnumSearch" onchange="OnCountryChange()">
+                    <option value="0">select Country Origin</option>
+                    @foreach (var type in ViewBag.CountryEnum)
+                    {
+                        <option value="@type.Value">@type.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Select File Type</label>
+                <select class="form-control" id="filetype" onchange="OnFileTypeChange()">
+                    <option value="">Select Country Origin first</option>
+                </select>
+            </div>
+            <div class="col-md-3" id="autogenretsitemapbtn">
+                <label>Auto Generate SitemapXML</label>
+                <button class="btn btn-primary" style="margin-top: 4px;" onclick="window.open('/Home/GenerateAutoSitemapXML', '_blank')">
+                    Click to Generate SitemapXML
+                </button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12" id="contentDiv" style="padding-top:20px;display:none">
+                <div class="card">
+                    <div class="card-body">
+                        <textarea class="form-control" id="content" style=" height:55vh; " placeholder="Select File"></textarea>
+                    </div>
+                    <br />
+                    <button class="btn btn-primary" onclick="SaveData()">Save Data</button>
+                </div>
+            </div>
+        </div>
+        
+
+
+    </div>
+  
+</div>
+
+@section Scripts {
+    
+    <script>
+        function OnCountryChange() {
+            const country = $("#CountryEnumSearch").val();
+            const $filetype = $("#filetype");
+            const $autogenBtn = $("#autogenretsitemapbtn");
+
+            let options = "";
+
+            // Show/hide the autogen button
+            if (country == "0") 
+            {
+                $autogenBtn.show();
+            } 
+            else 
+            {
+                $autogenBtn.hide();
+            }
+
+            // Update filetype options based on selected country
+            if (country == "1") {
+                options = `
+                    <option value="">Select File</option>
+                    <option value="robots.txt">robots.txt</option>
+                    <option value="sitemap.xml">sitemap.xml</option>
+                    <option value="static_sitemap.xml">static_sitemap.xml</option>
+                    <option value="page_sitemap.xml">page_sitemap.xml</option>
+                    <option value="holiday_sitemap.xml">holiday_sitemap.xml</option>
+                    <option value="blog_sitemap.xml">blog_sitemap.xml</option>
+                    <option value="travel-guide_sitemap.xml">travel-guide_sitemap.xml</option>
+                    <option value="things-to-do_sitemap.xml">things-to-do_sitemap.xml</option>
+                    <option value="coupon_sitemap.xml">coupon_sitemap.xml</option>
+                    <option value="deals_sitemap.xml">deals_sitemap.xml</option>`;
+
+                    // <option value="image_sitemap.xml">image_sitemap.xml</option>
+            } 
+            else if (country == "2") 
+            {
+                options = `
+                    <option value="">Select File</option>
+                    <option value="robots.txt">robots.txt</option>
+                    <option value="sitemap.xml">sitemap.xml</option>
+                    <option value="static_sitemap.xml">static_sitemap.xml</option>
+                    <option value="page_sitemap.xml">page_sitemap.xml</option>
+                    <option value="holiday_sitemap.xml">holiday_sitemap.xml</option>
+                    <option value="activity_sitemap.xml">activity_sitemap.xml</option>
+                    <option value="staycations_sitemap.xml">staycations_sitemap.xml</option>
+                    <option value="visas_sitemap.xml">visas_sitemap.xml</option>
+                    <option value="blog_sitemap.xml">blog_sitemap.xml</option>
+                    <option value="travel-guide_sitemap.xml">travel-guide_sitemap.xml</option>
+                    <option value="things-to-do_sitemap.xml">things-to-do_sitemap.xml</option>
+                    <option value="coupon_sitemap.xml">coupon_sitemap.xml</option>
+                    <option value="deals_sitemap.xml">deals_sitemap.xml</option>`;
+
+                    // <option value="Image_sitemap.xml">Image_sitemap.xml</option>
+            }
+            else
+            {
+                options = `<option value="">Select Country Origin first</option>`;
+            }
+
+            // Update the dropdown
+            $filetype.html(options);
+    
+            // Hide content on change
+            $("#contentDiv").hide();
+            $("#content").val("");
+        }
+
+
+        function OnFileTypeChange() {
+            const fileType = $("#filetype").val();
+            const country = $("#CountryEnumSearch").val();
+            const $autogenBtn = $("#autogenretsitemapbtn");
+            $("#content").val("");
+            if (fileType === "") {
+                $autogenBtn.show();
+                // alert("Please select file.");
+                $("#contentDiv").hide();
+                return false;
+            }
+
+            $.ajax({
+                url: "/Home/GetSitemapXMLFileData",
+                type: "POST",
+                async: false,
+                data: {
+                    FileType: fileType,
+                    Country: country
+                },
+                success: function (response) 
+                {
+                    if (response.status === "success") {
+                        $autogenBtn.hide();
+                        $("#contentDiv").show();
+                        $("#content").val(response.data.content);
+                    } 
+                    else 
+                    {
+                        alert(response.message);
+                        $("#contentDiv").show();
+                        $("#content").val("");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error:", error);
+                    alert("File Not Found.");
+                    $("#content").val("");
+                }
+            });
+        }
+
+
+        function SaveData() {
+            //alert(r.Message);
+              $.ajax({
+                    url: "/Home/SaveSitemapXMLEditorData",
+                    type: "POST",
+                    async:false,
+                    data: {FileType: $("#filetype").val(), Content: $("#content").val(), Country: $("#CountryEnumSearch").val()},
+                    success: function (response) 
+                    {
+                        if (response.status === "success") {
+                            alert(response.message);
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) 
+                    {
+                        console.error("Error:", error);
+                        alert("An error occurred while saving the facility.");
+                    }
+                });
+        }
+    </script>
+}

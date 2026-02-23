@@ -1,0 +1,222 @@
+﻿@{
+    ViewBag.Title = "Transfer";
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 0px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 5px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .scroll_this {
+        overflow-y: scroll;
+        height: 435px;
+        scrollbar-width: thin;
+    }
+    .table-responsive {
+        margin-top: 10px;
+    }
+
+    tr td, tr  th{
+        text-align:center;
+    }
+</style>
+
+<div>
+    <p class="breadcrumb-header">Transfer Master List</p>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <form id="TransferForm">
+            <div class="col-md-4">
+                <input type="hidden" id="TransferId" />
+                <div class="form-group">
+                    <label for="TransferName">Transfer Name*</label>
+                    <input type="text" class="form-control" id="TransferName" placeholder="Enter Transfer" required autocomplete="off" />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label>Is Price Allowed*</label>
+                <select class="form-control" name="IsPriceAllowed" id="IsPriceAllowed">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Is Pax Allowed*</label>
+                <select class="form-control" name="IsPaxAllowed" id="IsPaxAllowed">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+            <div class="col-md-3" style="margin-top:23px">
+                <button type="submit" class="btn btn-primary" id="save">Save</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 10%;">
+                    Reset
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <div class="panel panel-white">
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th class="w10">S.NO</th>
+                                <th class="w10">ID</th>
+                                <th class="w40">Transfer Name</th>
+                                <th class="w15">Is Price Allowed</th>
+                                <th class="w15">Is Pax Allowed</th>
+                                <th class="w10">Actions</th>
+                            </tr>
+                        </thead>
+                    </table>
+                    <div class="scroll_this">
+                        <table class="table" id="tableBodyData">
+                            <tbody>
+                                <tr><td colspan="6" style="font-size: 18px;font-weight: 800;" class="text-center">No Transfer found...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+            loadTransfers(); // Load Data when Page Loads
+
+            // Save or Update Transfer
+            $("#TransferForm").submit(function (e) {
+                e.preventDefault();
+                
+                var TransferId = $("#TransferId").val();
+                var TransferName = ($("#TransferName").val()).trim();
+                var IsPriceAllowed = $("#IsPriceAllowed").val();
+                var IsPaxAllowed = $("#IsPaxAllowed").val();
+
+             
+                if (TransferName == '') {
+                    alert('Transfer Name can not empty!...');
+                    return;
+                }
+                $("#save").prop("disabled", true);
+
+                $.ajax({
+                    url: "/Activities/SaveActivitiesTransfersMaster",
+                    type: "POST",
+                    data: {
+                        TransferId: TransferId,
+                        TransferName: TransferName,
+                        IsPriceAllowed: IsPriceAllowed,
+                        IsPaxAllowed: IsPaxAllowed
+                    },
+                    success: function (response) 
+                    {
+                        if (response.status === "success") 
+                        {
+                            alert(response.message);
+                            loadTransfers();
+                            resetForm();
+                        }
+                        else {
+                            alert(response.message);
+                        }
+                        $("#save").prop("disabled", false);
+                    },
+                    error: function () {
+                        $("#save").prop("disabled", false);
+                        alert("Something went wrong while saving the data.");
+                    }
+                });
+            });
+        });
+
+        // Load Transfers
+        function loadTransfers() {
+            $.ajax({
+                url: "/Activities/GetMasterTransfer",
+                type: "GET",
+                success: function (data) {
+
+                    var tbody = $("#tableBodyData tbody");
+                    tbody.empty(); // Clear existing rows
+
+                    if (data.length > 0) {
+                        $.each(data, function (index, item) {
+                            var row = `<tr>
+                                            <td class="w10" >${index + 1}</td>
+                                            <td class="w10" >${item.transferId}</td>
+                                            <td class="w40">${item.transferName}</td>
+                                            <td class="w15">${item.isPriceAllowed ? 'Yes' : 'No'}</td>
+                                            <td class="w15">${item.isPaxAllowed ? 'Yes' : 'No'}</td>
+                                            <td class="w10">
+                                                <button class="btn btn-sm btn-warning" onclick="editTransfer(${item.transferId}, '${item.transferName}', ${item.isPriceAllowed}, ${item.isPaxAllowed})">Edit</button>
+                                            </td>
+                                        </tr>`;
+                            tbody.append(row);
+                        });
+                    }
+                    else 
+                    {
+                        tbody.append(`<tr><td colspan="4" style="font-size: 18px;font-weight: 800;" class="text-center">No Transfer found...</td></tr>`);
+                    }
+
+                }
+            });
+        }
+
+        // Edit Transfer
+        function editTransfer(id, name, isPriceAllowed, isPaxAllowed) {
+            $("#TransferId").val(id);
+            $("#TransferName").val(name);
+            $("#IsPriceAllowed").val(isPriceAllowed.toString());
+            $("#IsPaxAllowed").val(isPaxAllowed.toString());
+            $("#save").text("Update");
+            $("html, body").animate({ scrollTop: 0 }, "slow");
+        }
+
+
+        // Reset Form
+        function resetForm() 
+        {
+            $("#TransferId").val("0");
+            $("#TransferName").val("");
+            $("#IsPriceAllowed").val("false");
+            $("#IsPaxAllowed").val("false");
+            $("#save").text("Save");
+        }
+    </script>
+}

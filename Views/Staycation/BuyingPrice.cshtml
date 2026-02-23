@@ -1,0 +1,594 @@
+﻿@{
+    ViewBag.Title = "Buying Price";
+    var staycationId = ViewBag.StaycationId;
+    List<Slab> Slabs = ViewBag.Slabs;
+}
+<style>
+    #myModal1, #myModalEditText {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    body.modal-open {
+        overflow: hidden;
+    }
+
+    /* .modal-content {
+        border: 1px solid #626262 !important;
+        margin-top: 20%;
+    } */
+
+    .btn-danger {
+        border-color: #ff0014 !important;
+        background-color: #ff0014 !important;
+        transition: all .2sease-in-out;
+    }
+
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 10px;
+    }
+</style>
+
+<div id="main-wrapper">
+    <div class="">
+        @if (staycationId != 0)
+        {
+            <div class="row" ng-if="isshowtabs">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                        <li role="presentation"><a href="/Staycation/Create?StaycationId=@staycationId" id="basicDetails">Basic Details</a></li>
+                        <li role="presentation"><a href="/Staycation/Description?StaycationId=@staycationId" id="description">Description</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomOption?StaycationId=@staycationId" id="roomOption">Room Option</a></li>
+                        <li role="presentation"><a href="/Staycation/HouseRule?StaycationId=@staycationId" id="houseRule">House Rules</a></li>
+                        <li role="presentation"><a href="/Staycation/MealsMap?StaycationId=@staycationId" id="mealsMap">Map Meals</a></li>
+                        <li role="presentation"><a href="/Staycation/StaycationFacilityMap?StaycationId=@staycationId" id="facilityMap">Map Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomFacilityMap?StaycationId=@staycationId&RoomId=0" id="roomfacilityMap">Map Room Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/Images?StaycationId=@staycationId" id="images">Images</a></li>
+                        <li role="presentation"><a href="/Staycation/PropertyImages?StaycationId=@staycationId" id="propertyimages"> Property Images</a></li>
+                        <li role="presentation" class="active"><a href="/Staycation/BuyingPrice?StaycationId=@staycationId" id="buyingPrice">Buying Price</a></li>
+                        <li role="presentation"><a href="/Staycation/SellingPrice?StaycationId=@staycationId" id="sellingPrice">Selling Price</a></li>
+                    </ul>
+                    <br>
+                </div>
+            </div>
+        }
+        <div class="page-title">
+            <h3 class="breadcrumb-header">Buying Price</h3>
+        </div>
+        <div class="row">
+            <div id="myModal1">
+                <div class="modal-dialog modal-md" style="width:700px">
+                    <!-- Modal content-->
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" onclick="closeSlab()">&times;</button>
+                            <h4 class="modal-title">Add Slab</h4>
+                        </div>
+                        <div class="modal-body">
+                            <div class="col-md-4">
+                                <label>Slab</label>
+                                <input id="SlabName" placeholder="Slab Name" class="form-control" required name="SlabName" />
+                                <input type="hidden" id="SlabId"  name="SlabId" />
+                            </div>
+                            <div class="col-md-4">
+                                <label>From Date</label>
+                                <input class="form-control" id="FromDate" name="FromDate" />
+                            </div>
+                            <div class="col-md-4">
+                                <label>To Date</label>
+                                <input class="form-control" id="ToDate" name="ToDate" />
+                            </div>
+                            <div class="col-md-4">
+                                <br>
+                                <button class="btn btn-primary" onclick="SaveSlab()">Save Slab</button>
+                                <button type="button" id="closeImgMBtn" class="btn btn-default" onclick="closeImage()">Close</button>
+                            </div>
+                            <br />
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div style="max-height: 300px; overflow-y: auto; overflow-x: auto; display: block;">
+                                    <table class="table table-striped table-bordered" id="slabTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Slab Name</th>
+                                                <th>From Date</th>
+                                                <th>To Date</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @* <tr ng-repeat="sn in StaycationSlabsData">
+                                                <td ng-bind="sn.SlabName"></td>
+                                                <td ng-bind="sn.FromDate"></td>
+                                                <td ng-bind="sn.ToDate"></td>
+                                                <td><button class="btn btn-primary" ng-click="EditSlab(sn)">Edit</button>&nbsp;<button class="btn btn-primary" ng-click="DeleteSlab(sn.SlabId)">Delete</button></td>
+                                            </tr>
+                                            <tr ng-if="StaycationSlabsData.length == 0">
+                                                <td colspan="4">No records Found</td>
+                                            </tr> *@
+                                        </tbody>
+                                    </table>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                        </div>
+                      @*   <div class="modal-footer">
+                            <button type="button" id="saveimgbtn" class="btn btn-success" onclick="SaveSlab()">Save Slab</button>
+                            <button type="button" id="closeImgMBtn" class="btn btn-default" onclick="closeImage()">Close</button>
+                        </div> *@
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 m-b-lg">
+                <label>Select Slab</label>
+                <select class="form-control" id="drpSlabId" name="drpSlabId" onchange="BindMealsNRooms(this)">
+                    <option value="">Select Slab</option>
+                    @if (ViewBag.Slabs != null)
+                    {
+                        foreach (var slab in Slabs)
+                        {
+                            <option value="@slab.SlabId">
+                                @slab.SlabName
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 m-b-lg">
+                <br />
+                <button class="btn btn-primary" onclick="addSlab()">Add Slab+</button>
+            </div>
+            
+            <div id="cpslab">
+                <div class="col-md-3 m-b-lg">
+                    <label>Copy From Slab</label>
+                    <select class="form-control" id="drpCopySlabId" name="drpCopySlabId">
+                        <option value="">Select Slab</option>
+                        @if (ViewBag.Slabs != null)
+                        {
+                            foreach (var slab in Slabs)
+                            {
+                                <option value="@slab.SlabId">
+                                    @slab.SlabName
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 m-b-lg">
+                    <br />
+                    <button class="btn btn-primary" onclick="CopySlab()">Copy Slab</button>
+                </div>
+            </div>
+
+
+            <div class="col-md-12 m-b-lg">
+                <label>Meal</label>
+                <table class="table table-striped table-bordered" id="TableMeal">
+                    <thead>
+                        <tr>
+                            <th>Meal Name</th>
+                            <th>Adult Price</th>
+                            <th>Child Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                       
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-12 m-b-lg">
+                <label>Room Options</label>
+                <table class="table table-striped table-bordered" id="TableRoom">
+                    <thead>
+                        <tr>
+                            <th>Room Name</th>
+                            <th>Description</th>
+                            <th> Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                       
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary" onclick="Save()" id="btnSave">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+    <script type="text/javascript" src="//code.jquery.com/ui/1.9.2/jquery-ui.js"></script>
+    <link rel="stylesheet" type="text/css" href="//code.jquery.com/ui/1.9.2/themes/base/jquery-ui.css">
+    <script>
+        $(document).ready(function () {
+            $('#cpslab').hide();
+            BindSlabs();
+        });
+
+        function updateCopySlabDropdown()
+        {
+            var selectedSlabId = $('#drpSlabId').val();
+            var $copyDropdown = $('#drpCopySlabId');
+
+            if (selectedSlabId === "") 
+            {
+                $('#cpslab').hide();
+            } 
+            else
+            {
+                $('#cpslab').show();
+
+                // Show all options first
+                $copyDropdown.find('option').show();
+
+                // Hide the selected option from Copy list
+                $copyDropdown.find(`option[value="${selectedSlabId}"]`).hide();
+
+                // Reset copy selection
+                $copyDropdown.val('');
+            }
+        }
+
+        function CopySlab()
+        {
+            let toSlab = $('#drpSlabId').val();
+            let fromSlab = $('#drpCopySlabId').val();
+            if (confirm("Are you sure want to copy slab ?"))
+            {
+                if(toSlab=="" || fromSlab==null)
+                {
+                    alert("Please select both slab.");
+                    return false;
+                }
+
+                if(toSlab==fromSlab)
+                {
+                    alert("both slab not be same.");
+                    return false;
+                }
+
+                var StaycationId="@ViewBag.StaycationId";
+                $.ajax({
+                    url: "/Staycation/CopySlab",
+                    type: "GET",
+                   data: {StaycationId: StaycationId, FromSlab: fromSlab, ToSlab: toSlab},
+                    success: function (response) {
+                        if (response.status === "Success")
+                        {
+                           alert(response.message);
+                           BindMealsNRooms();
+                        }
+                        else
+                        {
+                            alert(response.message);
+                        }
+                    }
+                });
+            }
+
+            
+        }
+
+
+        // Bind change event
+        $('#drpSlabId').on('change', function () {
+            updateCopySlabDropdown();
+        });
+
+
+            function closeSlab() {
+            $("#SlabId").val("");
+            $("#FromDate").val("");
+            $("#ToDate").val("");
+            $("#SlabName").val("");
+            $('#myModal1').hide();
+            $('body').removeClass('modal-open');
+        }
+               // Function to open the image modal
+        function addSlab() {
+            $('#myModal1').show();
+            $('body').addClass('modal-open');
+        }
+         $("#FromDate").datepicker({
+                dateFormat: "dd-M-yy",
+                minDate: 0,
+                onSelect: function () {
+                    var dt2 = $('#ToDate');
+                    var startDate = $(this).datepicker('getDate');
+                    //add 30 days to selected date
+                    startDate.setDate(startDate.getDate() + 30);
+                    var minDate = $(this).datepicker('getDate');
+                    var dt2Date = dt2.datepicker('getDate');
+                    //difference in days. 86400 seconds in day, 1000 ms in second
+                    var dateDiff = (dt2Date - minDate) / (86400 * 1000);
+
+                    //dt2 not set or dt1 date is greater than dt2 date
+                    if (dt2Date == null || dateDiff < 0) {
+                        dt2.datepicker('setDate', minDate);
+                    }
+                    //dt1 date is 30 days under dt2 date
+                    else if (dateDiff > 30) {
+                        dt2.datepicker('setDate', startDate);
+                    }
+                    //sets dt2 maxDate to the last day of 30 days window
+                    dt2.datepicker('option', 'maxDate', startDate);
+                    //first day which can be selected in dt2 is selected date in dt1
+                    dt2.datepicker('option', 'minDate', minDate);
+                }
+            });
+
+            $('#ToDate').datepicker({
+                dateFormat: "dd-M-yy",
+                minDate: 0
+            });
+            function SaveSlab(){
+                var SlabId=$("#SlabId").val();
+                var SlabName= $("#SlabName").val();
+                if(SlabName=="" || SlabName==null){
+                 alert("Please enter slab name.");
+                    return false;
+                }
+                var FromDate=$("#FromDate").val();
+                var ToDate=$("#ToDate").val();
+                var StaycationId="@ViewBag.StaycationId";
+                $.ajax({
+                    url: "/Staycation/AddOrUpdateSlab",
+                    type: "POST",
+                    data: { SlabId: SlabId, SlabName: SlabName, FromDate: FromDate , ToDate:ToDate ,StaycationId:StaycationId},
+                    success: function (response) {
+                        if (response.status === "Success") {
+                            alert("Slab Saved successfully!");
+                            BindSlabs();
+                            //window.location.href = "/Staycation/BuyingPrice?StaycationId=" + StaycationId;
+                            resetForm();
+                        } else {
+                            alert(response.message);
+                        }
+                    }
+                });
+            }
+           function BindSlabs() {
+            var StaycationId="@ViewBag.StaycationId";
+            $.ajax({
+                url: "/Staycation/GetSlabsByStaycationId",
+                type: "GET",
+               // data: {staycationId: StaycationId, slabId:SlabId},
+                data: {staycationId: StaycationId},
+                success: function (response) {
+                     if (response.status === "Success") {
+                    // Table
+                    var rows = "";
+                    $.each(response.data, function (index, item) {
+                        rows += `<tr>
+                                    <td>${item.slabName}</td>
+                                    <td>${item.fromDate}</td>
+                                    <td>${item.toDate}</td>
+                                    <td>
+                                    <button class="btn btn-primary" onclick="EditSlab(${item.slabId})">Edit</button>&nbsp;<button class="btn btn-primary" onclick="DeleteSlab(${item.slabId})">Delete</button>
+                                    </td>
+                                    
+                                </tr>`;
+                    });
+                    $("#slabTable tbody").html(rows);
+                    // Dropdown
+                     var $dropdown = $("#drpSlabId");
+                      // Clear all existing options
+                     $dropdown.empty();
+                     // Add the default option
+                     $dropdown.append(`<option value=""> Select Slab</option>`);
+                     // Append new options from the data
+                     $.each(response.data, function (index, item) {
+                                 $dropdown.append(`<option value="${item.slabId}">${item.slabName}</option>`);
+                     });
+                    }
+
+
+                     else {
+                            alert(response.message);
+                        }
+                }
+            });
+          }
+
+                  // Function to delete an image
+        function DeleteSlab(SlabId)
+        {
+            if (!confirm('Are you sure you want to delete this Slab?')) return;
+
+            // let staycationId = @staycationId;
+
+            $.ajax({
+                url: '/Staycation/DeleteSlab',
+                type: 'POST',
+                data: { SlabId: SlabId },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success")
+                    {
+                        BindSlabs();
+                    }
+                },
+                error: function ()
+                {
+                    alert('An error occurred while deleting the Slab.');
+                }
+            });
+        }
+
+          function BindMealsNRooms() {
+            var StaycationId="@ViewBag.StaycationId";
+           // var SlabId= selectElement.value;
+            var SlabId=parseInt($("#drpSlabId").val())||0;
+            $.ajax({
+                url: "/Staycation/GetBuyingPrices",
+                type: "GET",
+                data: {staycationId: StaycationId, slabId:SlabId},
+                success: function (response) 
+                {
+                    console.log(response);
+                     if (response.status === "Success") {
+                    var Mealrows = "";
+                    $.each(response.data.meals, function (index, item) {
+                        Mealrows += `<tr>
+                                   <td>${item.mealName}<input type="hidden" class="form-control" value=${item.buyingId} />
+                                   <input type="hidden" class="form-control" value=${item.mealId} />
+                                   </td>
+                                    <td><input type="number" class="form-control" value=${item.adultPrice} /></td>
+                                    <td><input type="number" class="form-control" value=${item.childPrice} />
+                                    <input type="hidden" class="form-control" value="${item.mealName}" />
+                                    </td>
+                                </tr>`;
+                    });
+                    // $("#TableMeal tbody").html(Mealrows);
+                            $("#TableMeal tbody").empty(); // Clears the tbody
+        $("#TableMeal tbody").html(Mealrows);
+                              var Roomrows = "";
+                    $.each(response.data.options, function (index, item) {
+                        Roomrows += `<tr>
+                                   <td>${item.optionName}<input type="hidden" class="form-control" value=${item.buyingId} />
+                                   <input type="hidden" class="form-control" value=${item.optionId} />
+                                   </td>
+                                   <td>${item.description}</td>
+                                   <td><input type="number" class="form-control" value=${item.adultPrice} />
+                                   <input type="hidden" class="form-control" value="${item.optionName}" />
+                                   <input type="hidden" class="form-control" value=${item.roomOptionId} />
+                                   <input type="hidden" class="form-control" value="${item.description}" />
+                                   </td>
+                                </tr>`;
+                    });
+                    $("#TableRoom tbody").html(Roomrows);
+                    }
+                     else {
+                            alert(response.message);
+                        }
+                }
+            });
+          }
+        function resetForm() {
+            $("#SlabId").val("");
+            $("#FromDate").val("");
+            $("#ToDate").val("");
+            $("#SlabName").val("");
+        }
+
+        function Save(){
+                var StaycationId=parseInt("@ViewBag.StaycationId");
+                var SlabId=parseInt($("#drpSlabId").val())||0;
+                let Prices = [];
+                $("#TableMeal tbody tr").each(function () {
+                    var price= parseFloat($(this).find("input").eq(2).val());
+                    if(price>0)
+                    {
+                    Prices.push({
+                        BuyingId: parseInt($(this).find("input").eq(0).val())||0,
+                        StaycationId: StaycationId||0,
+                        SlabId: SlabId,
+                        Type: "Meal",
+                        OptionId:0,
+                        MealId:parseInt($(this).find("input").eq(1).val())||0,
+                        AdultPrice:parseFloat($(this).find("input").eq(2).val())||0,
+                        ChildPrice:parseFloat($(this).find("input").eq(3).val())||0,
+                        FromPax:0,
+                        ToPax:0,
+                        MealName:$(this).find("input").eq(4).val()||'',
+                        OptionName:"",
+                        Status: "true",
+                        RoomOptionId:0,
+                        Description:""
+                    });
+                    }
+                });
+                 $("#TableRoom tbody tr").each(function () {
+                     var price= parseFloat($(this).find("input").eq(2).val());
+                    if(price>0)
+                    {
+                        Prices.push({
+                            BuyingId:parseInt($(this).find("input").eq(0).val())||0,
+                            StaycationId: StaycationId||0,
+                            SlabId: SlabId,
+                            Type: "Option",
+                            OptionId:parseInt($(this).find("input").eq(1).val())||0,
+                            MealId:0,
+                            AdultPrice: parseFloat($(this).find("input").eq(2).val())||0,
+                            ChildPrice:0,
+                            FromPax:0,
+                            ToPax:0,
+                            MealName:"",
+                            OptionName:$(this).find("input").eq(3).val()||'',
+                            Status: "true",
+                            RoomOptionId:parseInt($(this).find("input").eq(4).val())||0,
+                            Description:$(this).find("input").eq(5).val()||''
+                    });
+                    }
+                });
+                 let requestData = {
+                                     BuyingPrice:Prices
+                                   };
+                $.ajax({
+                    url: "/Staycation/AddOrUpdateBuyingPrice",
+                    type: "POST",
+                    dataType: "json",  // ✅ Expect JSON response
+                    data: requestData,
+                    success: function (response) {
+                        if (response.status === "Success") {
+                            alert("Buying Price Saved successfully!");
+                           BindMealsNRooms();
+                        } else {
+                            alert(response.message);
+                        }
+                    }
+                });
+            }
+
+         function EditSlab(slabId) {
+            var row = $(`button[onclick='EditSlab(${slabId})']`).closest('tr');
+
+            var slabName = row.find('td:eq(0)').text();
+            var fromDate = row.find('td:eq(1)').text();
+            var toDate = row.find('td:eq(2)').text();
+
+            $('#SlabId').val(slabId);
+            $('#SlabName').val(slabName);
+            $('#FromDate').val(fromDate);
+            $('#ToDate').val(toDate);
+        }
+    </script>
+}

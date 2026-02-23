@@ -1,0 +1,171 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-title">
+    <h3 class="breadcrumb-header" id="packageTitle">Room Master</h3>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <form id="roomForm">
+            <input type="hidden" id="RoomId" />
+
+            <div class="form-group">
+                <label for="RoomName">Room Name</label>
+                <input type="text" class="form-control" id="RoomName" placeholder="Enter Room Name" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="saveBtn">Save</button>
+            <button type="reset" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <br />
+        <div class="panel panel-white">
+            <div class="panel-heading clearfix">
+                <h4 class="panel-title">Room List</h4>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table" id="roomTable">
+                        <thead>
+                            <tr>
+                                <th>S.NO</th>
+                                <th>Room Name</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded here via AJAX -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @*     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> *@
+    <script>
+        $(document).ready(function () {
+            debugger;
+            loadRooms(); // Load Data when Page Loads
+
+            // Save or Update Package Type
+             let isSubmitting = false;
+            $("#roomForm").submit(function (e) {
+                e.preventDefault();
+                  // Prevent multiple submissions
+                if (isSubmitting) {
+                    return;
+                }
+                var roomId = $("#RoomId").val();
+                var roomName = $("#RoomName").val().trim();
+                if(roomName=="")
+                {
+                    alert("Room Name cannot be empty.");
+                    return;
+                }
+                //Lock Submission
+                 isSubmitting = true;
+                $.ajax({
+                    url: "/Staycation/SaveRoom",
+                    type: "POST",
+                    data: { RoomId: roomId, RoomName: roomName, Status: true },
+                    success: function (response) {
+                        if (response.status === "Success") {
+                            alert("Room Name Saved successfully!");
+                            loadRooms();
+                            resetForm();
+                        } else {
+                            alert(response.message);
+                        }
+                        isSubmitting = false;
+                    }
+                });
+            });
+        });
+
+        // Load Package Types
+        function loadRooms() {
+            $.ajax({
+                url: "/Staycation/GetRooms",
+                type: "GET",
+                success: function (data) {
+                    var rows = "";
+                    $.each(data, function (index, item) {
+                        rows += `<tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.roomName}</td>
+                                     <td id="cBtn${item.roomId}" style="width: 10%;">
+                                        <button class="${item.status === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}"
+                                        onclick="changeStatus(${item.roomId}, '${item.status}')">
+                                        ${item.status}
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning" onclick="editRoom(${item.roomId})">Edit</button>
+                                    </td>
+                                </tr>`;
+                    });
+                    $("#roomTable tbody").html(rows);
+                }
+            });
+        }
+
+        // Edit Package Type
+        function editRoom(id) {
+            $.ajax({
+                url: "/Staycation/GetRoomById?id=" + id,
+                type: "GET",
+                success: function (data) {
+                    $("#RoomId").val(data.roomId);
+                    $("#RoomName").val(data.roomName);
+                     $("#saveBtn").text("Update");
+                }
+            });
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#RoomId").val("");
+            $("#RoomName").val("");
+             $("#saveBtn").text("Save");
+        }
+         function changeStatus(Id, currentStatus) {
+            // Convert string status to boolean
+            const newStatus = currentStatus === "Active" ? false : true;
+            const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this Room?`;
+
+            if (!confirm(msg)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Staycation/UpdateRoomMasterStatus',
+                type: 'POST',
+                data: { Id: Id, NewStatus: newStatus },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") {
+                        updateStatusInDOM(Id, newStatus);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating the staycation Type status.');
+                }
+            });
+        }
+        function updateStatusInDOM(staycationId, newStatus)
+        {
+            const statusElement = document.getElementById(`cBtn${staycationId}`);
+            const newStatusText = newStatus ? 'Active' : 'In-Active';
+
+            statusElement.innerHTML = `<button class="${newStatusText === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${staycationId}, '${newStatusText}')">${newStatusText}</button>`;
+        }
+
+    </script>
+}

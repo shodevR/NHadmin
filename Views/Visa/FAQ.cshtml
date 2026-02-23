@@ -1,0 +1,425 @@
+﻿@{
+    ViewBag.Title = "FAQ";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visa FAQs</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.18/summernote-bs4.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.18/summernote-bs4.min.js"></script>
+    <style>
+        
+        .faq-row {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .faq-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .question-label {
+            font-weight: bold;
+        }
+
+        .btn-edit, .btn-save, .btn-delete {
+            font-size: 14px;
+        }
+
+        #savedFAQsContainer {
+            max-height: 400px;
+            overflow-y: auto; 
+            border: 1px solid #ddd;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .nav-pills li a {
+            color: black;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: all 0.3s ease-in-out;
+        }
+
+            .nav-pills li a:hover {
+                background-color: navy !important;
+                color: white !important;
+            }
+        .nav-pills li.active a {
+            background-color: navy !important;
+            color: white !important;
+        }
+
+        .faq-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        html.swal2-shown, body.swal2-shown {
+            height: 100% !important;
+            overflow: hidden !important;
+            padding-right: 0 !important;
+        }
+    </style>
+   
+</head>
+<body>
+    <div class="row" id="visa-tabs">
+        <div class="col-md-12">
+            <ul class="nav nav-pills" role="tablist" id="tourtabl">
+                <li role="presentation"><a href="/Visa/Create?visaid=@ViewBag.VisaId">Basic Details</a></li>
+                <li role="presentation"><a href="/Visa/Description?visaid=@ViewBag.VisaId">Description</a></li>
+                <li role="presentation" class="active"><a href="/Visa/FAQ?visaid=@ViewBag.VisaId" id="">FAQs</a></li>
+                <li role="presentation"><a href="/Visa/Image?visaid=@ViewBag.VisaId">Images</a></li>
+                <li role="presentation"><a href="/Visa/Options?visaid=@ViewBag.VisaId">Options</a></li>
+                <li role="presentation"><a href="/Visa/Price?visaid=@ViewBag.VisaId">Price</a></li>
+                <li role="presentation"><a href="/Visa/VisaFacilityMap?visaid=@ViewBag.VisaId" id="mapFacilityTab">Map Facilities</a></li>
+            </ul>
+            <br>
+        </div>
+    </div>
+    <div class="container mt-4">
+      
+        <div id="newFAQsContainer"></div>
+        <div class="faq-buttons mt-3">
+            <button id="addRow" class="btn btn-primary" style="color: white;">
+                Create FAQ <span style="color: white;">➕</span>
+            </button>
+
+
+            <button id="saveVisa" class="btn btn-success">Save FAQs 💾</button>      
+        </div>
+
+        <div id="savedfaq" style="display:none;">
+            <h4 class="mt-4">Saved FAQs</h4>
+            <div id="savedFAQsContainer"></div>
+        </div>
+       
+
+        
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+            var visaId = new URLSearchParams(window.location.search).get('visaid');
+            var questionCount = 0;
+
+            function initializeSummernote(selector) {
+                $(selector).summernote({
+                    height: 100,
+                    placeholder: "Enter answer here...",
+                    toolbar: [
+                        ['style', ['bold', 'italic', 'underline', 'clear']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['insert', ['link']],
+                        ['view', ['fullscreen', 'codeview']]
+                    ]
+                });
+            }
+
+            $("#saveVisa").hide();
+            $("#remove").hide();
+
+            if (visaId) {
+                fetchVisaFAQs(visaId);
+            }
+
+            function fetchVisaFAQs(visaId) {
+                if (!visaId) return;
+                $.get('/Visa/GetVisaFAQs?visaId=' + parseInt(visaId))
+                    .done(function (result) {
+                        $("#savedFAQsContainer").empty();
+
+                        if (typeof result === "string" && result.includes("No FAQs found")) {
+                            $("#addRow").trigger("click");
+                            return;
+                        }
+
+                        if (Array.isArray(result) && result.length > 0) {
+                            $("#savedfaq").show();
+                            result.forEach((faq, index) => {
+                                var answer = faq.answer.replace(/<\/?[^>]+(>|$)/g, '').trim();
+                                addSavedFAQRow(index + 1, faq.question, answer, faq.id);
+                            });
+                        } else {
+                            $("#addRow").trigger("click");
+                        }
+                    })
+                    .fail(function (xhr, status, error) {
+                        console.error("Error fetching FAQs:", error);
+                    });
+            }
+
+            $("#addRow").click(function () {
+                addNewFAQRow(questionCount);
+                if (questionCount > 0) {
+                    $('.btn-remove').prop('disabled', false);
+                } else {
+                    $('.btn-remove').prop('disabled', true);
+                }
+                questionCount++;
+                $("#addRow").text("Add More FAQs ➕").addClass("btn-info");
+                $("#saveVisa").show();
+                $("#remove").show();
+            });
+
+            function addNewFAQRow(index) {
+                let newRow = $(`
+                    <div class="faq-row new-faq-row row align-items-center" data-id="${index}">
+                        <div class="col-md-10">
+                            <label class="question-label">Enter Your Question</label>
+                            <input type="text" class="form-control Question" placeholder="Enter question" />
+                            <label class="question-label mt-2">Enter Your Answer</label>
+                            <textarea class="form-control Answer"></textarea>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-center">
+                            <button class="btn btn-danger btn-remove mt-4">Remove 🗑️</button>
+                        </div>
+                    </div>
+                `);
+                $("#newFAQsContainer").prepend(newRow);
+                initializeSummernote(newRow.find(".Answer"));
+            }
+
+            $(document).on("click", ".btn-remove", function () {
+                $(this).closest(".faq-row").remove();
+                const rowsLeft = $(".new-faq-row").length;
+                $("#saveVisa, #remove").toggle(rowsLeft > 0);
+                $('.btn-remove').prop('disabled', rowsLeft <= 1);
+                if (rowsLeft === 0) $("#addRow").trigger("click");
+            });
+
+            $("#saveVisa").click(function () {
+                    let $btn = $(this);
+                    $btn.prop("disabled", true);
+                let faqs = [];
+                let isValid = true;
+
+                $(".new-faq-row").each(function () {
+                    let question = $(this).find(".Question").val().trim();
+                    let answer = $(this).find(".Answer").summernote('code').trim();
+                    if (!question || !answer) {
+                        isValid = false;
+                        return false;
+                    }
+                    faqs.push({
+                        Visaid: visaId,
+                        Question: question,
+                        Answer: answer
+                    });
+                });
+
+                if (!isValid) {
+                    Swal.fire("Validation Error", "All FAQ rows must have both a question and an answer.", "warning");
+                    $btn.prop("disabled", false);
+                    return;
+                }
+
+                if (faqs.length === 0) {
+                    Swal.fire("No FAQs", "Please add at least one FAQ.", "info");
+                    $btn.prop("disabled", false);
+                    return;
+                }
+
+                $.ajax({
+                    url: "/Visa/SaveFAQs",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify(faqs),
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire("Success", response.message, "success").then(() => location.reload());
+                        } else {
+                            Swal.fire("Error", response.message, "error");
+                             $btn.prop("disabled", false);
+                        }
+                    },
+                    error: function () {
+                        Swal.fire("Error", "An error occurred while saving FAQs.", "error");
+                        $btn.prop("disabled", false);
+                    }
+                });
+            });
+
+            function addSavedFAQRow(index, question, answer, id) {
+                let savedRow = $(`
+                    <div class="faq-row" data-id="${id}">
+                        <label class="question-label">Questions.${index}</label>
+                        <input type="text" class="form-control edit-question" value="${question}" readonly />
+                        <label class="question-label mt-2">Answers.${index}</label>
+                        <input type="text" class="form-control edit-answer" value="${answer}" readonly />
+                        <div class="faq-actions mt-2">
+                            <button class="btn btn-primary btn-edit">Edit 📝</button>
+                            <button class="btn btn-success btn-save d-none">Save 💾</button>
+                            <button class="btn btn-secondary btn-discard d-none">Discard ❌</button>
+                            <button class="btn btn-danger btn-delete">Delete 🗑️</button>
+                        </div>
+                    </div>
+                `);
+                $("#savedFAQsContainer").append(savedRow);
+            }
+
+            $(document).on("click", ".btn-edit", function () {
+                let row = $(this).closest(".faq-row");
+                let questionInput = row.find(".edit-question");
+                let answerInput = row.find(".edit-answer");
+
+                row.data("original-question", questionInput.val());
+                row.data("original-answer", answerInput.val());
+
+                questionInput.prop("readonly", false);
+                answerInput.replaceWith(`<textarea class="form-control edit-answer">${row.data("original-answer")}</textarea>`);
+
+                row.find(".edit-answer").summernote({
+                    height: 100,
+                    placeholder: "Edit answer...",
+                    toolbar: [
+                        ['style', ['bold', 'italic', 'underline', 'clear']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['insert', ['link']],
+                        ['view', ['fullscreen', 'codeview']]
+                    ]
+                });
+
+                row.find(".btn-edit").addClass("d-none");
+                row.find(".btn-save, .btn-discard").removeClass("d-none");
+            });
+
+            $(document).on("click", ".btn-discard", function () {
+                let row = $(this).closest(".faq-row");
+                let questionInput = row.find(".edit-question");
+                let answerTextarea = row.find(".edit-answer");
+
+                questionInput.val(row.data("original-question")).prop("readonly", true);
+
+                answerTextarea.summernote('destroy');
+                answerTextarea.replaceWith(`<input type="text" class="form-control edit-answer" value="${row.data("original-answer")}" readonly />`);
+
+                row.find(".btn-save, .btn-discard").addClass("d-none");
+                row.find(".btn-edit").removeClass("d-none");
+            });
+
+            $(document).on("click", ".btn-delete", function () {
+                let row = $(this).closest(".faq-row");
+                let faqId = row.data("id");
+
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "This FAQ will be deleted.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, delete it!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: "/Visa/DeleteFAQ",
+                            type: "POST",
+                            contentType: "application/json",
+                            data: JSON.stringify(faqId),
+                            success: function (response) {
+                                if (response.success) {
+                                    Swal.fire("Deleted!", "FAQ deleted successfully.", "success").then(() => {
+                                        row.remove();
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire("Error", response.message, "error");
+                                }
+                            },
+                            error: function () {
+                                Swal.fire("Error", "An error occurred while deleting the FAQ.", "error");
+                            }
+                        });
+                    }
+                });
+            });
+
+            $(document).on("click", ".btn-save", function () {
+                let row = $(this).closest(".faq-row");
+                let questionInput = row.find(".edit-question");
+                let answerTextarea = row.find(".edit-answer");
+
+                questionInput.prop("readonly", true);
+
+                let updatedAnswer = answerTextarea.summernote('code').trim();
+                let plainTextAnswer = $("<div>").html(updatedAnswer).text();
+
+                answerTextarea.summernote('destroy');
+                answerTextarea.replaceWith(`<input type="text" class="form-control edit-answer" value="${plainTextAnswer}" readonly />`);
+
+                let faqId = row.data("id");
+                let updatedQuestion = questionInput.val();
+                if(!isNullOrEmpty(updatedQuestion.replace(/<\/?[^>]+(>|$)/g, '').trim()) && !isNullOrEmpty(updatedAnswer.replace(/<\/?[^>]+(>|$)/g, '').trim())){
+                       $.ajax({
+                    url: "/Visa/UpdateFAQ",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({
+                        id: faqId,
+                        Visaid: parseInt(visaId),
+                        Question: updatedQuestion,
+                        Answer: updatedAnswer
+                    }),
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire("Updated!", "FAQ updated successfully.", "success").then(() => location.reload());
+                        } else {
+                            Swal.fire("Error", response.message, "error");
+                        }
+                    },
+                    error: function () {
+                        Swal.fire("Error", "An error occurred while updating the FAQ.", "error");
+                    }
+                });
+
+                row.find(".btn-edit").removeClass("d-none");
+                row.find(".btn-save").addClass("d-none");
+                }
+                else
+                {
+                     Swal.fire("Error", "Question and Answer Both are Required", "error");
+                        row.find(".btn-edit").removeClass("d-none");
+                row.find(".btn-save").addClass("d-none");
+               row.find(".btn-edit").click();
+
+
+                }
+             
+            });
+            function isNullOrEmpty(val) {
+                switch (val) {
+                    case "":
+                    case " ":
+                    case 0:
+                    case "0":
+                    case 0.00:
+                    case "0.00":
+                    case null:
+                    case 'null':
+                    case false:
+                    case []:
+                    case 'NaN':
+                    case {}:
+                    case 'false':
+                    case undefined:
+                    case typeof this === 'undefined':
+                        return true;
+                    default: return false;
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

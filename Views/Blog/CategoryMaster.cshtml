@@ -1,0 +1,385 @@
+﻿@{
+	Layout = "~/Views/Shared/_Layout.cshtml";
+	ViewBag.Title = "Category Master";
+}
+<style>
+	.custom-file-input {
+		color: transparent;
+	}
+
+	.table .btn-group {
+		position: absolute !important;
+		display: inline-block;
+		vertical-align: middle;
+	}
+
+	.custom-file-input::-webkit-file-upload-button {
+		visibility: hidden;
+	}
+
+	.custom-file-input::before {
+		content: 'Select Image';
+		color: black;
+		display: inline-block;
+		background: -webkit-linear-gradient(top, #f9f9f9, #e3e3e3);
+		border: 1px solid #999;
+		border-radius: 3px;
+		padding: 5px 8px;
+		outline: none;
+		white-space: nowrap;
+		-webkit-user-select: none;
+		cursor: pointer;
+		text-shadow: 1px 1px #fff;
+		font-weight: 700;
+		font-size: 10pt;
+	}
+
+	.custom-file-input:hover::before {
+		border-color: black;
+	}
+
+	.custom-file-input:active {
+		outline: 0;
+	}
+
+		.custom-file-input:active::before {
+			background: -webkit-linear-gradient(top, #e3e3e3, #f9f9f9);
+		}
+
+	.custom-file-box {
+		height: 200px;
+		width: 100%;
+		padding: 15px;
+		margin-top: 5px;
+		border: 1px solid #8e8e8e;
+		border-radius: 10px;
+	}
+</style>
+<div class="page-title btnAndTitle">
+	<p class="breadcrumb-header">@ViewData["Title"]</p>
+</div>
+<div class="row">
+
+	<form id="categoryForm">
+		<div class="col-md-12">
+			<input type="hidden" id="CategoryId" />
+			<div class="col-md-4 form-group">
+				<label for="CategoryName">Category Name</label>
+				<input type="text" class="form-control" id="CategoryName" placeholder="Enter Category" required autocomplete="off" />
+			</div>
+			<div class="col-md-4 form-group">
+				<label for="Tags">Tags</label>
+				<div id="Tags" class="form-group" style="height: 150px;overflow: auto;">
+					@foreach (var region in ViewData["RegionList"] as List<NHBackendMigration.ViewModel.BlogRegionMasterDTO>)
+					{
+						<div class="form-check">
+							<input class="form-check-input" type="checkbox" name="Tags" id="tag_@region.RegionId" value="@region.RegionId">
+							<label class="form-check-label" for="tag_@region.RegionId">
+								@region.RegionName
+							</label>
+						</div>
+					}
+				</div>
+			</div>
+			<div class="col-md-4 form-group">
+				<label>Category Image</label>
+				<input id="CategoryImage" type="file" style="height: 32px;">
+			</div>
+			<div class="col-md-4 form-group">
+				<label>Banner Image</label>
+				<input id="BannerImagePath" type="file" style="height: 32px;">
+			</div>
+			<div class="col-md-4 form-group">
+				<label for="BannerAlt">Banner Alt</label>
+				<input type="text" class="form-control" id="BannerAlt" placeholder="Enter Alt" required autocomplete="off" />
+			</div>
+		</div>
+		<div class="col-md-12">
+			<button type="submit" class="btn btn-primary" id="btnsave">Save</button>
+			<button type="reset" class="btn btn-secondary" onclick="resetForm()">
+				Reset
+			</button>
+		</div>
+	</form>
+
+
+	<div class="col-md-12">
+		<br />
+		<div class="panel panel-white">
+			<div class="panel-heading clearfix">
+				<h4 class="panel-title">Category List</h4>
+			</div>
+			<div class="panel-body">
+				<div class="table-responsive">
+					<table class="table">
+						<thead>
+							<tr>
+								<th class="w5">S.NO</th>
+								<th class="w10">Category Name</th>
+								<th class="w10">Slug</th>
+								<th class="w15">Tags</th>
+								<th class="w15">Category Image</th>
+								<th class="w15">Banner Image</th>
+								<th class="w10">Banner Alt</th>
+								<th class="w10">Status</th>
+								<th class="w10">Actions</th>
+							</tr>
+						</thead>
+					</table>
+					<div class="scroll_this">
+						<table class="table" id="tableBodyData">
+							<tbody>
+								<tr><td colspan="4" style="font-size: 18px;font-weight: 800;" class="text-center">No Category found...</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+
+	<script>
+			let isSaving = false;
+
+		function SaveData() {
+			if (isSaving) return; // Prevent duplicate save
+			isSaving = true;
+			$('#btnsave').prop('disabled', true).text('Saving...');
+
+			let $fileInput = $('#CategoryImage');
+			let files = $fileInput[0].files;
+			let BannerImagefiles = $("#BannerImagePath")[0].files[0];
+			let formData = new FormData();
+
+			let CategoryName = $('#CategoryName').val().trim();
+			let CategoryId = $('#CategoryId').val().trim();
+			let BannerAlt = $('#BannerAlt').val().trim();
+			let posturl = '/Blog/SaveCategoryMaster';
+
+			// Validations
+			if (CategoryName === '') {
+				alert('Category Name cannot be empty!');
+				resetSaveButton();
+				return;
+			}
+			if (BannerAlt === '') {
+				alert('Banner Alt cannot be empty!');
+				resetSaveButton();
+				return;
+			}
+
+			if (CategoryId) {
+				posturl = '/Blog/UpdateCategoryMaster';
+			}
+
+			let selectedTags = [];
+			$('#Tags input[type="checkbox"]:checked').each(function () {
+				selectedTags.push($(this).val());
+			});
+
+			if (selectedTags.length === 0) {
+				alert('Please select at least one tag.');
+				resetSaveButton();
+				return;
+			}
+
+			formData.append('categoryName', CategoryName);
+			formData.append('categoryId', CategoryId);
+			formData.append('BannerAlt', BannerAlt);
+			formData.append('tags', selectedTags.join(','));
+
+			$.each(files, function (i, file) {
+				formData.append('files', file);
+			});
+			formData.append('BannerImagefiles', BannerImagefiles);
+
+			$.ajax({
+				url: posturl,
+				type: 'POST',
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function (response) {
+					if (response.status === "success") {
+						alert(response.message);
+						loadCategorys();
+						closeImage();
+						resetForm();
+					} else {
+						alert(response.message);
+					}
+					resetSaveButton(); // Re-enable Save
+				},
+				error: function () {
+					alert("Something went wrong while saving the data.");
+					resetSaveButton(); // Re-enable Save
+				}
+			});
+		}
+
+		function resetSaveButton() {
+			isSaving = false;
+			$('#btnsave').prop('disabled', false).text('Save');
+		}
+
+
+		function closeImage() {
+			$('#CategoryImage').val('');
+			$('#BannerImagePath').val('');
+		}
+		$(document).ready(function () {
+			loadCategorys(); // Load Data when Page Loads
+
+			// Save or Update Category
+			$("#categoryForm").submit(function (e) {
+				e.preventDefault();
+				SaveData();
+			});
+		});
+
+		// Load Categorys
+		function loadCategorys() {
+			$.ajax({
+				url: "/Blog/GetMasterCategory",
+				type: "GET",
+				success: function (data) {
+
+					var tbody = $("#tableBodyData tbody");
+					tbody.empty(); // Clear existing rows
+
+					if (data.length > 0) {
+						$.each(data, function (index, item) {
+							var row = `<tr>
+											<td class="w5" >${index + 1}</td>
+											<td class="w10">${item.categoryName}</td>
+											<td class="w10">${item.slug}</td>
+											<td class="w15">${item.tags}</td>
+											<td class="w15"><img height="100" src="https://blueberry.azureedge.net/${item.categoryImage}" /></td>
+											<td class="w15"><img height="100" src="https://blueberry.azureedge.net/${item.bannerImagePath}" /></td>
+											<td class="w10">${item.bannerAlt}</td>
+											<td id="cBtn${item.categoryId}" class="w10">
+											<button class="${item.statusFlag === false ? 'btn btn-danger' : 'btn btn-success'}"
+											onclick="changeStatus(${item.categoryId}, ${item.statusFlag})">
+											${item.statusFlag === false ? 'In-Active' : 'Active'}
+											</button></td>
+											<td class="w10">
+												<button class="btn btn-sm btn-warning" onclick="editCategory(${item.categoryId})">Edit</button>
+											</td>
+										</tr>`;
+							tbody.append(row);
+						});
+					}
+					else {
+						tbody.append(`<tr><td colspan="4" style="font-size: 18px;font-weight: 800;" class="text-center">No Category found...</td></tr>`);
+					}
+
+				}
+			});
+		}
+		function editCategory(id) {
+			$.ajax({
+				url: "/Blog/GetMasterCategoryById?id=" + id,
+				type: "GET",
+				success: function (data) {
+					$("#CategoryId").val(data.categoryId);
+					$("#CategoryName").val(data.categoryName);
+					$("#BannerAlt").val(data.bannerAlt);
+
+					var tagArray = data.tags.split(',').map(tag => tag.trim()); // Trim any spaces around tags
+
+					console.log("Tag Array:", tagArray);  // Debugging line to inspect tag array
+
+					var checkboxes = document.querySelectorAll('input[type="checkbox"][name="Tags"]');
+
+					checkboxes.forEach(function (checkbox) {
+						var label = document.querySelector('label[for="' + checkbox.id + '"]');
+						var labelText = label ? label.textContent.trim() : ''; // Trim label text to remove any spaces
+						var valueText = checkbox.value.trim(); // Trim checkbox value
+						// Always uncheck first and remove visual style
+						checkbox.checked = false;
+						var span = checkbox.closest('span');
+						if (span) {
+							span.classList.remove('checked');
+						}
+
+						tagArray.forEach(function (tag) {
+							console.log("Trying to match tag:", tag); // Debugging line to see the tag being compared
+
+							if (valueText === tag || labelText === tag) {
+								console.log("Match found for tag:", tag);
+								console.log("→ checkbox.value:", valueText, valueText === tag);
+								console.log("→ label text:", labelText, labelText === tag);
+
+								// Check the checkbox
+								checkbox.checked = true;
+
+								// Find the span wrapping the checkbox and add the 'checked' class
+								var span = checkbox.closest('span');  // Find the closest span wrapping the checkbox
+								if (span) {
+									span.classList.add('checked');  // Add 'checked' class for visual effect
+									console.log("✅ Added 'checked' class to the span!");
+								}
+							}
+						});
+					});
+					// Scroll to top smoothly
+					$("html, body").animate({ scrollTop: 0 }, "slow");
+				}
+			});
+		}
+
+		// Reset Form
+		function resetForm() {
+			$("#CategoryId").val("");
+			$("#CategoryName").val("");
+			$("#BannerAlt").val("");
+
+			var checkboxes = document.querySelectorAll('input[type="checkbox"][name="Tags"]');
+
+			checkboxes.forEach(function (checkbox) {
+				// Always uncheck first and remove visual style
+				checkbox.checked = false;
+				var span = checkbox.closest('span');
+				if (span) {
+					span.classList.remove('checked');
+				}
+			});
+		}
+		function changeStatus(CategoryId, newStatus) {
+			// Convert string status to boolean
+			const msg = `Are you sure you want to ${newStatus ? 'In-Active' : 'Active'} this category?`;
+			newStatus = newStatus === true ? false : true;
+
+			if (!confirm(msg)) {
+				return;
+			}
+
+			$.ajax({
+				url: '/Blog/UpdateCategoryMasterStatus',
+				type: 'POST',
+				data: { CategoryId: CategoryId, NewStatus: newStatus },
+				success: function (response) {
+					alert(response.message);
+					if (response.status.toLowerCase() === "success") {
+						updateStatusInDOM(CategoryId, newStatus);
+					}
+				},
+				error: function () {
+					alert('An error occurred while updating the category status.');
+				}
+			});
+		}
+
+		function updateStatusInDOM(CategoryId, newStatus) {
+			const statusElement = document.getElementById(`cBtn${CategoryId}`);
+
+
+			statusElement.innerHTML = `<button class="${newStatus === false ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${CategoryId}, ${newStatus})">           ${newStatus === false ? 'In-Active' : 'Active'}</button>`;
+		}
+	</script>
+}

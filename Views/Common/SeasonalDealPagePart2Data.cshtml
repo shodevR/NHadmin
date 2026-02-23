@@ -1,0 +1,875 @@
+﻿@using NHBackendMigration.Constant
+@using NHBackendMigration.ViewModel
+@{
+
+	// var PageId = ViewBag.PageId;
+	ViewBag.Title = "Seasonal Deal Sub Category List";
+
+
+
+	// var countdownValue = "";
+	// if (Model != null && Model.CountdownDate.HasValue)
+	// {
+	//     countdownValue = Model.CountdownDate.Value.ToString("yyyy-MM-ddTHH:mm");
+	// }
+}
+<style>
+	.panel {
+		padding: 12px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 12px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+		padding: 8px;
+	}
+
+	.table-responsive {
+		margin-top: 10px;
+	}
+
+	.checkbox, .radio {
+		position: relative;
+		display: block;
+		margin-top: 0px;
+		margin-bottom: 0px;
+	}
+
+	.selected-module {
+		display: inline-block;
+		padding: 6px 10px;
+		background-color: #007bff;
+		color: white;
+		border-radius: 3px;
+		margin: 2px;
+	}
+
+	.autocomplete-suggestions {
+		border: 1px solid #ccc;
+		max-height: 150px;
+		overflow-y: auto;
+		background: white;
+		position: relative;
+		z-index: 1000;
+		padding: 5px;
+	}
+</style>
+<div id="main-wrapper">
+	<div class="">
+		@* 	@if (PageId != 0)
+		{
+			<div class="row">
+				<div class="col-md-12">
+					<ul class="nav nav-pills" role="tablist" id="Packagetabl">
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2Create?PageId=@ViewBag.PageId">Basic Details</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2Banner?PageId=@ViewBag.PageId">Banner</a></li>
+						<li role="presentation" class="active"><a href="/Common/SeasonalDealPagePart2Data?PageId=@ViewBag.PageId">Data</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2Heading?PageId=@ViewBag.PageId">Heading</a></li>
+						<li role="presentation" class=""><a href="/Common/SeasonalDealPagePart2FAQ?PageId=@ViewBag.PageId">FAQs</a></li>
+					</ul>
+				</div>
+			</div>
+		} *@
+		<div class="page-title btnAndTitle">
+			<p class="breadcrumb-header">
+				Data
+			</p>
+		</div>
+		<div class="text-end">
+			<button class="btn btn-primary" onclick="openPackageModal()">Add New Sub Category</button>
+		</div>
+		<div class="modal fade" id="PackageModal" tabindex="-1" role="dialog" aria-labelledby="PackageModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-lg" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="PackageModalLabel">Package</h5>
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+					</div>
+					<div class="modal-body" ng-app="myApp" ng-controller="CommonController">
+						<form id="PackageForm">
+							<div class="row">
+								<div class="form-group col-md-4">
+									<label for="CategoryId">Categories</label>
+									<select class="form-control" id="CategoryId" name="CategoryId">
+										<option value="">Select Category</option>
+										@foreach (var type in ViewBag.CategoryList)
+										{
+											<option value="@type.Value">
+												@type.Text
+											</option>
+										}
+									</select>
+								</div>
+								<div class="form-group col-md-4">
+									<label for="selectedModuleType">Module</label>
+									<select id="selectedModuleType"
+											class="form-control"
+											ng-model="selectedModuleType">
+										<option value="">Select Module</option>
+										@foreach (var type in ViewBag.Module)
+										{
+											<option value="@type.Value">
+												@type.Text
+											</option>
+										}
+										@* <option value="">Select Module</option>
+										<option value="@((int)ReviewSectionModule.Holiday)">@ReviewSectionModule.Holiday.ToString()</option>
+										<option value="@((int)ReviewSectionModule.Activity)">@ReviewSectionModule.Activity.ToString()</option>
+										<option value="@((int)ReviewSectionModule.Staycation)">@ReviewSectionModule.Staycation.ToString()</option>
+										<option value="@((int)ReviewSectionModule.Visa)">@ReviewSectionModule.Visa.ToString()</option> *@
+									</select>
+								</div>
+								<div class="form-group col-md-4">
+									<label for="Slug">Slug</label>
+									<input type="text" class="form-control" id="Slug" placeholder="Enter Slug">
+								</div>
+								<div class="form-group col-md-4">
+									<label for="Title">Title</label>
+									<input type="text" class="form-control" id="Title" placeholder="Enter Title">
+								</div>
+								<div class="form-group col-md-4">
+									<label for="SubTitle">Sub Title</label>
+									<input type="text" class="form-control" id="SubTitle" placeholder="Enter SubTitle">
+								</div>
+								<div class="form-group col-md-4">
+									<label for="SubtitleRemark">SubtitleRemark</label>
+									<input type="text" class="form-control" id="SubtitleRemark" placeholder="Enter Sub Title Remark">
+								</div>
+								<div class="form-group col-md-12">
+									<label for="HeadingTitle">Heading Title</label>
+									<input type="text" class="form-control" id="HeadingTitle" placeholder="Enter Heading Title">
+								</div>
+								<div class="form-group col-md-12">
+									<label for="HeadingDescription">Heading Description</label>
+									<textarea type="text" class="form-control" id="HeadingDescription" name="HeadingDescription" placeholder="Enter Heading Description"></textarea>
+								</div>
+								<!-- Search input -->
+								<div class="form-group col-md-12 position-relative">
+									<input type="text" ng-model="moduleSearch" class="form-control" placeholder="Search Module..." ng-keyup="filterModules()">
+
+									@* <!-- Suggestions -->
+							<div class="autocomplete-suggestions" ng-show="filteredModules.length > 0">
+								<div class="autocomplete-suggestion"
+									 ng-repeat="module in filteredModules"
+									 ng-click="selectModule(module)">
+									{{ getModuleName(module) }}
+								</div>
+							</div> *@
+									<!-- Suggestions -->
+									<div class="autocomplete-suggestions" ng-show="filteredModules.length > 0">
+										<div class="autocomplete-item"
+											 ng-repeat="module in filteredModules"
+											 ng-click="selectModule(module)">
+											{{ getModuleName(module) }}
+										</div>
+									</div>
+								</div>
+
+								@* <!-- Selected modules -->
+						<div id="selectedModulesContainer" class="mt-2 form-group col-md-12">
+							<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedModules">
+								{{ module.name }}
+								<span style="cursor:pointer;" ng-click="removeModule(module.id)">&times;</span>
+							</div>
+						</div> *@
+								<!-- Selected Modules -->
+								<div id="selectedModulesContainer" class="mt-2 form-group col-md-12">
+									<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedModules">
+										{{ module.name }}
+										<span style="cursor:pointer;" ng-click="removeModule(module.id)">&times;</span>
+									</div>
+								</div>
+								<input type="hidden" id="SubCategoryId" />
+							</div>
+						</form>
+					</div>
+
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-primary" onclick="SavePackage()">Save changes</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+
+		<div class="row">
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<div class="table-responsive">
+							<table class="table">
+								<thead>
+									<tr>
+										<th class="w10">S.NO</th>
+										<th class="w10">Category</th>
+										<th class="w10">Module</th>
+										<th class="w10">Slug</th>
+										@* <th class="w20">Data</th>
+										<th class="w10">HeadingTitle</th>
+										<th class="w10">HeadingDescription</th> *@
+										<th class="w10">Status</th>
+										<th class="w20">Actions</th>
+									</tr>
+								</thead>
+							</table>
+							<div class="scroll_this">
+								<table class="table" id="tableBodyData">
+									<tbody>
+
+										@if (ViewBag.DataList != null && ((List<SeasonalDealPageSubCategory>)ViewBag.DataList).Count > 0)
+										{
+											int i = 1;
+											foreach (var sn in (List<SeasonalDealPageSubCategory>)ViewBag.DataList) // Cast ViewBag to List
+											{
+												<tr>
+													<td class="w10">@i</td>
+													<td class="w10">@sn.CategoryName</td>
+													<td class="w10">@(sn.Module == 1 ? "Holiday" : (sn.Module == 2 ? "Activity" : (sn.Module == 3 ? "Staycation" : (sn.Module == 4 ? "Visa" : ""))))</td>
+													<td class="w10">@sn.Slug</td>
+													@* <td class="w20">@sn.Data</td>
+													<td class="w10">@sn.HeadingTitle</td>
+													<td class="w10">@sn.HeadingDescription</td> *@
+													<td class="w10" id="@sn.Id">
+														<button class="@(sn.StatusFlag == false ? "btn btn-danger" : "btn btn-success")"
+																onclick="changeStatus(@sn.Id, '@sn.StatusFlag')">
+															@(sn.StatusFlag == true ? "Active" : "Inactive")
+														</button>
+													</td>
+													<td class="w20">
+														<button class="btn btn-warning"
+																onclick="editModal(@sn.Id)">
+															Edit
+														</button>
+														<button class="btn btn-primary"
+																onclick="openFAQModal(@sn.Id)">
+															Add/Edit FAQs
+														</button>
+													</td>
+												</tr>
+												i++;
+											}
+										}
+										else
+										{
+											<tr>
+												<td colspan="5" style="font-size: 18px; font-weight: 800;" class="text-center">No Sub Categories found...</td>
+											</tr>
+										}
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!--FAQ Modal -->
+		<div class="modal fade" id="FAQModal" tabindex="-1" role="dialog" aria-labelledby="FAQModalLabel" aria-hidden="true">
+			<div class="modal-dialog modal-lg" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title" id="FAQModalLabel">FAQs</h5>
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+					</div>
+					<div class="modal-body">
+						<div id="faq-container" class="row">
+							<!-- Description items will be dynamically inserted here -->
+						</div>
+						<br />
+						<div class="col-md-3">
+							<button type="button" class="btn btn-primary" onclick="addEmptyFaqField()">Add FAQ</button>
+							@* <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveFaqs()">Save</button> *@
+						</div>
+					</div>
+					<input type="hidden" id="SubCategoryFAQId" />
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-primary" onclick="SaveFaqs()">Save changes</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+
+
+@section scripts {
+	<script>
+		$(document).ready(function () {
+			$('#HeadingDescription').summernote({
+					placeholder: 'Add Heading Description here...',
+					tabsize: 2,
+					height: 200
+				});
+
+		});
+		$(document).ready(function () {
+			$('#Answor').summernote({
+					placeholder: 'Add Answor here...',
+					tabsize: 2,
+					height: 200
+				});
+
+		});
+
+		var selectedpackage = "";
+		angular.module('myApp', []).controller('CommonController', function ($scope, $http) {
+			$scope.selectedModuleType = '';
+			$scope.moduleSearch = '';
+			$scope.modules = [];
+			$scope.filteredModules = [];
+			$scope.selectedModules = [];
+
+			// Watch for changes in module type
+			$scope.$watch('selectedModuleType', function (newVal) {
+				if (newVal) {
+					// Load modules, then load old data
+					$http.get('/common/SearchModuleDataByModule?module=' + newVal)
+						.then(function (response) {
+							if (response.data.status === "success" && response.data.data) {
+								$scope.modules = response.data.data;
+							} else {
+								$scope.modules = [];
+							}
+							$scope.filteredModules = [];
+							$scope.moduleSearch = '';
+
+							// After modules are loaded, call data fetch
+							openPackageModalByModule($scope);
+						}, function (error) {
+							console.error('Error loading modules:', error);
+							$scope.modules = [];
+						});
+				} else {
+					$scope.modules = [];
+					$scope.filteredModules = [];
+					$scope.selectedModules = [];
+					$scope.moduleSearch = '';
+					selectedpackage = '';
+				}
+			});
+
+			$scope.filterModules = function () {
+				const search = ($scope.moduleSearch || '').toLowerCase();
+				$scope.filteredModules = $scope.modules.filter(module =>
+					module &&
+					module.name &&
+					module.name.toLowerCase().includes(search) &&
+					!$scope.selectedModules.some(m => m.id === module.id)
+				);
+			};
+
+			$scope.selectModule = function (module) {
+				if (!$scope.selectedModules.find(m => m.id === module.id)) {
+					$scope.selectedModules.push(module);
+					const idWithComma = module.id + ",";
+					if (!selectedpackage.includes(idWithComma)) {
+						selectedpackage += idWithComma;
+					}
+				}
+				$scope.moduleSearch = '';
+				$scope.filteredModules = [];
+			};
+
+			$scope.removeModule = function (id) {
+				$scope.selectedModules = $scope.selectedModules.filter(m => m.id !== id);
+				selectedpackage = selectedpackage.replace(id + ",", "");
+			};
+
+			$scope.getModuleName = function (module) {
+				return module.name;
+			};
+		});
+
+
+		function openPackageModal() {
+			// var PageId = document.getElementById("PageId").value;
+			// if (PageId == "0") {
+			// 	alert('Select/Create Page.');
+			// 	return;
+			// }
+			var scope = angular.element(document.querySelector('[ng-controller="CommonController"]')).scope();
+			scope.$apply(function () {
+				scope.modules = [];
+				scope.filteredModules = [];
+				scope.selectedModules = [];
+				scope.moduleSearch = '';
+			});
+			selectedpackage = "";
+			$('#HeadingDescription').summernote('code', '');
+			$('#SubCategoryId').val('');
+			$("#PackageForm")[0].reset();
+			$('#PackageModal').modal('show');
+		}
+		function openPackageModalByModule() {
+			debugger
+			 // Check if the module is selected
+			var module = document.getElementById("selectedModuleType").value;
+			if (module == "0") {
+				alert('Select Module Type.');
+				return;
+			}
+
+			// Check if a page is selected or created
+			// var CategoryId = document.getElementById("CategoryId").value;
+			// if (PageId == "0") {
+			// 	alert('Select/Create Page.');
+			// 	return;
+			// }
+			var Id = document.getElementById("SubCategoryId").value;
+			 // Perform an AJAX call to fetch the package data based on the PageId
+			$.ajax({
+				url: "GetSeasonalDealSubCategoryPackage",  // Your API endpoint
+				type: "GET",
+				data: { Id:Id }, // Sending PageId as parameter
+				dataType: "json",
+				success: function (data) {
+					debugger
+					// Get the AngularJS scope to update the model
+					var scope = angular.element(document.querySelector('[ng-controller="CommonController"]')).scope();
+
+					// If data is returned, populate the modal with it
+					if (data !== null && data !== undefined && module == data.module) {
+						debugger;
+						// Update the hidden fields in the modal
+						document.getElementById("SubCategoryId").value = data.id;
+							selectedpackage = (data.data || "")
+							.split(',')
+							.filter(x => x.trim() !== '') // remove empty or whitespace
+							.join(',') + ',';
+
+						// Use $apply to update the AngularJS scope
+						scope.$apply(function () {
+							debugger
+							var selectedModuleIds = selectedpackage.split(',');
+							scope.selectedModules = [];  // Clear the previous selection
+
+							// Find the modules based on selected ids and add them to selectedModules
+							selectedModuleIds.forEach(function (moduleId) {
+								const module = scope.modules.find(m => m.id == moduleId);
+								if (module) {
+									scope.selectModule(module);  // Add the module to selectedModules
+								}
+							});
+
+							// Update the modal title
+
+
+						});
+					} else {
+						// If no data, reset everything
+						selectedpackage = "";
+						// $('#SubCategoryId').val('');
+						// $('#PackageTitle').val('');
+						// $("#PackageForm")[0].reset();  // Reset the form in the modal
+
+						// Use $apply to clear the selected modules
+						scope.$apply(function () {
+							scope.selectedModules = [];
+						});
+					}
+
+					// Show the modal
+					// $('#PackageModal').modal('show');
+				},
+				error: function (error) {
+					console.log("Error fetching Package data:", error);
+				}
+			});
+			// $('#PackageModal').modal('show');
+		}
+
+		function SavePackage() {
+			debugger;
+
+			// Retrieve values from DOM elements
+			const CategoryId = document.getElementById("CategoryId")?.value || '';
+			const Slug = ($("#Slug").val() || "").trim();
+			const HeadingTitle = ($("#HeadingTitle").val() || "").trim();
+			const Title = ($("#Title").val() || "").trim();
+			const SubTitle = ($("#SubTitle").val() || "").trim();
+			const SubtitleRemark = ($("#SubtitleRemark").val() || "").trim();
+			const HeadingDescription = ($("#HeadingDescription").val() || "");
+			const Id = document.getElementById("SubCategoryId")?.value || '';
+			const Module = document.getElementById("selectedModuleType")?.value || '';
+
+			// Check if selectedpackage is defined
+			if (typeof selectedpackage === 'undefined' || selectedpackage === null) {
+				alert('Package data is missing.');
+				return;
+			}
+
+			const Data = selectedpackage;
+
+			// Validation
+			if (!Module) {
+				alert('Select module type.');
+				return;
+			}
+
+			if (!Slug || !Data || !HeadingTitle || !Title || !SubTitle || !SubtitleRemark) {
+				alert('All fields are required.');
+				return;
+			}
+
+			// Create FormData
+			const formData = new FormData();
+			if(Id=='')
+				formData.append("Id", "0"); // Hardcoded to "0"; change if needed
+			else
+				formData.append("Id", Id); // Hardcoded to "0"; change if needed
+			formData.append("CategoryId", CategoryId);
+			formData.append("Slug", Slug);
+			formData.append("Title", Title);
+			formData.append("SubTitle", SubTitle);
+			formData.append("SubtitleRemark", SubtitleRemark);
+			formData.append("HeadingTitle", HeadingTitle);
+			formData.append("HeadingDescription", HeadingDescription);
+			formData.append("Module", Module);
+			// formData.append("Data", Data);
+			formData.append("Data", Data);
+			formData.append("StatusFlag", true); // This will be sent as a string "true"
+			console.log(formData);
+			debugger;
+			// AJAX request
+			$.ajax({
+				url: "/common/SaveSeasonalDealSubCategory",
+				type: "POST",
+				dataType: "json",
+				processData: false,
+				contentType: false,
+				data: formData,
+				success: function (response) {
+					debugger
+					if (response.status === "success") {
+						alert(response.message);
+						$("#PackageForm")[0].reset();
+						$("#PackageModal").modal("hide");
+						window.location.reload();
+					} else {
+						alert(response.message || "An error occurred.");
+					}
+				},
+				error: function (xhr, status, error) {
+					console.error("AJAX Error:", status, error);
+					alert("Failed to save package. Please try again.");
+				}
+			});
+		}
+		function changeStatus(DataId, currentStatus) {
+			   // Convert string status to boolean
+			   const newStatus = currentStatus === 'True' ? false : true;
+			   const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this Data?`;
+
+			   if (!confirm(msg)) {
+				   return;
+			   }
+
+			   $.ajax({
+				   url: '/common/UpdateSeasonalDealPageSubCategoryStatus',
+				   type: 'POST',
+				   data: { Id: DataId, NewStatus: newStatus },
+				   success: function (response)
+				   { debugger
+					   alert(response.message);
+					   if (response.status.toLowerCase() === "success") {
+						   updateStatusInDOM(DataId, newStatus);
+					   }
+				   },
+				   error: function () {
+					   alert('An error occurred while updating the Data status.');
+				   }
+			   });
+		   }
+
+		function updateStatusInDOM(DataId, newStatus)
+		   {
+			   debugger
+			   const statusElement = document.getElementById(`${DataId}`);
+			   const newStatusText = newStatus ? 'Active' : 'Inactive';
+
+			   statusElement.innerHTML = `<button class="${newStatusText === 'Inactive' ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${DataId}, '${newStatusText}')">${newStatusText}</button>`;
+		   }
+		function editModal(Id) {
+			debugger
+			document.getElementById("SubCategoryId").value =Id;
+			$.ajax({
+			url: "/common/GetSeasonalDealSubCategoryByID",
+			type: "GET",
+			data: { id: Id },
+			dataType: "json",
+			success: function (data) {
+				if(data!=null){
+					debugger
+					// document.getElementById("HeadingId").value = data.id;
+					// $('#Description').summernote('code', data.description);
+					// document.getElementById("HeadingTitle").value = data.title;
+					var scope = angular.element(document.querySelector('[ng-controller="CommonController"]')).scope();
+					$.ajax({
+						url: '/common/SearchModuleDataByModule?module=' +  data.module,
+						method: 'GET',
+						success: function (response) {
+							if (response.status === "success" && response.data) {
+								scope.modules = response.data;
+								// If data is returned, populate the modal with it
+								if (data !== null && data !== undefined) {
+									debugger;
+									// $scope.selectedModuleType = '';
+									// $scope.moduleSearch = '';
+									// $scope.modules = [];
+									// $scope.filteredModules = [];
+									// $scope.selectedModules = [];
+
+									// Watch for changes in module type
+
+
+									// Update the hidden fields in the modal
+									// document.getElementById("SubCategoryId").value = data.id;
+									selectedpackage = (data.data || "")
+										.split(',')
+										.filter(x => x.trim() !== '') // remove empty or whitespace
+										.join(',') + ',';
+
+									// Use $apply to update the AngularJS scope
+									scope.$apply(function () {
+										debugger
+										var selectedModuleIds = selectedpackage.split(',');
+										scope.selectedModules = [];  // Clear the previous selection
+
+										// Find the modules based on selected ids and add them to selectedModules
+										selectedModuleIds.forEach(function (moduleId) {
+											const module = scope.modules.find(m => m.id == moduleId);
+											if (module) {
+												scope.selectModule(module);  // Add the module to selectedModules
+											}
+										});
+
+										// Update the modal title
+
+
+									});
+								} else {
+									// If no data, reset everything
+									selectedpackage = "";
+									// $('#Id').val('');
+									// $('#PackageTitle').val('');
+									// $("#PackageForm")[0].reset();  // Reset the form in the modal
+
+									// Use $apply to clear the selected modules
+									scope.$apply(function () {
+										scope.selectedModules = [];
+									});
+								}
+							} else {
+								scope.modules = [];
+							}
+
+							scope.filteredModules = [];
+							scope.moduleSearch = '';
+
+							// openPackageModalByModule(scope); // Uncomment if needed
+						},
+						error: function (xhr, status, error) {
+							console.error('Error loading modules:', error);
+							scope.modules = [];
+						}
+					});
+
+
+					document.getElementById("Slug").value = data.slug;
+					document.getElementById("Title").value = data.title;
+					document.getElementById("SubTitle").value = data.subTitle;
+					document.getElementById("SubtitleRemark").value = data.subtitleRemark;
+					document.getElementById("HeadingTitle").value = data.headingTitle;
+					$('#HeadingDescription').summernote('code', data.headingDescription);
+					document.getElementById("CategoryId").value = data.categoryId;
+					document.getElementById("selectedModuleType").value = data.module;
+					// Get the AngularJS scope to update the model
+					
+
+					
+				}
+				else
+				{
+					$('#HeadingDescription').summernote('code', '');
+					$('#SubCategoryId').val('');
+					$("#PackageForm")[0].reset();
+				}
+				$('#PackageModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching data:", error);
+			}
+		});
+		}
+		function openFAQModal(SubCatId) {
+
+			$('#FAQModal').modal('show');
+			test(SubCatId);
+		}
+	</script>
+	<script>
+		function test(SubCatId){
+			var data = [];
+			var faqCount = 1;
+
+			document.getElementById("SubCategoryFAQId").value = SubCatId;
+			// var selectedValue = document.getElementById("PageID").value;
+			GetFaqList(SubCatId);
+
+
+			function GetFaqList(SubCatId) {
+				$.ajax({
+					url: '/Common/GetSeasonalDealSubCategoryFAQ?SubCategoryId=' + SubCatId,
+					type: 'GET',
+					dataType: 'json',
+					success: function (response) {
+						data = response;
+						console.log(data);
+						generateFaqField(data);
+					},
+					error: function (xhr, status, error) {
+						console.error(error);
+					}
+				});
+			}
+
+			window.addEmptyFaqField = function () {
+				var newDiv = $('<div>', {
+					class: "col-md-12",
+					id: "faq_" + faqCount
+				});
+
+				newDiv.html(`
+					<input type="hidden" name="Id" value="0" id="Id_${faqCount}" />
+					<label>
+						<input type="text" class="form-control" id="Question_${faqCount}" name="Question" placeholder="Question" autocomplete="off" />
+					</label> &nbsp;
+					<button class="btn btn-danger remove-faq" data-id="${faqCount}">Remove-</button>
+					<textarea class="summernote" style="height: 200px; width: 99%;" autocomplete="off" name="Answor" id="Answor_${faqCount}"></textarea>
+				`);
+
+				$('#faq-container').append(newDiv);
+				initializeSummernote(`#Answor_${faqCount}`);
+
+				faqCount++;
+			};
+
+			function generateFaqField(data) {
+				$('#faq-container').empty();
+
+				if (data.length === 0) {
+					addEmptyFaqField();
+				} else {
+					faqCount = 1;
+					$.each(data, function (index, item) {
+						var newDiv = $('<div>', {
+							class: "col-md-12",
+							id: "faq_" + faqCount
+						});
+
+						newDiv.html(`
+							<input type="hidden" name="Id" value="${item.id}" id="Id_${faqCount}" />
+							<label>
+								<input type="text" class="form-control" id="Question_${faqCount}" name="Question" value="${item.question}" autocomplete="off" />
+							</label> &nbsp;
+							<button class="btn btn-danger remove-faq" data-id="${faqCount}">Remove-</button>
+							<textarea class="summernote" style="height: 200px; width: 99%;" name="Answor" autocomplete="off" id="Answor_${faqCount}">${item.answor}</textarea>
+						`);
+
+						$('#faq-container').append(newDiv);
+						initializeSummernote(`#Answor_${faqCount}`);
+
+						faqCount++;
+					});
+				}
+			}
+
+			function initializeSummernote(selector) {
+				$(selector).summernote({
+					height: 200,
+					tabsize: 2
+				});
+			}
+
+			$(document).on('click', '.remove-faq', function () {
+				var id = $(this).data('id');
+				$("#faq_" + id).remove();
+			});
+
+			window.SaveFaqs = function ()
+			{
+				var SubCategoryFAQId = document.getElementById("SubCategoryFAQId").value;
+				var faqEnt1 = [];
+				for (var i = 1; i < faqCount; i++) {
+					debugger
+					var element = $("#faq_" + i);
+					if (element.length) {
+						var id = parseInt($("#Id_" + i).val()) || 0;
+						var question = $("#Question_" + i).val().trim(); // Trim to remove spaces
+						var answor = $("#Answor_" + i).val().trim(); // Trim to remove spaces
+
+						if (question !== '')
+						{
+							 faqEnt1.push({
+								Id: id,
+								SubCategoryId: SubCategoryFAQId,
+								Question: question,
+								Answor: answor,
+								StatusFlag: true
+							});
+						}
+					}
+				}
+				let requestData = {
+									 data:faqEnt1
+								   };
+				$.ajax({
+					 type: "POST",
+					 url: "/Common/SeasonalDealSubCategoryFAQList",
+					 data: requestData,
+					 // contentType: "application/json; charset=utf-8",
+					 dataType: "json",
+					success: function (response) {
+					  alert(response.message);
+						 if (response.status === "success") {
+						  GetFaqList(pageid);
+						 }
+					},
+					 error: function (xhr, textStatus, errorThrown) {
+					 console.log("Error occurred while saving data.");
+					 console.log("Status:", textStatus);
+					 console.log("Error:", errorThrown);
+					 console.log("Response Text:", xhr.responseText);
+					}
+				});
+			};
+		};
+
+	</script>
+}

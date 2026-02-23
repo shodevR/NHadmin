@@ -1,0 +1,247 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Activity Type";
+}
+
+
+<div class="row">
+    <div class="col-md-12">
+        <form id="activityTypeForm">
+            <input type="hidden" id="ActivityTypeId" />
+            <div class="form-group">
+               <div class="col-md-2">
+                    <label for="ActivityTypeName">Activity Type Name*</label>
+                    <input type="text" class="form-control" id="ActivityTypeName" placeholder="Enter Activity Type Name" required autocomplete="off" />
+               </div>
+
+                <div class="col-md-2">
+                    <label for="ActivityTypeSlug">Activity Type Slug</label>
+                    <input type="text" class="form-control" id="ActivityTypeSlug" placeholder="Enter Activity Type Slug" autocomplete="off" />
+                </div>
+
+                <div class="form-group col-md-2">
+                    <label>Type Image</label>
+                    <input id="TypeImage" type="file" accept="image/*" />
+                    <input id="TypeImageUrl" value="" type="hidden">
+                </div>
+
+                <div class="form-group col-md-2">
+                    <label>Type Logo Image</label>
+                    <input id="TypeLogoImage" type="file" accept="image/*" />
+                    <input id="TypeLogoImageUrl" value="" type="hidden">
+                </div>
+
+                <div class="col-md-4" style="margin-top: 25px;">
+                    <button type="submit" onclick="Save()" class="btn btn-primary" id="savBtn">Save</button>
+
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 10%;">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <br />
+        <div class="panel panel-white">
+            <div class="panel-heading clearfix">
+                <h4 class="panel-title">Activity Type List</h4>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th class="w5">S.NO</th>
+                                <th class="w5">ID</th>
+                                <th class="w20">Activity Type</th>
+                                <th class="w20">Slug</th>
+                                <th class="w10">Image</th>
+                                <th class="w10">Logo</th>
+                                <th class="w20">Actions</th>
+                            </tr>
+                        </thead>
+                    </table>
+                    <div class="scroll_this">
+                        <table class="table" id="tableBodyData">
+                            <tbody>
+                                <tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No activity Type found...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+            loadActivityTypes(); // Load Data when Page Loads
+                // var activityTypes = @Html.Raw(Json.Serialize(ViewBag.data));
+        // console.log(activityTypes);
+        });
+
+        function Save()
+        {
+            let $fileInput = $('#TypeImage');
+            let files = $fileInput[0].files;
+
+            let $fileInputLogo = $('#TypeLogoImage');
+            let filesLogo = $fileInputLogo[0].files;
+
+
+            let formData = new FormData();
+
+            var activityTypeId = $("#ActivityTypeId").val();
+            var activityTypeName = ($("#ActivityTypeName").val()).trim();
+            var activityTypeSlug = ($("#ActivityTypeSlug").val()).trim();
+            var typeImageUrl = ($("#TypeImageUrl").val()).trim();
+            var typeLogoImageUrl = ($("#TypeLogoImageUrl").val()).trim();
+
+            if (activityTypeName == '') {
+                alert('Activity Type Name can not empty!...');
+                return;
+            }
+
+
+            formData.append('ActivityTypeId', activityTypeId);
+            formData.append('ActivityTypeName', activityTypeName);
+            formData.append('Slug', activityTypeSlug);
+            // formData.append('ImagePath', typeImageUrl);
+            // formData.append('TypeLogoImageUrl', typeLogoImageUrl);
+
+            // $.each(files, function (i, file) {
+            //     formData.append('file', file);
+            // });
+
+
+            // $.each(filesLogo, function (i, file) {
+            //     formData.append('fileLogo', file);
+            // });
+
+                    if (files.length === 0) {
+            formData.append('ImagePath', typeImageUrl);
+        } else {
+            $.each(files, function (i, file) {
+                formData.append('file', file);
+            });
+        }
+
+        // ✅ Same for logo
+        if (filesLogo.length === 0) {
+            formData.append('ImageLogoPath', typeLogoImageUrl);
+        } else {
+            $.each(filesLogo, function (i, file) {
+                formData.append('fileLogo', file);
+            });
+        }
+
+
+            $("#savBtn").prop("disabled", true);
+
+            $.ajax({
+                url: "/Activities/SaveMasterActivityTypeNew",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response)
+                {
+                    if (response.status === "success")
+                    {
+                        alert(response.message);
+                        loadActivityTypes();
+                        resetForm();
+                    }
+                    else
+                    {
+                        alert(response.message);
+                    }
+                    $("#savBtn").prop("disabled", false);
+                },
+                error: function ()
+                {
+                    $("#savBtn").prop("disabled", false);
+                    alert("Something went wrong while saving the data.");
+                }
+            });
+        }
+
+        // Load Activity Types
+        function loadActivityTypes() {
+            $.ajax({
+                url: "/Activities/GetMasterActivityType",
+                type: "GET",
+                success: function (data) {
+
+                    var tbody = $("#tableBodyData tbody");
+                    tbody.empty(); // Clear existing rows
+
+                    if (data.length > 0) {
+                        $.each(data, function (index, item) 
+                        {
+                            var row = `<tr>
+                                            <td class="w5" >${index + 1}</td>
+                                            <td class="w5" >${item.activityTypeId}</td>
+                                            <td class="w20">${item.activityTypeName}</td>
+                                            <td class="w20">${item.slug}</td>
+                                            <td class="w10">
+                                                <img height="50px" width="50px" src="${item.imagePath ? 'https://blueberry.azureedge.net/' + item.imagePath : 'https://cdnholidays.blueberrygroup.org/BlogImage/noimage.jpg'}" />
+                                            </td>
+
+                                            <td class="w10">
+                                                <img height="50px" width="50px" src="${item.imageLogoPath ? 'https://blueberry.azureedge.net/' + item.imageLogoPath : 'https://cdnholidays.blueberrygroup.org/BlogImage/noimage.jpg'}" />
+                                            </td>
+
+                                            <td class="w20">
+                                                <button class="btn btn-sm btn-warning" onclick="editActivityType(${item.activityTypeId}, '${item.activityTypeName}', '${item.slug}', '${item.imagePath}', '${item.imageLogoPath}')">Edit</button>
+                                            </td>
+                                        </tr>`;
+                            tbody.append(row);
+                        });
+                    }
+                    else 
+                    {
+                        tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No activity Type found...</td></tr>`);
+                    }
+
+                },
+                error: function () {
+                    alert("An error occurred.");
+                }
+            });
+        }
+
+        // Edit Activity Type
+        function editActivityType(id,Name, Slug, imagePath, imageLogoPath='')
+        {
+            $("#ActivityTypeId").val(id);
+            $("#ActivityTypeName").val(Name);
+            $("#ActivityTypeSlug").val(Slug);
+            $("#savBtn").text("Update");
+            $("#TypeImageUrl").val(imagePath);
+            $("#TypeLogoImageUrl").val(imageLogoPath);
+            $("#TypeImage").val("");
+            $("#TypeLogoImage").val("");
+            // Scroll to top smoothly
+            $("html, body").animate({ scrollTop: 0 }, "slow");
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#ActivityTypeId").val("0");
+            $("#ActivityTypeName").val("");
+            $("#ActivityTypeSlug").val("");
+            $("#TypeImageUrl").val("");
+            $("#TypeLogoImageUrl").val("");
+            $("#TypeImage").val('');
+            $("#TypeLogoImage").val('');
+            $("#savBtn").text("Save");
+        }
+    </script>
+}

@@ -1,0 +1,245 @@
+﻿@{
+    ViewBag.Title = "Description";
+    var staycationId = ViewBag.StaycationId;
+}
+
+<div id="main-wrapper">
+    <div class="">
+        @if (staycationId != 0)
+        {
+            <div class="row" ng-if="isshowtabs">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                        <li role="presentation"><a href="/Staycation/Create?StaycationId=@staycationId" id="basicDetails">Basic Details</a></li>
+                        <li role="presentation" class="active"><a href="/Staycation/Description?StaycationId=@staycationId" id="description">Description</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomOption?StaycationId=@staycationId" id="roomOption">Room Option</a></li>
+                        <li role="presentation"><a href="/Staycation/HouseRule?StaycationId=@staycationId" id="houseRule">House Rules</a></li>
+                        <li role="presentation"><a href="/Staycation/MealsMap?StaycationId=@staycationId" id="mealsMap">Map Meals</a></li>
+                        <li role="presentation"><a href="/Staycation/StaycationFacilityMap?StaycationId=@staycationId" id="facilityMap">Map Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomFacilityMap?StaycationId=@staycationId&RoomId=0" id="roomfacilityMap">Map Room Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/Images?StaycationId=@staycationId" id="images">Images</a></li>
+                        <li role="presentation"><a href="/Staycation/PropertyImages?StaycationId=@staycationId" id="propertyimages"> Property Images</a></li>
+                        <li role="presentation"><a href="/Staycation/BuyingPrice?StaycationId=@staycationId" id="buyingPrice">Buying Price</a></li>
+                        <li role="presentation"><a href="/Staycation/SellingPrice?StaycationId=@staycationId" id="sellingPrice">Selling Price</a></li>
+                    </ul>
+                    <br>
+                </div>
+            </div>
+        }
+        <div class="page-title">
+            <h3 class="breadcrumb-header">Edit Description</h3>
+        </div>
+
+        <input type="hidden" id="StaycationId" value="@staycationId" name="StaycationId" />
+        <div id="descriptions-container" class="row">
+            <!-- Description items will be dynamically inserted here -->
+
+
+
+
+
+
+
+        </div>
+        <br />
+        <div class="col-md-3">
+            <button type="button" class="btn btn-primary" onclick="addEmptyDescriptionsField()">Add Description</button>
+            <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveDescriptions()">Save</button>
+
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+    <link href="~/Content/summernote.min.css" rel="stylesheet" />
+    <script src="~/Scripts/summernote.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var data = [];
+            var descriptionsCount = 1;
+
+            var staycationId = '@ViewBag.StaycationId';
+            GetStaycationDescriptions(staycationId);
+
+            function GetStaycationDescriptions(staycationId) {
+                $.ajax({
+                    url: '/Staycation/GetStaycationDescriptionById?staycationId=' + staycationId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (response) {
+                        data = response.data;
+                        console.log(response);
+                        generateDescriptionsField(data);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            }
+
+            window.addEmptyDescriptionsField = function () {
+                var newDiv = $('<div>', {
+                    class: "col-md-12",
+                    id: "descriptions_" + descriptionsCount
+                });
+
+                newDiv.html(`
+                    <input type="hidden" name="DescriptionId" value="0" id="DescriptionId_${descriptionsCount}" />
+                    <label>
+                        <input type="text" class="form-control" id="DescriptionName_${descriptionsCount}" name="DescriptionName" placeholder="Type Description Name" autocomplete="off" />
+                    </label> &nbsp;
+                    <button class="btn btn-danger remove-description" data-id="${descriptionsCount}">Remove-</button>
+                    <textarea class="summernote" style="height: 200px; width: 99%;" autocomplete="off" name="Description" id="Description_${descriptionsCount}"></textarea>
+                `);
+
+                $('#descriptions-container').append(newDiv);
+                initializeSummernote(`#Description_${descriptionsCount}`);
+
+                descriptionsCount++;
+            };
+
+            function generateDescriptionsField(data) {
+                $('#descriptions-container').empty();
+
+                if (data.length === 0) {
+                    addEmptyDescriptionsField();
+                } else {
+                    descriptionsCount = 1;
+                    $.each(data, function (index, item) {
+                        var newDiv = $('<div>', {
+                            class: "col-md-12",
+                            id: "descriptions_" + descriptionsCount
+                        });
+
+                        newDiv.html(`
+                            <input type="hidden" name="DescriptionId" value="${item.descriptionId}" id="DescriptionId_${descriptionsCount}" />
+                            <label>
+                                <input type="text" class="form-control" id="DescriptionName_${descriptionsCount}" name="DescriptionName" value="${item.descriptionName}" autocomplete="off" />
+                            </label> &nbsp;
+                            <button class="btn btn-danger remove-description" data-id="${descriptionsCount}">Remove-</button>
+                            <textarea class="summernote" style="height: 200px; width: 99%;" name="Description" autocomplete="off" id="Description_${descriptionsCount}">${item.description}</textarea>
+                        `);
+
+                        $('#descriptions-container').append(newDiv);
+                        initializeSummernote(`#Description_${descriptionsCount}`);
+
+                        descriptionsCount++;
+                    });
+                }
+            }
+
+            function initializeSummernote(selector) {
+                $(selector).summernote({
+                    height: 200,
+                    tabsize: 2
+                });
+            }
+
+            $(document).on('click', '.remove-description', function () {
+                var id = $(this).data('id');
+                $("#descriptions_" + id).remove();
+            });
+
+            window.SaveDescriptions = function ()
+            {
+                var staycationId = parseInt('@ViewBag.StaycationId');
+                var descriptionEnt1 = [];
+                var descriptionEnt;
+                for (var i = 1; i < descriptionsCount; i++) {
+                    var element = $("#descriptions_" + i);
+                    if (element.length) {
+                        var descriptionId = parseInt($("#DescriptionId_" + i).val()) || 0;
+                        var descriptionName = $("#DescriptionName_" + i).val().trim(); // Trim to remove spaces
+                        var description = $("#Description_" + i).val().trim(); // Trim to remove spaces
+
+                        if (descriptionName !== '')
+                        {
+                            // descriptionEnt1.push({
+                            //     DescriptionId: descriptionId,
+                            //     StaycationId: staycationId,
+                            //     DescriptionName: descriptionName,
+                            //     Description: description,
+                            //     Status: 1
+                            // });
+                             descriptionEnt1.push({
+                                DescriptionId: descriptionId,
+                                StaycationId: staycationId,
+                                DescriptionName: descriptionName,
+                                Description: description,
+                                Status: 1
+                            });
+                            //  $.ajax({
+                            //      type: "POST",
+                            //      url: "/Staycation/AddOrUpdateStaycationDescription",
+                            //      data: descriptionEnt,
+                            //      // contentType: "application/json; charset=utf-8",
+                            //     // dataType: "json",
+                            //     success: function (response) {
+                            //       alert(response.message);
+                            //          if (response.status === "success") {
+                            //           GetStaycationDescriptions(staycationId);
+                            //          }
+                            //     },
+                            //      error: function (xhr, textStatus, errorThrown) {
+                            //      console.log("Error occurred while saving data.");
+                            //      console.log("Status:", textStatus);
+                            //      console.log("Error:", errorThrown);
+                            //      console.log("Response Text:", xhr.responseText);
+                            //     }
+                            // });
+                        }
+                    }
+                }
+                let requestData = {
+                                     data:descriptionEnt1
+                                   };
+                $.ajax({
+                                 type: "POST",
+                                 url: "/Staycation/AddOrUpdateStaycationDescription",
+                                 data: requestData,
+                                 // contentType: "application/json; charset=utf-8",
+                                 dataType: "json",
+                                success: function (response) {
+                                  alert(response.message);
+                                     if (response.status === "success") {
+                                      GetStaycationDescriptions(staycationId);
+                                     }
+                                },
+                                 error: function (xhr, textStatus, errorThrown) {
+                                 console.log("Error occurred while saving data.");
+                                 console.log("Status:", textStatus);
+                                 console.log("Error:", errorThrown);
+                                 console.log("Response Text:", xhr.responseText);
+                                }
+                            });
+
+                // var packageDescriptionEnt = {
+                //     PackageId: pId,
+                //     data: data
+                // };
+
+        //         $.ajax({
+        //             type: "POST",
+        //             url: "/Staycation/AddOrUpdateStaycationDescription",
+        //             data: descriptionEnt,
+        //             // contentType: "application/json; charset=utf-8",
+        //             // dataType: "json",
+        //             success: function (response) {
+        //                 alert(response.message);
+        //                 if (response.status === "success") {
+        //                     GetStaycationDescriptions(staycationId);
+        //                 }
+        //             },
+        //                 error: function (xhr, textStatus, errorThrown) {
+        //     console.log("Error occurred while saving data.");
+        //     console.log("Status:", textStatus);
+        //     console.log("Error:", errorThrown);
+        //     console.log("Response Text:", xhr.responseText);
+        // }
+        //         });
+            };
+        });
+
+    </script>
+}

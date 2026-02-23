@@ -1,0 +1,367 @@
+﻿@using NHBackendMigration.Constant
+@using NHBackendMigration.ViewModel
+@{
+
+	var packageId = ViewBag.id;
+	ViewBag.Title = (ViewBag.id == 0) ? "Master Add" : "Master Edit";
+
+
+	var Data = ViewBag.masterData;
+
+}
+<style>
+	.panel {
+		padding: 1px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 12px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+		padding: 8px;
+	}
+
+	.table-responsive {
+		margin-top: 10px;
+	}
+
+	.is-invalid {
+		border: 1px solid red;
+	}
+
+	.scroll-container {
+		max-height: 400px; /* Adjust as needed */
+		overflow-y: auto;
+		position: relative;
+		border: 1px solid #ccc;
+	}
+
+	.table-sticky thead th {
+		position: sticky;
+		top: 0;
+		background: #090b53;
+		z-index: 10;
+	}
+
+</style>
+<div class="page-title">
+	<h3 class="breadcrumb-header" id="packageTitle">Create City Break Master</h3>
+</div>
+<div id="main-wrapper">
+	<div class="">
+		<div class="row">
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<form id="masterForm" enctype="multipart/form-data">
+							<input type="hidden" name="Id" value="@Data.Id" />
+							<div class="table-responsive">
+								<div class=" col-md-3 m-b-lg">
+									<label class="control-label">Country Origin</label>
+									<select class="form-control" id="CountryEnum" name="CountryEnum" onchange="fetchCountry()" required>
+										<option value="0">Select Country Origin</option>
+										@foreach (var type in ViewBag.CountryEnum)
+										{
+											<option value="@type.Value" selected="@(Model?.CountryEnum == @Data.CountryEnum) ? " selected" : null)">
+												@type.Text
+											</option>
+										}
+									</select>
+								</div>
+								<div class="col-md-3 m-b-lg">
+									<label class="control-label">Country</label>
+									<select class="form-control" id="CountryId" name="CountryId" required>
+										<option value="0">Select Country</option>
+									</select>
+								</div>
+								<div class="col-md-3 m-b-lg">
+									<label>Image</label>
+									<input type="file" class="form-control" id="ImageURL" name="Image">
+									<input type="hidden" name="ImageURL" value="@Data.ImageURL" />
+								</div>
+								<div class="col-md-3 m-b-lg">
+									<label>Slug</label>
+									<input class="form-control" id="Slug" name="Slug" value="@Data.Slug" placeholder="Slug" autocomplete="off" required />
+								</div>
+								<div class=" col-md-3 m-b-lg">
+									<select class="form-control" id="Visa" name="Visa" required>
+										<option value="0">Select Visa</option>
+										@foreach (var type in ViewBag.VisaEnum)
+										{
+											<option value="@type.Value" selected="@(Model?.Visa == @Data.Visa) ? " selected" : null)">
+												@type.Text
+											</option>
+										}
+									</select>
+								</div>
+							</div>
+							<div class="col-md-4">
+								<button class="btn btn-primary" id="submitButton">Save</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12">
+				<div class=" col-md-2 m-b-lg">
+					<label class="control-label">Search By:</label>
+				</div>
+				<div class=" col-md-3 m-b-lg">
+					<select class="form-control" id="SearchByCountryEnum" name="SearchByCountryEnum">
+						<option value="0">Select Country Origin</option>
+						@foreach (var type in ViewBag.CountryEnum)
+						{
+							<option value="@type.Value">
+								@type.Text
+							</option>
+						}
+					</select>
+				</div>
+				<div class=" col-md-3 m-b-lg">
+					<select class="form-control" id="SearchByVisa" name="SearchByVisa">
+						<option value="0">Select Visa</option>
+						@foreach (var type in ViewBag.VisaEnum)
+						{
+							<option value="@type.Value">
+								@type.Text
+							</option>
+						}
+					</select>
+				</div>
+				<div class=" col-md-3 m-b-lg">
+					<button class="btn btn-primary" id="search" onclick="loadPackageTypes()">Search</button>
+				</div>
+			</div>
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<div class="scroll-container">
+							<table class="table table-sticky" id="tableBodyData">
+								<thead>
+									<tr>
+										<th class="w10" style="color:white">S.NO</th>
+										<th class="w10" style="color:white">Country Origin</th>
+										<th class="w10" style="color:white">Country</th>
+										<th class="w20" style="color:white">ImageURL</th>
+										<th class="w15" style="color:white">Slug</th>
+										<th class="w15" style="color:white">Visa</th>
+										<th class="w10" style="color:white">Status</th>
+										<th class="w10" style="color:white">Actions</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr><td colspan="8" class="text-center font-bold">No package Type found...</td></tr>
+								</tbody>
+							</table>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+
+@section scripts {
+	<script>
+		$(document).ready(function () {
+			var selectedOrigin = @Data.CountryEnum ?? 0;
+			$("#CountryEnum").val(selectedOrigin);
+
+			var selectedVisa = @Data.Visa ?? 0;
+			$("#Visa").val(selectedVisa);
+
+			fetchCountry();
+			loadPackageTypes();
+			let isEdit = @((Data?.Id ?? 0) > 0 ? "true" : "false");
+
+			// Handle form submission
+			$("#masterForm").on("submit", function (e) {
+				e.preventDefault();
+
+				// Client-side validation
+				let isValid = true;
+				$('#masterForm [required]').each(function () {
+					if (!$(this).val() || $(this).val() === "0") {
+						isValid = false;
+						$(this).addClass("is-invalid");
+					} else {
+						$(this).removeClass("is-invalid");
+					}
+				});
+				// For new record, image is required
+				if (isEdit === "false" && !$("#ImageURL").val()) {
+					$("#ImageURL").addClass("is-invalid");
+					isValid = false;
+				} else {
+					$("#ImageURL").removeClass("is-invalid");
+				}
+
+				if (!isValid) {
+					alert("Please fill all required fields.");
+					return;
+				}
+
+				var formData = new FormData(this);
+
+				$.ajax({
+					url: "/Package/SaveHolidayMasterData", // 🔁 Update with your actual controller action
+					type: "POST",
+					data: formData,
+					processData: false,
+					contentType: false,
+					success: function (response) {
+						// alert("Saved successfully!");
+						if (response.status === "success") {
+							alert(response.message);
+							window.location.reload();
+						} else {
+							alert(response.message);
+						}
+						// Redirect or reset form as needed
+					},
+					error: function (error) {
+						console.log("Error:", error);
+						alert("Something went wrong while saving.");
+					}
+				});
+			});
+		});
+
+		function fetchCountry()
+		 {
+			 var origin = parseInt($("#CountryEnum").val(), 10) || 0;
+			 $.ajax({
+				 url: "/Package/GetCountryByPackageOrigan",
+				 type: "GET",
+				 data: {
+					 origin: origin
+				 },
+				 dataType: "json",
+				 success: function (data)
+				 {
+					 debugger
+					 var countryDropdown = $("#CountryId");
+					 countryDropdown.empty();
+
+					 if (data.length > 0) {
+						 countryDropdown.append('<option value="0">Select Country</option>');
+
+						 $.each(data, function (index, country) {
+							 countryDropdown.append('<option value="' + country.id + '">' + country.name + '</option>');
+						 });
+						var selectedCountryId = @Data.CountryId ?? 0;
+						if (selectedCountryId > 0) {
+							countryDropdown.val(selectedCountryId);
+						}
+					 }
+					 else
+					 {
+						 countryDropdown.append('<option value="0">No Country available</option>');
+					 }
+				 },
+				 error: function (error) {
+					 console.log("Error fetching countries:", error);
+				 }
+			 });
+		 }
+
+		 // Load Master Types
+		function loadPackageTypes() {
+			var countryOrigin= $("#SearchByCountryEnum").val();
+			var visaType= $("#SearchByVisa").val();
+			$.ajax({
+				url: "/Package/GetHolidayMasterData",
+				type: "GET",
+				data: {CountryOrigin: countryOrigin, VisaType: visaType},
+				success: function (data) {
+					debugger
+					var tbody = $("#tableBodyData tbody");
+					tbody.empty(); // Clear existing rows
+
+					if (data.length > 0)
+					{
+						$.each(data, function (index, item) {
+							var row = `<tr>
+							<td class="w10">${index + 1}</td>
+							<td class="w10">${item.countryOrigin}</td>
+							<td class="w10">${item.countryName}</td>
+							<td class="w20"><img src="${item.imageURL}" width="50" /></td>
+							<td class="w15">${item.slug}</td>
+							<td class="w15">${item.visaType}</td>
+							<td id="cBtn${item.id}" style="w10">
+										<button class="${item.statusflag === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}"
+										onclick="changeStatus(${item.id}, '${item.statusflag}')">
+										${item.statusflag}
+										</button>
+							</td>
+							<td class="w10">
+								<button class="btn btn-sm btn-warning" onclick="window.location.href='/Package/HolidayMaster/${item.id}'">Edit</button>
+							</td>
+							</tr>`;
+							tbody.append(row);
+						});
+					}
+					else
+					{
+						tbody.append(`<tr><td colspan="4" style="font-size: 18px;font-weight: 800;" class="text-center">No package Type found...</td></tr>`);
+					}
+
+				}
+			});
+		}
+		 function changeStatus(Id, currentStatus) {
+			// Convert string status to boolean
+			const newStatus = currentStatus === "Active" ? false : true;
+			const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this Package Feature?`;
+
+			if (!confirm(msg)) {
+				return;
+			}
+
+			$.ajax({
+				url: '/Package/UpdateHolidayMasterStatus',
+				type: 'POST',
+				data: { Id: Id, NewStatus: newStatus },
+				success: function (response)
+				{
+					alert(response.message);
+					if (response.status.toLowerCase() === "success") {
+						updateStatusInDOM(Id, newStatus);
+					}
+				},
+				error: function () {
+					alert('An error occurred while updating the Package Type status.');
+				}
+			});
+		}
+		function updateStatusInDOM(PackageId, newStatus)
+		{
+			const statusElement = document.getElementById(`cBtn${PackageId}`);
+			const newStatusText = newStatus ? 'Active' : 'In-Active';
+
+			statusElement.innerHTML = `<button class="${newStatusText === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${PackageId}, '${newStatusText}')">${newStatusText}</button>`;
+		}
+	</script>
+}
+
+

@@ -1,0 +1,237 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-title">
+    <h3 class="breadcrumb-header" id="packageTitle">Create Visa Facility</h3>
+</div>
+<div class="row">
+    @*  <form id="VisafacilityForm"> *@
+    <div class="col-md-12">
+        <div class="row">
+            <div class="col-md-3">
+                <input type="hidden" id="FacilityId" />
+                <div class="form-group">
+                    <label for="FacilityName">Facility Name</label>
+                    <input type="text" class="form-control" id="FacilityName" placeholder="Enter Facility Name" required />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label for="Icon">Upload Icon</label>
+                    <input type="file" id="Icon" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="FacilityDesc">Facility Description</label>
+                    <input type="text" class="form-control" id="FacilityDesc" placeholder="Enter Facility Description" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-3">
+                <button class="btn btn-primary" id="saveBtn">Save</button>
+                <button type="reset" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+            </div>
+        </div>
+
+
+    </div>
+    @*     </form> *@
+    <div class="col-md-12">
+        <br />
+        <div class="panel panel-white">
+            <div class="panel-heading clearfix">
+                <h4 class="panel-title">Visa Facility List</h4>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table" id="VisaFacilities">
+                        <thead>
+                            <tr>
+                                <th>S.NO</th>
+                                <th>Facility Name</th>
+                                <th>Icon</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded here via AJAX -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @*     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> *@
+    <script>
+        $(document).ready(function () {
+            debugger;
+            loadVisaFacilities(); // Load Data when Page Loads
+
+        });
+
+        let UploadImage = [];
+
+                $("#saveBtn").click(async function () {
+            let errors = [];
+
+            let facilityId = parseInt($("#FacilityId").val()) || 0;
+            let facilityName = $("#FacilityName").val().trim();
+            let facilityDesc = $("#FacilityDesc").val().trim();
+            let $fileInput = $('#Icon');
+            let files = $fileInput[0].files;
+            let file = files.length > 0 ? files[0] : null;
+
+           
+            if (!facilityName) {
+                errors.push("Facility Name");
+            }
+
+            // if (!facilityDesc) {
+            //     errors.push("Facility Description");
+            // }
+
+            // if (!file) {
+            //     errors.push("Icon");
+            // }
+
+           
+            if (errors.length > 0) {
+                alert("Please enter the following:\n- " + errors.join("\n- "));
+                return;
+            }
+
+            
+            let formData = new FormData();
+            formData.append('FacilityId', facilityId);
+            formData.append('FacilityName', facilityName);
+            formData.append('FacilityDesc', facilityDesc);
+            formData.append('Icon', file);
+            formData.append('Status', true);
+
+            
+            console.log("Sending Data:", {
+                FacilityId: facilityId,
+                FacilityName: facilityName,
+                FacilityDesc: facilityDesc,
+                Icon: file,
+                Status: true
+            });
+
+           
+            $.ajax({
+                url: "/Visa/SaveVisaFacilities",
+                type: "POST",
+                async: false,
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    console.log("Response:", response);
+                    if (response.status === "success") {
+                        alert("Visa Facility Saved successfully!");
+                        loadVisaFacilities();
+                        resetForm();
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error:", error);
+                    alert("An error occurred while saving the facility.");
+                }
+            });
+        });
+
+
+
+        // Load Package Types
+        function loadVisaFacilities() {
+            $.ajax({
+                url: "/Visa/GetVisaFacilities",
+                type: "GET",
+                success: function (data) {
+                    var rows = "";
+                    $.each(data, function (index, item) {
+                        rows += `<tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.facilityName}</td>
+                                    <td class="w25"><img  height="50px" width="50px" src="https://blueberrydatastorage.blob.core.windows.net/adminpanel/${item.icon}" /></td>
+                                    <td id="cBtn${item.facilityId}" style="width: 10%;">
+                                        <button class="${item.status === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}"
+                                        onclick="changeStatus(${item.facilityId}, '${item.status}')">
+                                        ${item.status}
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning" onclick="editVisaFacility(${item.facilityId})">Edit</button>
+                                    </td>
+                                </tr>`;
+                    });
+                    $("#VisaFacilities tbody").html(rows);
+                }
+            });
+        }
+
+        // Edit Package Type
+        function editVisaFacility(id) {
+            $.ajax({
+                url: "/Visa/GetVisaFacilityById?id=" + id,
+                type: "GET",
+                success: function (data) {
+                    $("#FacilityId").val(data.data.facilityId);
+                    $("#FacilityName").val(data.data.facilityName);
+                    $("#FacilityDesc").val(data.data.facilityDesc);
+                    $("#saveBtn").text("Update");
+                }
+            });
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#FacilityId").val("");
+            $("#FacilityName").val("");
+            $("#FacilityDesc").val("");
+            $('#Icon').val('');
+            $("#saveBtn").text("Save");
+            $('#Icon').val("");
+        }
+        function changeStatus(Id, currentStatus) {
+            // Convert string status to boolean
+            const newStatus = currentStatus === "Active" ? false : true;
+            const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this Visa Facility?`;
+
+            if (!confirm(msg)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Visa/UpdateVisaFacilityStatus',
+                type: 'POST',
+                data: { Id: Id, NewStatus: newStatus },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") {
+                        updateStatusInDOM(Id, newStatus);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating the Visa Type status.');
+                }
+            });
+        }
+        function updateStatusInDOM(VisaId, newStatus)
+        {
+            const statusElement = document.getElementById(`cBtn${VisaId}`);
+            const newStatusText = newStatus ? 'Active' : 'In-Active';
+
+            statusElement.innerHTML = `<button class="${newStatusText === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${VisaId}, '${newStatusText}')">${newStatusText}</button>`;
+        }
+    </script>
+}

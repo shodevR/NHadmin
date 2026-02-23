@@ -1,0 +1,220 @@
+﻿@{
+    ViewBag.Title = "Category Master";
+}
+
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .page-header {
+        height: 55px;
+    }
+    .scroll_this {
+        overflow-y: scroll;
+        height: 420px;
+        scrollbar-width: thin;
+    }
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        padding: 5px 40px 18px 30px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 0px;
+        font-size: 18px;
+    }
+
+    hr {
+        margin-top: 10px;
+        margin-bottom: 0px;
+        border: 0;
+        border-top: 1px solid #eee;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .table-responsive {
+        margin-top: 10px;
+    }
+
+</style>
+
+<div id="main-wrapper">
+	<div class="">
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header" id="title">Create Category</p>
+        </div>
+
+        <div class="row">
+            <input type="hidden" class="form-control" id="Id" />
+            <div class="col-md-3">
+                <label>Category Name</label>
+                <input class="form-control" placeholder="Category Name" id="Name" required />
+            </div>
+
+            <div class="col-md-3">
+                <label>Status</label>
+                <select class="form-control" id="IsActive">
+                    <option value="1">Active</option>
+                    <option value="0">In-Active</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <br>
+                <button type="submit" id="submitButton" class="btn btn-primary">Create Category</button>
+            </div>
+
+            <div class="col-md-3">
+                <br>
+                <button type="submit" onclick="resetForm()" class="btn btn-primary">Reset Category</button>
+            </div>
+        </div>
+        <hr />
+		<div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Category Master List</p>
+		</div>
+
+		<div class="row">
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<div class="table-responsive">
+							<div class="scroll_this" style="padding-bottom: 50px">
+
+                                @if (ViewBag.Categories != null && ((List<NHBackendMigration.ViewModel.CategoryEnt>)ViewBag.Categories).Any())
+                                {
+                                    <div class="table-container">
+                                        <table class="table table-sticky">
+                                            <thead>
+                                                <tr>
+                                                    <th style="">Category ID</th>
+                                                    <th style="">Category Name</th>
+                                                    <th style="">Active</th>
+                                                    <th style="">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var category in (List<NHBackendMigration.ViewModel.CategoryEnt>)ViewBag.Categories)
+                                                {
+                                                    <tr>
+                                                        <td>@category.Id</td>
+                                                        <td>@category.Name</td>
+                                                        <td>@(category.IsActive == 1 ? "Yes" : "No")</td>
+                                                        <td> <button onclick="GetCategory(@category.Id)" class="btn btn-primary">Edit</button></td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p>No records found.</p>
+                                }
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+    </div>
+</div>
+
+
+@section scripts {
+	<script>
+        
+        function resetForm() 
+        {
+            $("#Id").val("");
+            $("#Name").val("");
+            $("#IsActive").val("1");
+            $("#title").text("Create Category");
+            $("#submitButton").text("Create Category");
+        }
+
+
+        function GetCategory(categoryId) 
+        {
+            $.ajax({
+                url: '/Coupon/GetCategory?CategoryId=' + categoryId,
+                type: 'GET',
+                success: function (res) 
+                {
+                    if (res.status !== "success") {
+                        alert(res.message);
+                        return;
+                    }
+
+                    const c = res.data;
+
+                    $("#Id").val(c.id);
+                    $("#Name").val(c.name);
+                    $("#IsActive").val(c.isActive);
+
+                    $("#title").text("Update Category");
+                    $("#submitButton").text("Update Category");
+                },
+                error: function () {
+                    alert("Failed to load category details.");
+                }
+            });
+        }
+
+        $("#submitButton").click(function () {
+            let id = parseInt($("#Id").val()) || 0;
+            let name = ($("#Name").val() || "").trim();
+            let isActive = parseInt($("#IsActive").val()) || 0;
+
+            if (!name) {
+                alert("Please enter category name.");
+                return;
+            }
+
+            let formData = {
+                Id: id,
+                Name: name,
+                IsActive: isActive
+            };
+
+            $("#submitButton").prop("disabled", true).text(id === 0 ? "Creating..." : "Updating...");
+            $.ajax({
+                url: "/Coupon/SaveCategory",
+                type: "POST",
+                data: JSON.stringify(formData),
+                contentType: "application/json",
+                success: function (res) 
+                {
+                    alert(res.message);
+                    if (res.status === "success") {
+                        location.reload();
+                    }
+                },
+                error: function () {
+                    alert("Failed to save category.");
+                },
+                complete: function () {
+                    $("#submitButton").prop("disabled", false).text(id === 0 ? "Create Category" : "Update Category");
+                }
+            });
+        });
+
+
+    </script>
+}

@@ -1,0 +1,847 @@
+﻿@using NHBackendMigration.Constant
+@{
+	ViewData["Title"] = "Deals Management";
+}
+<!DOCTYPE html>
+<html ng-app="dealsApp">
+<head>
+	<title>Deals Management</title>
+	@* <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet"> *@
+	<link href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.18/summernote.min.css" rel="stylesheet">
+	<style>
+		.module-row {
+			margin-bottom: 15px;
+			padding: 10px;
+			border: 1px solid #ddd;
+			border-radius: 4px;
+		}
+
+		.add-module-btn {
+			margin-top: 20px;
+		}
+
+		.faq-item {
+			margin-bottom: 15px;
+			padding: 10px;
+			background-color: #f9f9f9;
+			border-radius: 4px;
+		}
+
+		select.ng-valid.ng-not-empty {
+			border-left: 5px solid #42A948; /* green */
+		}
+
+		.selected-module {
+			display: inline-block;
+			padding: 5px 10px;
+			margin: 5px;
+			background-color: #007bff;
+			color: white;
+			border-radius: 5px;
+			cursor: pointer;
+		}
+	</style>
+</head>
+<body ng-controller="dealsCtrl">
+	<div class="container">
+		<h2>Deals Management</h2>
+		<div class="row">
+			<div class="col-md-4">
+				<div class="form-group">
+					<label for="CountryEnum">Country Origin </label>
+					<select name="CountryEnum" class="form-control" ng-model="countryEnum" id="CountryEnum" ng-change="onModuleSelect()" required>
+						<option value="">Select Origin</option>
+						@foreach (var type in ViewBag.CountryEnum)
+						{
+							<option value="@type.Value" selected="@(Model?.countryEnum == (CountryOriginEnum)Enum.Parse(typeof(CountryOriginEnum), type.Value) ? "selected" : null)">
+								@type.Text
+							</option>
+						}
+					</select>
+				</div>
+			</div>
+			<div class="col-md-4">
+				<div class="form-group">
+					<label><b>Section Module</b></label>
+					<select class="form-control" ng-model="selectedModuleType" ng-change="onModuleSelect()">
+						<option value="">Select Module</option>
+						<option value="Holiday">Holiday</option>
+						<option value="Activity">Activity</option>
+						<option value="Staycation">Staycation</option>
+						<option value="Visa">Visa</option>
+						<option value="Hotel">Hotel</option>
+					</select>
+				</div>
+			</div>
+			<div class="col-md-4 text-right" ng-if="selectedModuleType">
+				<div class="form-group" style="margin-top: 25px;">
+					<button class="btn btn-success" ng-click="openAddModal()">
+						<span class="glyphicon glyphicon-plus"></span> Add options
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="row module-row" ng-repeat="deal in defaultDealsIndia">
+			<div class="col-md-4">
+				<strong><a href="" ng-click="openEditModal(deal)">{{deal.pageName}}</a></strong>
+			</div>
+			<div class="col-md-4">
+				{{deal.type}}
+			</div>
+		</div>
+		<div class="row module-row" ng-repeat="deal in defaultDealsUAE">
+			<div class="col-md-4">
+				<strong><a href="" ng-click="openEditModal(deal)">{{deal.pageName}}</a></strong>
+			</div>
+			<div class="col-md-4">
+				{{deal.type}}
+			</div>
+		</div>
+
+		<div class="row module-row" ng-repeat="deal in customDeals">
+			<div class="col-md-3">
+				<strong><a href="" ng-click="openEditModal(deal)">{{deal.pageName}} ({{deal.countryName}})</a></strong>
+
+			</div>
+			<div class="col-md-3">
+				{{deal.type}}
+			</div>
+			<div class="col-md-3">
+				{{deal.expirationDate | date:'mediumDate'}}
+			</div>
+			<div class="col-md-3 text-right">
+				<button class="btn btn-primary btn-sm" ng-click="openCustomEditModal(deal)">
+					<span class="glyphicon glyphicon-edit"></span> Edit
+				</button>
+				<button class="btn btn-danger btn-sm" ng-click="removeDeal(deal.id)">
+					<span class="glyphicon glyphicon-trash"></span> Remove
+				</button>
+			</div>
+		</div>
+
+		<div class="modal fade" id="addModuleModal" tabindex="-1" role="dialog">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+						<h4 class="modal-title">Add New Module</h4>
+					</div>
+					<div class="modal-body">
+						<form name="addModuleForm">
+							<div class="form-group">
+								<label>Page Name</label>
+								<input type="text" class="form-control" ng-model="currentDeal.pageName" required>
+							</div>
+							<div class="form-group">
+								<label>Page Slug</label>
+								<input type="text" class="form-control" ng-model="currentDeal.pageSlug" required>
+							</div>
+							<div class="form-group">
+								<label>Expiration Date</label>
+								<input type="date" class="form-control" ng-model="currentDeal.expirationDate" ng-model-options="{timezone: 'UTC'}">
+							</div>
+						</form>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-primary" ng-click="addNewDeal()" ng-disabled="addModuleForm.$invalid">Save</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="modal fade" id="customEditModal" tabindex="-1" role="dialog">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+						<h4 class="modal-title">Edit {{currentDeal.type}} Module</h4>
+					</div>
+					<div class="modal-body">
+						<form name="customEditForm">
+							<div class="form-group">
+								<label>Page Name</label>
+								<input type="text" class="form-control" ng-model="currentDeal.pageName" required>
+							</div>
+							<div class="form-group">
+								<label>Module Type</label>
+								<input type="text" class="form-control" ng-model="currentDeal.type" disabled>
+							</div>
+							<div class="form-group">
+								<label>Expiration Date</label>
+								<input type="date" class="form-control" ng-model="currentDeal.expirationDate" ng-model-options="{timezone: 'UTC', updateOn: 'blur'}" required>
+							</div>
+							<div class="form-group">
+								<label>Page Slug</label>
+								<input type="text" class="form-control" ng-model="currentDeal.pageSlug" disabled>
+							</div>
+						</form>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-primary" ng-click="saveCustomDeal()" ng-disabled="customEditForm.$invalid">Save</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Image Edit Modal -->
+		<div class="modal fade" id="imageModal" tabindex="-1" role="dialog">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+						<h4 class="modal-title">Edit Image Module</h4>
+					</div>
+					<div class="modal-body">
+						<form name="imageForm">
+							<div class="form-group">
+								<label>Image Text</label>
+								<input type="text" class="form-control" ng-model="currentDeal.imageText">
+							</div>
+							<div class="form-group">
+								<label>Image URL</label>
+								<input type="text" class="form-control" ng-model="currentDeal.imageUrl">
+							</div>
+							<a ng-if="currentDeal.imagePath" href="https://blueberry.azureedge.net/{{currentDeal.imagePath}}" target="_blank" style="font-weight: bold; display: flex; align-items: center; gap: 8px;">
+								see images
+							</a>
+							<div class="form-group">
+								<label>Upload Image</label>
+								<input type="file" class="form-control" file-model="imageFile">
+							</div>
+							<div class="form-group">
+								<label>Alternet Text</label>
+								<input type="text" class="form-control" ng-model="currentDeal.alternateText">
+							</div>
+						</form>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-primary" ng-click="saveDeal()">Save</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Heading Edit Modal -->
+		<div class="modal fade" id="headingModal" tabindex="-1" role="dialog">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+						<h4 class="modal-title">Edit Heading Module</h4>
+					</div>
+					<div class="modal-body">
+						<form name="headingForm">
+							<div class="form-group">
+								<label>Heading Text</label>
+								<input type="text" class="form-control" ng-model="currentDeal.headingText">
+							</div>
+							<div class="form-group">
+								<label>Heading Detail</label>
+								<div summernote ng-model="currentDeal.headingDetail"></div>
+							</div>
+						</form>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-primary" ng-click="saveDeal()">Save</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- FAQ Edit Modal -->
+		<div class="modal fade" id="faqModal" tabindex="-1" role="dialog">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+						<h4 class="modal-title">Edit FAQ Module</h4>
+					</div>
+					<div class="modal-body">
+						<div class="faq-item" ng-repeat="faq in currentDeal.listFAQ">
+							<div class="form-group">
+								<label>Question</label>
+								<input type="text" class="form-control" ng-model="faq.question">
+							</div>
+							<div class="form-group">
+								<label>Answer</label>
+								<textarea class="form-control" ng-model="faq.answer" rows="3"></textarea>
+							</div>
+							<button class="btn btn-danger btn-sm" ng-click="removeFaq($index)" ng-show="currentDeal.listFAQ.length > 1">
+								<span class="glyphicon glyphicon-trash"></span> Remove
+							</button>
+							<hr ng-show="!$last">
+						</div>
+						<button class="btn btn-success btn-sm" ng-click="addFaq()">
+							<span class="glyphicon glyphicon-plus"></span> Add FAQ
+						</button>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-primary" ng-click="saveDeal()">Save</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Holiday/Activity/Staycation/Visa Edit Modal -->
+		<div class="modal fade" id="moduleModal" tabindex="-1" role="dialog">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+							<span aria-hidden="true">&times;</span>
+						</button>
+						<h4 class="modal-title">Edit {{currentDeal.type}} Module</h4>
+					</div>
+					<div class="modal-body">
+						<div class="form-group">
+							<label>Search {{currentDeal.type}}</label>
+							<input type="text" ng-model="moduleSearch" class="form-control" placeholder="Search Module..." ng-keyup="filterModules()">
+							<div class="autocomplete-suggestions" ng-show="filteredModules.length > 0">
+								<div ng-repeat="module in filteredModules" ng-click="selectModule(module)">
+									{{ getModuleName(module) }}
+								</div>
+							</div>
+						</div>
+
+						<div class="form-group">
+							<label>Selected {{currentDeal.type}}(s):</label>
+							<div class="selected-module" ng-repeat="item in selectedModules">
+								{{item.name}}
+								<button class="btn btn-danger btn-xs pull-right" ng-click="removeSelectedModule($index)">
+									<span class="glyphicon glyphicon-remove"></span>
+								</button>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+						<button type="button" class="btn btn-primary" ng-click="saveDeal()">Save</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.6.9/angular.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-bootstrap/2.5.0/ui-bootstrap-tpls.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.18/summernote.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/angular-summernote/0.8.1/angular-summernote.min.js"></script>
+
+	<script>
+		var app = angular.module('dealsApp', ['summernote', 'ui.bootstrap']);
+
+		angular.module('dealsApp').directive('fileModel', ['$parse', function ($parse) {
+			return {
+				restrict: 'A',
+				link: function (scope, element, attrs) {
+					var model = $parse(attrs.fileModel);
+					var modelSetter = model.assign;
+
+					element.bind('change', function () {
+						scope.$apply(function () {
+							modelSetter(scope, element[0].files[0]);
+						});
+					});
+				}
+			};
+		}]);
+
+		app.controller('dealsCtrl', function ($scope, $http, $uibModal, $timeout) {
+			$scope.defaultDealsIndia = [
+				{ id: 1, pageName: 'ImageDataIndai', type: 'Image',countryEnum: 1 ,statusFlag: true},
+				{ id: 2, pageName: 'HeadingDataIndai', type: 'Heading',countryEnum: 1 ,statusFlag:true  },
+				{ id: 3, pageName: 'FAQDataIndai', type: 'FAQ',countryEnum: 1 ,statusFlag: true }
+			];
+			$scope.defaultDealsUAE = [
+				{ id: 4, pageName: 'ImageDataUAE', type: 'Image' ,countryEnum: 2 ,statusFlag: true},
+				{ id: 5, pageName: 'HeadingDataUAE', type: 'Heading' ,countryEnum: 2 ,statusFlag: true},
+				{ id: 6, pageName: 'FAQDataUAE', type: 'FAQ',countryEnum: 2 ,statusFlag: true },
+			];
+			$scope.selectedModuleType = null;
+			$scope.countryEnum = 0;
+			$scope.customDeals = [];
+			$scope.currentDeal = {};
+			$scope.newDeal = {};
+			$scope.imageFile = null;
+			$scope.selectedModule = null;
+			$scope.moduleSearch = '';
+			$scope.filteredModules = [];
+			$scope.searchModulesData = [];
+			$scope.selectedIdsArray = [];
+
+			$scope.onModuleSelect = function () {
+
+			};
+
+			$scope.loadDeals = function () {
+				$http.get('/Common/GetDealsData')
+					.then(function (response) {
+						if (response.data) {
+							var allDeals = response.data.data;
+							debugger
+							$scope.customDeals = allDeals.filter(function (deal) {
+								return !['Image', 'Heading', 'FAQ'].includes(deal.type);
+							});
+
+							$scope.defaultDealsIndia.forEach(function (defaultDeal, index) {
+								var savedDeal = allDeals.find(function (d) {
+									debugger
+									return d.type === defaultDeal.type && d.countryEnum === 1;
+								});
+								if (savedDeal) {
+									$scope.defaultDealsIndia[index] = angular.copy(savedDeal);
+								}
+							});
+							$scope.defaultDealsUAE.forEach(function (defaultDeal, index) {
+								var savedDeal = allDeals.find(function (d) {
+									return d.type === defaultDeal.type && d.countryEnum === 2;
+								});
+								if (savedDeal) {
+									$scope.defaultDealsUAE[index] = angular.copy(savedDeal);
+								}
+							});
+						}
+					});
+			};
+
+			$scope.openEditModal = function (deal) {
+				$scope.currentDeal = angular.copy(deal);
+				$scope.initializeModalData(deal.type);
+				$scope.openModalByType(deal.type);
+
+			};
+			$scope.initializeModalData = function (type) {
+				debugger
+				switch (type) {
+					case 'Image':
+						$scope.currentDeal.imageText = $scope.currentDeal.imageText || '';
+						$scope.currentDeal.imageUrl = $scope.currentDeal.imageUrl || '';
+						$scope.currentDeal.imagePath = $scope.currentDeal.imagePath || '';
+						$scope.currentDeal.alternateText = $scope.currentDeal.alternateText || '';
+						$scope.currentDeal.countryEnum = $scope.currentDeal.countryEnum || 0;
+						$scope.imageFile = null;
+						break;
+
+					case 'Heading':
+						$scope.currentDeal.headingText = $scope.currentDeal.headingText || '';
+						$scope.currentDeal.headingDetail = $scope.currentDeal.headingDetail || '';
+						break;
+
+					case 'FAQ':
+						$scope.currentDeal.listFAQ = $scope.currentDeal.listFAQ || [{ question: '', answer: '', statusFlag: true }];
+						break;
+
+					default: // For Holiday, Activity, etc.
+						$scope.selectedModules = [];
+						$scope.moduleSearch = '';
+
+						$scope.getSelectedIdsofModule();
+						break;
+				}
+			};
+
+			$scope.getSelectedIdsofModule = function () {
+				$http.get('/Common/GetSelectedIdFromModule?Type=' + $scope.currentDeal.type + '&id=' + $scope.currentDeal.id).then(function (response) {
+					var allids = response.data.data;
+					if (response.data.data.length > 0) {
+						var selectedIds = response.data.data[0].selectedIds.split(',').map(Number);
+
+						$scope.selectedIdsArray = selectedIds;
+					}
+					else{
+						$scope.selectedIdsArray = [];
+					}
+					$scope.searchModules();
+				});
+			}
+
+			$scope.openModalByType = function (type) {
+				var modalId = '';
+				switch (type) {
+					case 'Image': modalId = '#imageModal'; break;
+					case 'Heading': modalId = '#headingModal'; break;
+					case 'FAQ': modalId = '#faqModal'; break;
+					default: modalId = '#moduleModal'; break;
+				}
+
+				$(modalId).modal('show');
+			};
+
+			$scope.openAddModal = function () {
+				debugger
+				$scope.newDeal = {};
+				$scope.currentDeal = {
+					id: 0,
+					pageName: '',
+					pageSlug: '',
+					expirationDate: null
+				};
+				$('#addModuleModal').modal('show');
+				if ($scope.addModuleForm) {
+						$scope.addModuleForm.$setPristine();
+						$scope.addModuleForm.$setUntouched();
+					}
+			};
+			// $('#addModuleModal').on('show.bs.modal', function () {
+			// 	$scope.$apply(function () {
+			// 		$scope.currentDeal = {};
+
+			// 	});
+			// });
+			$scope.addNewDeal = function () {
+				debugger;
+				if ($scope.selectedModuleType) {
+					var expirationDate = $scope.currentDeal.expirationDate;
+					if (expirationDate instanceof Date) {
+						expirationDate = expirationDate.toISOString().split('T')[0]; // YYYY-MM-DD format
+					}
+					if(($scope.countryEnum == 0 || $scope.countryEnum == '' || $scope.countryEnum == 'undefined')&& $scope.currentDeal.id == 0)
+					{
+						alert("Select Country Enum");
+						return;
+					}
+					if($scope.countryEnum == 0 && $scope.currentDeal.countryEnum != 0)
+					{
+						$scope.countryEnum=$scope.currentDeal.countryEnum;
+					}
+					var formData = new FormData();
+					formData.append('Id', $scope.currentDeal.id || 0);
+					formData.append('PageName', $scope.currentDeal.pageName);
+					formData.append('Type', $scope.selectedModuleType);
+					formData.append('CountryEnum', $scope.countryEnum);
+					formData.append('ExpirationDate', expirationDate);
+					formData.append('PageSlug', $scope.currentDeal.pageSlug);
+
+					$http.post('/Common/AddEditDeal', formData, {
+						headers: { 'Content-Type': undefined },
+					}).then(function (response) {
+						if (response.data) {
+							var index = $scope.customDeals.findIndex(function (d) {
+								return d.id === $scope.currentDeal.id;
+							});
+
+							if (index !== -1) {
+								$scope.customDeals[index] = angular.copy($scope.newDeal);
+							} else {
+								$scope.currentDeal.id = response.data.id;
+								$scope.customDeals.push(angular.copy($scope.newDeal));
+							}
+
+							$('#addModuleModal').modal('hide');
+							$scope.loadDeals();
+						}
+					}).catch(function (error) {
+						console.error('Error saving deal:', error);
+					});
+				}
+				else {
+					alert("Error saving data.");
+				}
+			};
+			$scope.openCustomEditModal = function (deal) {
+				$scope.currentDeal = angular.copy(deal);
+				if (typeof $scope.currentDeal.expirationDate === 'string') {
+					let date = new Date($scope.currentDeal.expirationDate);
+					date.setMinutes(date.getMinutes() + date.getTimezoneOffset());
+					$scope.currentDeal.expirationDate = date;
+				}
+				$('#customEditModal').modal('show');
+			};
+
+			$scope.saveCustomDeal = function () {
+				if ($scope.currentDeal.type) {
+					if(($scope.countryEnum == 0 || $scope.countryEnum == '' || $scope.countryEnum == 'undefined')&& $scope.currentDeal.id == 0)
+					{
+						alert("Select Country Enum");
+						return;
+					}
+					if($scope.countryEnum == 0 && $scope.currentDeal.countryEnum != 0)
+					{
+						$scope.countryEnum=$scope.currentDeal.countryEnum;
+					}
+					var formData = new FormData();
+					var expirationDate = $scope.currentDeal.expirationDate;
+					if (expirationDate instanceof Date) {
+						expirationDate = expirationDate.toISOString().split('T')[0];
+					}
+
+					var formData = new FormData();
+					formData.append('Id', $scope.currentDeal.id || 0);
+					formData.append('PageName', $scope.currentDeal.pageName);
+					formData.append('Type', $scope.currentDeal.type);
+					formData.append('CountryEnum', $scope.countryEnum);
+					formData.append('ExpirationDate', expirationDate);
+					formData.append('PageSlug', $scope.currentDeal.pageSlug);
+
+					$http.post('/Common/AddEditDeal', formData, {
+						headers: { 'Content-Type': undefined },
+					}).then(function (response) {
+						if (response.data) {
+							var index = $scope.customDeals.findIndex(function (d) {
+								return d.id === $scope.currentDeal.id;
+							});
+							if (index !== -1) {
+								$scope.customDeals[index] = angular.copy($scope.currentDeal);
+							}
+							$('#customEditModal').modal('hide');
+							$scope.loadDeals();
+						}
+						$scope.loadDeals();
+					});
+				}
+				else { alert("Error saving data."); }
+			};
+
+			$scope.removeDeal = function (id) {
+				if (confirm('Are you sure you want to remove this module?')) {
+					$http.post('/Common/RemoveDeal?id=' + id)
+						.then(function (response) {
+							if (response.data) {
+								$scope.customDeals = $scope.customDeals.filter(function (deal) {
+									return deal.id !== id;
+								});
+							}
+							$scope.loadDeals();
+						});
+				}
+			};
+
+			$scope.saveDeal = function () {
+				if (['Holiday', 'Activity', 'Staycation', 'Visa','Hotel'].includes($scope.currentDeal.type)) {
+					var params = new URLSearchParams();
+					params.append('Type', $scope.currentDeal.type);
+					params.append('StatusFlag', true);
+					params.append('SelectedIds', $scope.selectedModules.map(item => item.id).join(','));
+					params.append('MappingPageId', $scope.currentDeal.id);
+					params.append('Id', $scope.currentDeal.id || 0);
+
+					$http.post('/Common/AddEditDealDetails', params.toString(), {
+						headers: {
+							'Content-Type': 'application/x-www-form-urlencoded'
+						}
+					}).then(function (response) {
+						if (response.data) {
+							var index = $scope.customDeals.findIndex(d => d.id === $scope.currentDeal.id);
+							if (index !== -1) {
+								$scope.customDeals[index] = angular.copy($scope.currentDeal);
+							}
+							$('#moduleModal').modal('hide');
+							$scope.loadDeals();
+						}
+					});
+				}
+				else {
+					// For other types (Image, Heading, FAQ)
+					var formData = new FormData();
+					formData.append('Id', $scope.currentDeal.id);
+					formData.append('PageName', $scope.currentDeal.pageName);
+					formData.append('Type', $scope.currentDeal.type);
+					formData.append('CountryEnum', $scope.currentDeal.countryEnum);
+					formData.append("StatusFlag", true);
+
+					if ($scope.currentDeal.type === 'Image') {
+						if ($scope.currentDeal.type === 'Image' && $scope.imageFile) {
+							var formDataa = new FormData();
+							formDataa.append('file', $scope.imageFile);
+
+							$http.post('/Common/UploadImage', formDataa, {
+								transformRequest: angular.identity,
+								headers: { 'Content-Type': undefined }
+							}).then(function (response) {
+								if (response.data.data) {
+									$scope.currentDeal.imagePath = response.data.data;
+
+									$scope.SaveImagePathData(0);
+								}
+							});
+						}
+						else {
+							$scope.SaveImagePathData($scope.currentDeal.id);
+						}
+					}
+					else if ($scope.currentDeal.type === 'Heading') {
+						formData.append('Id', $scope.currentDeal.id);
+						formData.append('HeadingText', $scope.currentDeal.headingText || '');
+						formData.append('HeadingDetail', $scope.currentDeal.headingDetail || '');
+						formData.append('CountryEnum', $scope.currentDeal.countryEnum);
+						$http.post('/Common/SaveDeal', formData, {
+							transformRequest: angular.identity,
+							headers: { 'Content-Type': undefined }
+						}).then(function (response) {
+							alert(response.data.status);
+							$scope.loadDeals();
+						});
+					}
+					else if ($scope.currentDeal.type === 'FAQ') {
+						var formData1 = new FormData();
+						formData1.append('Id', $scope.currentDeal.id || 0);
+						formData1.append('PageName', $scope.currentDeal.pageName);
+						formData1.append('Type', $scope.currentDeal.type);
+						formData1.append("StatusFlag", true);
+						formData1.append('CountryEnum', $scope.currentDeal.countryEnum);
+						formData1.append('listFAQ', JSON.stringify($scope.currentDeal.listFAQ || []));
+
+						$http.post('/Common/SaveDeal', formData1, {
+							transformRequest: angular.identity,
+							headers: { 'Content-Type': undefined }
+						}).then(function (response) {
+							alert(response.data.status);
+							$scope.loadDeals();
+						});
+					}
+				}
+			};
+
+			$scope.SaveImagePathData = function (id) {
+				debugger;
+
+				var formData = new FormData();
+				formData.append('Id', id);
+				formData.append('PageName', $scope.currentDeal.pageName);
+				formData.append('Type', $scope.currentDeal.type);
+				formData.append('ImagePath', $scope.currentDeal.imagePath || '');
+				formData.append('ImageText', $scope.currentDeal.imageText || '');
+				formData.append('AlternateText', $scope.currentDeal.alternateText || '');
+				formData.append('ImageUrl', $scope.currentDeal.imageUrl || '');
+				formData.append('CountryEnum', $scope.currentDeal.countryEnum);
+				formData.append("StatusFlag", true);
+				$http.post('/Common/SaveDeal', formData, {
+					transformRequest: angular.identity,
+					headers: { 'Content-Type': undefined }
+				}).then(function (response) {
+					alert(response.data.status);
+					$scope.loadDeals();
+				});
+			}
+			$scope.addFaq = function () {
+				$scope.currentDeal.listFAQ.push({ question: '', answer: '', statusFlag: true });
+			};
+
+			$scope.removeFaq = function (index) {
+				$scope.currentDeal.listFAQ.splice(index, 1);
+			};
+
+			$scope.searchModules = function () {
+				return $http.get('/Common/SearchModuleData', { params: { module: $scope.currentDeal.type } })
+					.then(function (response) {
+						console.log(response.data);
+						$scope.searchModulesData = response.data.data;
+						if ($scope.selectedIdsArray && $scope.selectedIdsArray.length > 0) {
+							$scope.selectedModules = response.data.data
+								.filter(module => {
+									const moduleId = $scope.getModuleId(module);
+									return $scope.selectedIdsArray.includes(moduleId);
+								})
+								.map(module => ({
+									id: $scope.getModuleId(module),
+									name: $scope.getModuleName(module),
+									module: module
+								}));
+
+							$scope.filteredModules = $scope.filteredModules.filter(module => {
+								const moduleId = $scope.getModuleId(module);
+								return !$scope.selectedIdsArray.includes(moduleId);
+							});
+						}
+					});
+			};
+			$scope.getModuleId = function (module) {
+				switch ($scope.currentDeal.type) {
+					case 'Holiday': return module.packageId;
+					case 'Activity': return module.activityId;
+					case 'Staycation': return module.staycationId;
+					case 'Visa': return module.visaId;
+					case 'Hotel': return module.hid;
+					default: return module.id;
+				}
+			};
+			$scope.filterModules = function () {
+				if ($scope.moduleSearch.length < 2) {
+					$scope.filteredModules = [];
+					return;
+				}
+
+				var searchTerm = $scope.moduleSearch.toLowerCase();
+				$scope.filteredModules = $scope.searchModulesData.filter(function (option) {
+					if ($scope.currentDeal.type == "Holiday")
+						return (option.packageName || '').toLowerCase().includes(searchTerm);
+					if ($scope.currentDeal.type == "Activity")
+						return (option.activityName || '').toLowerCase().includes(searchTerm);
+					if ($scope.currentDeal.type == "Staycation")
+						return (option.staycationName || '').toLowerCase().includes(searchTerm);
+					if ($scope.currentDeal.type == "Visa")
+						return (option.visaName || '').toLowerCase().includes(searchTerm);
+						if ($scope.currentDeal.type == "Hotel")
+						return (option.name || '').toLowerCase().includes(searchTerm);
+					return false;
+				});
+			};
+
+			$scope.getModuleName = function (module) {
+				if ($scope.currentDeal.type == "Holiday") return module.packageName;
+				if ($scope.currentDeal.type == "Activity") return module.activityName;
+				if ($scope.currentDeal.type == "Staycation") return module.staycationName;
+				if ($scope.currentDeal.type == "Visa") return module.visaName;
+				if ($scope.currentDeal.type == "Hotel") return module.name;
+				return "";
+			};
+
+			$scope.selectModule = function (module) {
+				var moduleId = $scope.currentDeal.type;
+				var id = moduleId == "Holiday" ? module.packageId :
+					moduleId == "Activity" ? module.activityId :
+						moduleId == "Staycation" ? module.staycationId :
+							 moduleId=="Visa"? module.visaId : module.hid;
+
+				if (!$scope.selectedModules.some(function (m) { return m.id === id; })) {
+					$scope.selectedModules.push({
+						id: id,
+						name: $scope.getModuleName(module),
+						module: module
+					});
+				}
+
+				$scope.moduleSearch = '';
+				$scope.filteredModules = [];
+			};
+
+			$scope.removeSelectedModule = function (index) {
+				$scope.selectedModules.splice(index, 1);
+			};
+
+			$scope.summernoteOptions = {
+				height: 200,
+				toolbar: [
+					['style', ['bold', 'italic', 'underline', 'clear']],
+					['font', ['strikethrough', 'superscript', 'subscript']],
+					['fontsize', ['fontsize']],
+					['color', ['color']],
+					['para', ['ul', 'ol', 'paragraph']],
+					['height', ['height']]
+				]
+			};
+
+			$scope.loadDeals();
+		});
+	</script>
+
+</body>
+</html>

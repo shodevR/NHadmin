@@ -1,0 +1,403 @@
+﻿@using System.Text.Json
+@using System.Web
+@using NHBackendMigration.ViewModel
+@{
+    ViewBag.Title = "CityMap";
+
+    var cityList = ViewBag.CityList;
+    var packageId = @ViewBag.PackageId;
+    var countryList = ViewBag.CountryList;
+}
+
+<style>
+    .ui-widget.ui-widget-content {
+        z-index: 99999 !important;
+    }
+
+    #myModal {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background overlay */
+    }
+
+    .city-item {
+        cursor: pointer; /* Change cursor to pointer on hover */
+    }
+
+    .modal-content {
+        border: 1px solid #626262 !important;
+        margin-top: 20%;
+    }
+
+    body.modal-open {
+        overflow: hidden; /* Disable scrolling when modal is open */
+    }
+
+    #cityList {
+        border: 1px solid black;
+    }
+
+    #cityList {
+        max-height: 200px; /* Adjust this value as needed */
+        overflow-y: auto;
+        z-index: 99;
+        position: relative; /* Needed for z-index to work */
+        background-color: white; /* Optional: to ensure it's visible */
+        border: 1px solid #ccc; /* Optional: for better visibility */
+    }
+
+
+    .city-item {
+        padding: 5px;
+        border-bottom: 1px solid #ccc; /* Optional: for better visual separation */
+    }
+
+    .panel {
+        padding: 12px;
+        padding-top: 5px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: auto;
+        font-weight: 500;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        /* justify-content: stretch; */
+        align-items: center;
+        padding: 10px;
+    }
+
+    .btn-danger {
+        border-color: #ff0014 !important;
+        background-color: #ff0014 !important;
+        transition: all .2sease -in-out;
+    }
+
+</style>
+
+<div id="main-wrapper">
+    <div class="">
+        @if (packageId != 0)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                        <li role="presentation" class=""><a href="/Package/Create?PackageId=@ViewBag.PackageId">Basic Details</a></li>
+                        @* <li role="presentation" class=""><a href="/Package/Description?PackageId=@ViewBag.PackageId">Description</a></li> *@
+                        <li role="presentation" class="active"><a href="/Package/CityMap?PackageId=@ViewBag.PackageId">City Map</a></li>
+                        <li role="presentation" class=""><a href="/Package/Itinerary?PackageId=@ViewBag.PackageId">Itinerary</a></li>
+                        <li role="presentation" class=""><a href="/Package/HotelsMap?PackageId=@ViewBag.PackageId">Hotels Map</a></li>
+                  @*       <li role="presentation" class=""><a href="/Package/TransfersMap?PackageId=@ViewBag.PackageId">Transfers Map</a></li>
+                        <li role="presentation" class=""><a href="/Package/SightseeingMap?PackageId=@ViewBag.PackageId">Sightseeing Map</a></li> *@
+                        <li role="presentation" class=""><a href="/Package/InclusionExclusion?PackageId=@ViewBag.PackageId">Inclusion/Exclusion</a></li>
+                        <li role="presentation" class=""><a href="/Package/Price?PackageId=@ViewBag.PackageId">Price</a></li>
+                        <li role="presentation" class=""><a href="/Package/Images?PackageId=@ViewBag.PackageId">Images</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">City & Nights</p>
+            <button class="btn btn-primary" id="addCityNightsBtn" onclick="addCityNights()">Add City & Nights</button>
+        </div>
+
+
+        @using (Html.BeginForm("SavePackageCityMap", "Package", FormMethod.Post))
+        {
+            <div id="myModal" class="">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button onclick="closef()" type="button" class="close" data-dismiss="modal">&times;</button>
+                            <h4 class="modal-title">Add City And Nights</h4>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <label>City*</label>
+                                    <input type="text" class="form-control" placeholder="Where are you going?" id="text-search" name="CityName" autocomplete="off">
+                                    <div id="cityList" style="display: none;"></div>
+                                    <input type="hidden" value="@ViewBag.PackageId" name="PackageId" id="packageId" />
+                                    <input type="hidden" value="" name="CityId" id="selectedCityId" />
+                                    <input type="hidden" value="0" name="CityMapId" id="cityMapId" />
+
+                                </div>
+                            </div>
+                            <div class="row m-t-md">
+                                <div class="col-md-6">
+                                    <label>Nights*</label>
+                                    <input type="number" min="0" class="form-control" id="text-nights" name="Nights" required style="height: 40px;" autocomplete="off">
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success" id="saveCityMapBtn">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th class="w15">S.NO</th>
+                                        <th class="w30">City Name</th>
+                                        <th class="w10">Nights</th>
+                                        <th class="w20">Actions</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                            <div class="scroll_this">
+                                <table class="table" id="tableBodyData">
+                                    <tbody>
+
+                                        @if (ViewBag.CityList != null && ((List<PackageCityMapEnt>)ViewBag.CityList).Count > 0)
+                                        {
+                                            int i = 1;
+                                            foreach (var sn in (List<PackageCityMapEnt>)ViewBag.CityList) // Cast ViewBag to List
+                                            {
+                                                <tr>
+                                                    <td class="w20">@i</td>
+                                                    <td class="w40">@sn.CityName</td>
+                                                    <td class="w10">@sn.Nights</td>
+                                                    <td class=" btn_centrLR">
+                                                        <button class="editBtn btn btn-sm btn-warning" onclick="UpdateModal('@Html.Raw(HttpUtility.JavaScriptStringEncode(sn.CityName))', @Html.Raw(JsonSerializer.Serialize(sn.Nights)), '@sn.CityId', '@sn.PackageId', '@sn.CityMapId')">
+                                                            <i class="fa fa-edit"></i>
+                                                        </button>
+                                                        <button type="button" class="removeCityMapBtn btn btn-danger" onclick="removeCityMap('@Html.Raw(HttpUtility.JavaScriptStringEncode(sn.CityName))', @Html.Raw(JsonSerializer.Serialize(sn.Nights)),'@sn.CityId', '@sn.PackageId', '@sn.CityMapId')">
+                                                            <i class="fa fa-times"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                i++;
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="5" style="font-size: 18px; font-weight: 800;" class="text-center">No City map found...</td>
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@section scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+                $('#saveCityMapBtn').on('click', function () {
+            $(this).prop('disabled', true);
+            $(this).closest('form').submit();
+        });
+            var message = "@TempData["Message"]";
+            if (message) {
+                alert(message);
+                "@TempData.Remove("Message")";
+                closef();
+            }
+
+            var $cityList = $("#cityList");
+            var $selectedCityIdInput = $("#selectedCityId");
+            var $myModal = $("#myModal");
+            var minCharToShowData = 2; // Minimum characters to start showing data
+            var typingTimer;
+            var debounceTime = 300; // Wait time in milliseconds
+
+
+            $("#text-search").on("input", function ()
+            {
+                clearTimeout(typingTimer); // Clear the previous timer
+
+                var prefix = $(this).val().trim();
+                if (prefix.length >= minCharToShowData)
+                {
+                    typingTimer = setTimeout(function ()
+                    {
+                        fetchCityData(prefix);
+                    }, debounceTime);
+                }
+                else
+                {
+                    hideCityList();
+                }
+            });
+
+
+
+            function fetchCityData(prefix) {
+                $.ajax({
+                    url: "/Package/GetCityCountryStatePrefix",
+                    type: "GET",
+                    data: { Prefix: prefix },
+                    cache: false,
+                    success: function (data) {
+                        showCityList(data);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error fetching data:", error);
+                    }
+                });
+            }
+
+
+
+        });
+
+
+
+
+        // Show city list (Global)
+        window.showCityList = function (data) {
+            var $cityList = $("#cityList");
+            var $selectedCityIdInput = $("#selectedCityId");
+
+            $cityList.empty();
+            if (data.length > 0) {
+                $.each(data, function (index, city) {
+                    var cityName = city.cityName || "";
+                    var countryName = city.countryName || "";
+                    let stateName = city.stateName || "";
+                    let stateId = city.stateId || 0;
+                    let countryId = city.countryId || 0;
+
+                    if (countryId == 101)
+                    {
+                        var $listItem = $("<div>")
+                            .text(cityName + ", " + stateName + ", " + countryName)
+                            .addClass("city-item")
+                            .on("click", function () {
+                                $("#text-search").val(cityName + ", " + stateName + ", " + countryName);
+                                $selectedCityIdInput.val(city.cityId);
+                                hideCityList();
+                            });
+                    }
+                    else
+                    {
+                        var $listItem = $("<div>")
+                            .text(cityName + ", " + countryName)
+                            .addClass("city-item")
+                            .on("click", function () {
+                                $("#text-search").val(cityName + ", " + countryName);
+                                $selectedCityIdInput.val(city.cityId);
+                                hideCityList();
+                            });
+                    }
+
+                    $cityList.append($listItem);
+                });
+                $cityList.show();
+            }
+            else {
+                hideCityList();
+            }
+        };
+
+        // Hide city list (Global)
+        window.hideCityList = function () {
+            $("#cityList").empty().hide();
+        };
+
+        // Remove city map dynamically
+        window.removeCityMap = function (CityName, nights, cityId, packageId, cityMapId) {
+            let msg = "Are you sure you want to remove " + CityName + " city map?";
+            var confirmation = confirm(msg);
+            if (!confirmation) return;
+
+            $.ajax({
+                url: '/Package/RemoveCityMap',
+                type: 'POST',
+                data: { CityMapId: cityMapId, PackageId: packageId, CityId: cityId, Nights: nights },
+                success: function (response) {
+                    if (response.status === "success")
+                    {
+                        alert(response.message);
+                        window.location.reload();
+                    }
+                    else
+                    {
+                        alert("Error: " + response.message);
+                    }
+                },
+                error: function () {
+                    alert("Something went wrong while removing the city map.");
+                }
+            });
+        };
+
+
+
+        // Update city modal (Global)
+        window.UpdateModal = function (cityName, nights, cityId, packageId, cityMapId) {
+            event.preventDefault();
+
+            $("#text-search").val(cityName);
+            $("#packageId").val(packageId);
+            $("#selectedCityId").val(cityId);
+            $("#text-nights").val(nights);
+            $("#cityMapId").val(cityMapId);
+
+            addCityNights();
+        };
+
+        // Show modal (Global)
+        window.addCityNights = function () {
+            $("#myModal").show();
+            $("body").addClass("modal-open");
+        };
+
+        // Close modal (Global)
+        window.closef = function ()
+        {
+            $("#text-search").val("");
+            $("#selectedCityId").val("0");
+            $("#text-nights").val("");
+            $("#cityMapId").val("0");
+            $("#myModal").hide();
+            $("body").removeClass("modal-open");
+        };
+
+
+    </script>
+
+
+}

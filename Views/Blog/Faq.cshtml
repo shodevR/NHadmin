@@ -1,0 +1,264 @@
+﻿@{
+    ViewBag.Title = "Blog Update";
+
+    var blogId = ViewBag.BlogId;
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        /* justify-content: stretch; */
+        align-items: center;
+        padding: 10px;
+    }
+
+    .twobtn_dis {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+        .twobtn_dis button {
+            margin-left: 5%;
+        }
+</style>
+<div class="page-title btnAndTitle">
+    <p class="breadcrumb-header">@ViewBag.Title</p>
+    
+</div>
+<div id="main-wrapper">
+    <div class="">
+        @if (blogId != 0)
+        {
+            <div class="row" ng-if="isshowtabs">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Blogtabl">
+                        <li role="presentation"><a href="/Blog/Create?BlogId=@ViewBag.BlogId">Basic Details</a></li>
+                        <li role="presentation" class="active"><a href="/Blog/Faq?BlogId=@ViewBag.BlogId">FAQ</a></li>
+
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Edit FAQ</p>
+            <button class="btn btn-warning" onclick="RemoveAllBlogFaqs()">Remove All Faqs</button>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <div class="scroll_this">
+                                <input type="hidden" id="blogId" value="@blogId" name="BlogId" />
+                                <table class="table">
+                                    <tbody id="descriptions-container">
+                                    </tbody>
+                                </table>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="col-md-4">
+            <button type="button" class="btn btn-primary" onclick="addEmptyDescriptionsField()">Add Faq+</button>
+            <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveDescriptions()">Save</button>
+
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+
+    <script>
+        $(document).ready(function () {
+            var data = [];
+            var descriptionsCount = 1;
+
+            var blogId = '@ViewBag.BlogId';
+            GetBlogFaqs(blogId);
+
+            function GetBlogFaqs(blogId) {
+                $.ajax({
+                    url: '/Blog/GetBlogFaq?blogId=' + blogId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (response) {
+                        //  data = response.data;
+                        // console.log(response);
+                        generateDescriptionsField(response);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            }
+
+
+            window.RemoveAllBlogFaqs = function()
+            {
+                let bid = '@ViewBag.BlogId';
+                    if (confirm("Are you sure you want to remove all FAQs for this blog?"))
+                    {
+                        $.ajax({
+                            url: '/Blog/RemoveAllBlogFaq?blogId=' + bid,
+                            type: 'GET',
+                            dataType: 'json',
+                            success: function (response)
+                            {
+                                alert(response.message);
+                                window.location.reload();
+                            },
+                            error: function (xhr, status, error) {
+                                console.error(error);
+                            }
+                        });
+                    }
+            }
+
+            window.addEmptyDescriptionsField = function () {
+                var newRow =
+                    $(`
+                                    <tr id="descriptions_${descriptionsCount}">
+                                        <td>
+                                            <div class="w100 twobtn_dis">
+                                                <input type="hidden" name="DescriptionId" value="0" id="DescriptionId_${descriptionsCount}" />
+                                                <input type="text" class="form-control w30" id="DescriptionName_${descriptionsCount}" name="DescriptionName" placeholder="Type Question" autocomplete="off" />
+                                                <button class="btn btn-danger remove-answer w15" data-id="${descriptionsCount}">Remove</button>
+                                            </div>
+
+                                            <textarea class="summernote" style="height: 200px; width: 100%;" autocomplete="off" name="Description" id="Description_${descriptionsCount}"></textarea>
+                                        </td>
+
+
+                                    </tr>
+                                `);
+                $('#descriptions-container').append(newRow);
+                initializeSummernote(`#Description_${descriptionsCount}`);
+                descriptionsCount++;
+            };
+
+
+
+
+            function generateDescriptionsField(data) {
+                $('#descriptions-container').empty();
+
+                if (data && data.length === 0) {
+                    addEmptyDescriptionsField();
+                }
+                else {
+                    descriptionsCount = 1;
+                    $.each(data, function (index, item) {
+                        var newRow = $(`
+                                            <tr id="descriptions_${descriptionsCount}">
+                                                <td>
+                                                <div class="w100 twobtn_dis">
+                                                            <input type="hidden" name="DescriptionId" value="${item.faqId}" id="DescriptionId_${descriptionsCount}" />
+                                                    <input type="text" class="form-control w30" id="DescriptionName_${descriptionsCount}" name="DescriptionName" value="${item.question}" autocomplete="off" />
+                                                    <button class="btn btn-danger remove-answer w15" data-id="${descriptionsCount}">Remove</button>
+                                                 </div>
+                                                    <textarea class="summernote" style="height: 200px; width: 100%;" name="Description" autocomplete="off" id="Description_${descriptionsCount}">${item.answer}</textarea>
+                                                </td>
+                                            </tr>
+                                        `);
+                        $('#descriptions-container').append(newRow);
+                        initializeSummernote(`#Description_${descriptionsCount}`);
+                        descriptionsCount++;
+                    });
+                }
+            }
+
+
+
+            function initializeSummernote(selector) {
+                $(selector).summernote({
+                    height: 200,
+                    placeholder: 'Type Answer Here...',
+                    tabsize: 2
+                });
+            }
+
+            $(document).on('click', '.remove-answer', function () {
+                var id = $(this).data('id');
+                $("#descriptions_" + id).remove();
+            });
+
+            window.SaveDescriptions = function () 
+            {
+                debugger;
+                var data = [];
+                for (var i = 1; i < descriptionsCount; i++) {
+                    var element = $("#descriptions_" + i);
+                    if (element.length) {
+                        var descriptionId = parseInt($("#DescriptionId_" + i).val()) || 0;
+                        var question = $("#DescriptionName_" + i).val().trim(); // Trim to remove spaces
+                        var answer = $("#Description_" + i).val().trim(); // Trim to remove spaces
+
+                        if (question !== '') {
+                            data.push({
+                                faqId: descriptionId,
+                                question: question,
+                                answer: answer,
+                                blogId: blogId
+
+                            });
+                        }
+                    }
+                }
+                debugger;
+                var pId = parseInt('@ViewBag.BlogId');
+                var packageDescriptionEnt = data;
+
+                $.ajax({
+                    type: "POST",
+                    url: "/Blog/SaveBlogFaq",
+                    data: JSON.stringify(packageDescriptionEnt),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+                        alert(response.message);
+                        if (response.status === "success") {
+                            GetBlogFaqs(pId);
+                        }
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.log("Error occurred while saving data.");
+                        console.log("Status:", textStatus);
+                        console.log("Error:", errorThrown);
+                    }
+                });
+            };
+        });
+
+    </script>
+}

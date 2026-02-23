@@ -1,0 +1,677 @@
+﻿@{
+    ViewBag.Title = "Room Options";
+    var staycationId = ViewBag.StaycationId;
+    List<RoomMaster> Rooms = ViewBag.Rooms;
+
+}
+<style>
+    #myModal {
+        position: fixed;
+        top: -50px;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background overlay */
+    }
+
+    .scroll_thisx {
+        overflow-y: scroll;
+        height: 300px;
+        scrollbar-width: thin;
+    }
+
+    .modal-content {
+        border: 1px solid #626262 !important;
+        margin-top: 20%;
+    }
+
+    body.modal-open {
+        overflow: hidden; /* Disable scrolling when modal is open */
+    }
+
+    .checkbox, .radio {
+        position: relative;
+        display: block;
+        margin-top: 0px;
+        margin-bottom: 0px;
+    }
+
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 10px;
+    }
+
+    .btnAndTitlex {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 0px;
+    }
+
+    .title_dayf {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .img_btn_d {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .hr-span {
+        display: block;
+        width: 100%;
+        height: 1px;
+        background-color: black;
+        border: none;
+        margin-bottom: 8px;
+    }
+
+    .modal-body {
+        padding: 15px;
+    }
+
+    .modal-footer, .modal-header {
+        padding: 15px;
+        border: none;
+    }
+
+    .modal-dialog {
+        width: 700px;
+        margin: 30px auto;
+    }
+
+    #Alter_update_sec {
+        display: none;
+    }
+</style>
+
+<div id="main-wrapper">
+    <div class="">
+        @if (staycationId != 0)
+        {
+            <div class="row" ng-if="isshowtabs">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                        <li role="presentation"><a href="/Staycation/Create?StaycationId=@staycationId" id="basicDetails">Basic Details</a></li>
+                        <li role="presentation"><a href="/Staycation/Description?StaycationId=@staycationId" id="description">Description</a></li>
+                        <li role="presentation" class="active"><a href="/Staycation/RoomOption?StaycationId=@staycationId" id="roomOption">Room Option</a></li>
+                        <li role="presentation"><a href="/Staycation/HouseRule?StaycationId=@staycationId" id="houseRule">House Rules</a></li>
+                        <li role="presentation"><a href="/Staycation/MealsMap?StaycationId=@staycationId" id="mealsMap">Map Meals</a></li>
+                        <li role="presentation"><a href="/Staycation/StaycationFacilityMap?StaycationId=@staycationId" id="facilityMap">Map Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomFacilityMap?StaycationId=@staycationId&RoomId=0" id="roomfacilityMap">Map Room Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/Images?StaycationId=@staycationId" id="images">Images</a></li>
+                        <li role="presentation"><a href="/Staycation/PropertyImages?StaycationId=@staycationId" id="propertyimages"> Property Images</a></li>
+                        <li role="presentation"><a href="/Staycation/BuyingPrice?StaycationId=@staycationId" id="buyingPrice">Buying Price</a></li>
+                        <li role="presentation"><a href="/Staycation/SellingPrice?StaycationId=@staycationId" id="sellingPrice">Selling Price</a></li>
+                    </ul>
+                    <br>
+                </div>
+            </div>
+        }
+        <div class="page-title">
+            <h3 class="breadcrumb-header">Edit Room Options</h3>
+        </div>
+
+        <input type="hidden" id="StaycationId" value="@staycationId" name="StaycationId" />
+        <div class="row">
+            <!-- Description items will be dynamically inserted here -->
+            <div class="col-md-12">
+                <b>Room Occupancy</b>
+                <table class="table table-striped table-bordered" id="room-occupancy-table">
+                    <thead>
+                        <tr>
+                            <th>Select Room Option</th>
+                            <th>Description</th>
+                            <th width="7%">Min Adult</th>
+                            <th width="7%">Max Adult</th>
+                            <th width="7%">Min Child</th>
+                            <th width="7%">Max Child</th>
+                            <th>Add/Remove</th>
+                            <th>Upload Image</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select class="form-control" id="RoomId" name="RoomId">
+                                    <option value="">-- Select Room --</option>
+                                    @if (ViewBag.Rooms != null)
+                                    {
+                                        foreach (var room in Rooms)
+                                        {
+                                            <option value="@room.RoomId">
+                                                @room.RoomName
+                                            </option>
+                                        }
+                                    }
+                                </select>
+                                <input type="hidden" name="RoomOptionId" value="0" id="RoomOptionId" />
+                            </td>
+                            @* <td><input placeholder="Option Name" type="text" class="form-control" /><input type="hidden" name="RoomOptionId" value="0" id="RoomOptionId" /></td> *@
+                            <td><input placeholder="Description" type="text" class="form-control" /></td>
+                            <td><input placeholder="Min Adult" type="number" class="form-control" /></td>
+                            <td><input placeholder="Max Adult" type="number" class="form-control" /></td>
+                            <td><input placeholder="Min Child" type="number" class="form-control" /></td>
+                            <td><input placeholder="Max Child" type="number" class="form-control" /></td>
+                            <td>
+                                <button class="btn btn-success add-row-btn">Add+</button>
+                                <button class="btn btn-danger remove-row-btn">Remove</button>
+                            </td>
+                            <td>
+                                @* <button class="btn btn-primary"  onclick="openImgModel(this)">Room Images</button> *@
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <br />
+        <div class="col-md-3">
+            <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveDescriptions()">Save</button>
+        </div>
+        @* Image section *@ 
+        <div id="myModal" class="">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button onclick="closeImgModel()" id="closeImgMBtn" type="button" class="close" data-dismiss="modal">&times;</button>
+                        <div class="page-title btnAndTitlex">
+                            <div>
+                                <p class="breadcrumb-header" id="modelhederImg">Add/Update Room Images </p>
+                                <span style="font-size: 14px; font-weight: 600; position: relative; top: -11px; color: red;">(Please upload images in .AVIF or .WebP format, with a file size under 200KB.)</span>
+                            </div>
+                        </div>
+                        <span class="hr-span"></span>
+
+                        <div id="img_up_sec">
+                            <div style="display:flex;align-items: center;">
+                                <div>
+                                    <label id="alternattextLable1">Select Images</label>
+                                    <input type="file" id="FileUpload1" class="form-control" multiple accept="image/*" />
+                                </div>
+                                <div style="margin: 0 17px;">
+                                    <label id="alternattextLable1">Alternate Text</label>
+                                    <input type="text" id="alternattext" placeholder="Alternate Text" class="form-control" autocomplete="off" required />
+                                </div>
+                                <button class="btn btn-success" style="margin-top:25px;" onclick="SaveImage()" id="saveimgbtn">Upload</button>
+                            </div>
+                            <p id="imgStatus"></p>
+                        </div>
+                        <input type="hidden" value="0" id="Model_RoomId" />
+                        <input type="hidden" value="" id="Model_RoomName" />
+                        <input type="hidden" value="" id="Model_RoomDescription" />
+
+                        <div id="Alter_update_sec">
+                            <input type="hidden" id="staycationRoomImageId" value="0" />
+                            <label id="alternattextLable1">Alternate Text</label>
+                            <input type="text" id="alternattext1" class="form-control" autocomplete="off" />
+
+                            <div style="display:flex;margin-top: 10px;justify-content: space-between;">
+                                <button type="button" class="btn btn-success" onclick="saveEditText()">Save Alternate Text</button>
+                                <button class="btn btn-warning" onclick="WantImgUplode()">Want Image Uplode</button>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="hr-span"></span>
+                    <div class="modal-body" style="height: 400px;">
+                        <div class="row">
+                            <div class="col-md-12">
+
+                                <table class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="w5">S.NO</th>
+                                            <th class="w30">Image</th>
+                                            <th class="w35">Alternate Text</th>
+                                            <th class="w15">Edit</th>
+                                            <th class="w15">Delete</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                                <div class="scroll_thisx">
+                                    <table class="table table-striped table-bordered">
+                                        <tbody id="imag_body_data">
+                                            <tr>
+                                                <td colspan="4" style="font-size: 18px; font-weight: 800;" class="text-center">No Images found...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+    <link href="~/Content/summernote.min.css" rel="stylesheet" />
+    <script src="~/Scripts/summernote.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var data = [];
+
+
+            var staycationId = '@ViewBag.StaycationId';
+            if(staycationId)
+            GetStaycationRooms(staycationId);
+
+
+            function GetStaycationRooms(staycationId) {
+
+                $.ajax({
+                    url: '/Staycation/GetRoomOptionById?staycationId=' + staycationId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (response) {
+                        data = response.data;
+                        console.log(response);
+                        if(data.length!=0){
+                         UpdateRoomOccupancy(data);
+                         }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            }
+
+            window.SaveDescriptions = function ()
+            {
+                var staycationId = parseInt('@ViewBag.StaycationId');
+
+                let rooms = [];
+                let validate=1, min_adt=0,min_chd=0, max_adt=0, max_chd=0;
+                $("#room-occupancy-table tbody tr").each(function () {
+                    min_adt=parseFloat($(this).find("input").eq(2).val());
+                    max_adt=parseFloat($(this).find("input").eq(3).val());
+                    min_chd=parseFloat($(this).find("input").eq(4).val());
+                    max_chd=parseFloat($(this).find("input").eq(5).val());
+                    if(min_adt>max_adt)
+                    {
+                        alert("Max Adult should be greater than or equals to Min Adult");
+                        validate=0;
+                        return false;
+                    }
+                     if(min_chd>max_chd)
+                    {
+                        alert("Max Child should be greater than or equals to Min Child");
+                        validate=0;
+                        return false;
+                    }
+                    rooms.push({
+                        RoomOptionId: $(this).find("input").eq(0).val() || 0, // Ensure PriceId is sent (0 for new entries)
+                        RoomId: $(this).find("select").eq(0).val()||0,
+                        StaycationId: staycationId || 0,
+                        Description: $(this).find("input").eq(1).val() || 0,
+                        MinAdult: parseFloat($(this).find("input").eq(2).val()) || 0,
+                        MaxAdult: parseFloat($(this).find("input").eq(3).val()) || 0,
+                        MinChild: parseFloat($(this).find("input").eq(4).val()) || 0,
+                        MaxChild: parseFloat($(this).find("input").eq(5).val()) || 0,
+                        Status:"true"
+                    });
+                });
+                if(validate==0)
+                return;
+                 let requestData = {
+                                     RoomOptions:rooms
+                                   };
+                $.ajax({
+                    url: "/Staycation/AddOrUpdateRoomOption",
+                    type: "POST",
+                    dataType: "json",  // ✅ Expect JSON response
+                    data: requestData,
+                    success: function (result) {
+                        alert(result.message);
+                        if (result.status = "success") GetStaycationRooms(staycationId);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error:", xhr.responseText);
+                        alert("Error saving package price.");
+                    }
+                });
+            };
+
+             $(document).on("click", ".add-row-btn", function () {
+               let roomOptionsData = @Html.Raw(Json.Serialize(ViewBag.Rooms));
+               let roomOptions = "";
+               if (roomOptionsData) {
+                     roomOptionsData.forEach(room => {
+                     roomOptions += `<option value="${room.roomId}">${room.roomName}</option>`;
+                                                      });
+                                    }
+                let newRow = `
+                    <tr>
+                        <td>
+                        <select class="form-control" name="RoomId" id="RoomId">
+                        <option value="">-- Select Room --</option>
+                        ${roomOptions}
+                        </select>
+                        <input type="hidden" name="RoomOptionId" value="0" id="RoomOptionId" />
+                        </td>
+                        <td><input placeholder="Description" type="text" class="form-control" /></td>
+                        <td><input placeholder="Min Adult" type="number" class="form-control" /></td>
+                        <td><input placeholder="Max Adult" type="number" class="form-control" /></td>
+                        <td><input placeholder="Min Child" type="number" class="form-control" /></td>
+                        <td><input placeholder="Max Child" type="number" class="form-control" /></td>
+                        <td>
+                            <button class="btn btn-success add-row-btn">Add+</button>
+                            <button class="btn btn-danger remove-row-btn">Remove</button>
+                        </td>
+                    </tr>`;
+                $("#room-occupancy-table tbody").append(newRow);
+            });
+            // Remove Row (works for dynamically added elements)
+            $(document).on("click", ".remove-row-btn", function () {
+                $(this).closest("tr").remove();
+            });
+
+              function UpdateRoomOccupancy(rooms) {
+                let tbody = $("#room-occupancy-table tbody");
+                tbody.empty();
+                let roomOptionsData = @Html.Raw(Json.Serialize(ViewBag.Rooms));
+                rooms.forEach(room => {
+                        let roomOptions = "";
+                        let roomName="";
+                        if (roomOptionsData) {
+                                 roomOptionsData.forEach(room2 => {
+                                     if(room2.roomId == room.roomId)
+                                     roomName=room2.roomName;
+                                 roomOptions += `<option value="${room2.roomId}" ${room2.roomId == room.roomId ? "selected" : null}>${room2.roomName}</option>`;
+                                                                 });
+                                             }
+                    tbody.append(`
+                                            <tr>
+                                                <td>
+                                                 <select class="form-control" name="RoomId" id="RoomId">
+                                                 <option value="">-- Select Room --</option>
+                                                 ${roomOptions}
+                                                 </select>
+                                                <input type="hidden" name="RoomOptionId" value="${room.roomOptionId}" id="RoomOptionId" />
+                                                </td>
+                                                <td><input placeholder="Description" type="text" class="form-control" value="${room.description}" /></td>
+                                                <td><input placeholder="Min Adult" type="number" class="form-control" value="${room.minAdult}" /></td>
+                                                <td><input placeholder="Max Adult" type="number" class="form-control" value="${room.maxAdult}" /></td>
+                                                <td><input placeholder="Min Child" type="number" class="form-control" value="${room.minChild}" /></td>
+                                                <td><input placeholder="Max Child" type="number" class="form-control" value="${room.maxChild}" /></td>
+                                                <td>
+                                                <button class="btn btn-success add-row-btn">Add+</button>
+                                                <button class="btn btn-danger remove-row-btn">Remove</button>
+                                                </td>
+                                                <td><button class="btn btn-primary" data-room-id=${room.roomId} data-room-name="${roomName}" data-room-description="${room.description}" onclick="openImgModel(this)">Room Images</button></td>
+                                            </tr>
+                                        `);
+                });
+            }
+        });
+
+        window.openImgModel = function (button)
+        {
+            // var new_row= row.closest('tr');
+            // const cells = row.querySelectorAll('td');
+            var RoomId = button.getAttribute('data-room-id');
+            var RoomName = button.getAttribute('data-room-name');
+            var Description = button.getAttribute('data-room-description');
+            //var RoomName=row.find("select").eq(0).text();
+            $("#Model_RoomId").val(RoomId);
+            $("#Model_RoomName").val(RoomName);
+            $("#Model_RoomDescription").val(Description);
+            if(RoomId=='0'||RoomId==null|| RoomId==0)
+            {
+                alert('Please Select Room first before uploading images');
+                return; // Stop the function execution if itinerary is not valid
+            }
+            $("#modelhederImg").text("Add/Update Images for Room:- "+RoomName+"("+ Description+")");
+            $("#myModal").show();
+            $("body").addClass("modal-open");
+            getRoomImg(@staycationId, RoomId, Description)
+        };
+
+        window.closeImgModel = function ()
+        {
+            $("#modelhederImg").text("Add/Update Room Images");
+            $("#Model_RoomId").val('0');
+            $("#Model_RoomDescription").val('');
+
+            $('#staycationRoomImageId').val('0');
+            $('#alternattext1').val('');
+            $('#alternattext').val('');
+            $('#FileUpload1').val('');
+            $('#imgStatus').text('');
+            $("#myModal").hide();
+            $("body").removeClass("modal-open");
+            let imageBody = $('#imag_body_data');
+            imageBody.empty();
+        };
+
+        function showTableLoader() {
+            let $container = $('#imag_body_data');
+            $container.html(`
+                        <tr>
+                            <td colspan="4">
+                                <div class="loading-wrapper">
+                                    <div class="loading-spinner"></div>
+                                            <p class="loading-text">Loading images...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `);
+        }
+
+
+
+        function getRoomImg(staycationId, RoomId, Description)
+        {
+            showTableLoader();
+
+            $('#staycationRoomImageId').val('0');
+            $('#alternattext1').val('');
+            $('#alternattext').val('');
+            $('#FileUpload1').val('');
+
+            $.ajax({
+                url: '/Staycation/GetStaycationRoomImages?StaycationId=' + staycationId + '&RoomId=' + RoomId+'&Description='+Description,
+                type: 'GET',
+                dataType: 'json',
+                success: function (response) {
+
+                    $('#imgStatus').text('');
+                    // console.log(response);
+                    var imageBody = $('#imag_body_data');
+                    imageBody.empty(); // Clear previous content
+
+                    if (response && response.length > 0) {
+                        // Loop through the images and append them to the table
+                        $.each(response, function (index, image) {
+                            var row = '<tr>' +
+                                '<td class="w5">' + (index + 1) + '</td>' +
+                                '<td class="w30"><img src="https://blueberry.azureedge.net/' + image.imagePath + '" alt="' + image.alternateText + '" style="width: 100px; height: auto;" /></td>' +
+                                '<td class="w35">' + image.alternateText + '</td>' +
+                                '<td class="w15"><button class="btn btn-warning" onclick="openEditText(' + image.roomId + ',' + image.staycationRoomImageId + ',\'' + image.alternateText + '\')">Edit</button></td>' +
+                                '<td class="w15"><button class="btn btn-danger" onclick="deleteImage(' + image.roomId + ',' + image.staycationRoomImageId + ')">Delete</button></td>' +
+                                '</tr>';
+                            imageBody.append(row);
+                        });
+                    }
+
+                    else
+                    {
+                        // If no images are found, show the no images message
+                        imageBody.append('<tr><td colspan="5" style="font-size: 18px; font-weight: 800;" class="text-center">No Images found...</td></tr>');
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while fetching the images.');
+                }
+            });
+        }
+
+        function saveEditText()
+        {
+            let imageId = $('#staycationRoomImageId').val();
+            let alternateText = $('#alternattext1').val().trim();
+            let ItineraryId = $("#ItineraryId").val()?.toString().trim() || '0';
+
+            if (!alternateText)
+            {
+                alert('Please enter alternate text.');
+                return;
+            }
+
+            let staycationId = @staycationId;
+            $.ajax({
+                url: '/Staycation/UpdateRoomImagesAlternateText',
+                type: 'POST',
+                data: { StaycationRoomImageId: imageId, AlternateText: alternateText, RoomId: RoomId, StaycationId: staycationId },
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status === 'success')
+                    {
+                        WantImgUplode();
+                        getRoomImg(staycationId, RoomId);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating alternate text');
+                }
+            });
+        }
+
+        // Function to delete an image
+        function deleteImage(RoomId, staycationRoomImageId)
+        {
+            if (!confirm('Are you sure you want to delete this image?')) return;
+
+            let staycationId = @staycationId;
+
+            $.ajax({
+                url: '/Staycation/RoomImagesDelete',
+                type: 'POST',
+                data: { staycationRoomImageId: staycationRoomImageId, RoomId: RoomId, StaycationId: staycationId },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success")
+                    {
+                        getRoomImg(staycationId, RoomId);
+                    }
+                },
+                error: function ()
+                {
+                    alert('An error occurred while deleting the image.');
+                }
+            });
+        }
+
+        function SaveImage()
+        {
+            let $fileInput = $('#FileUpload1');
+            let files = $fileInput[0].files;
+            let formData = new FormData();
+
+
+            let Model_RoomId = $("#Model_RoomId").val()?.toString().trim() || '0';
+            let Model_RoomDescription = $("#Model_RoomDescription").val()?.toString().trim() || '';
+            
+            if (!Model_RoomId || Model_RoomId === '0')
+            {
+                alert("Please reload the page and try again, as we are facing some issues.");
+                return;
+            }
+
+            let alternattext = $('#alternattext').val().trim();
+            if (!alternattext) {
+                alert('Please enter alternate text.');
+                return;
+            }
+
+            formData.append('staycationId', '@staycationId');
+            formData.append('roomId', Model_RoomId);
+            formData.append('alternatetext', alternattext);
+            formData.append('description', Model_RoomDescription);
+
+            $.each(files, function (i, file) {
+                formData.append('files', file);
+            });
+
+            let $saveBtn = $('#saveimgbtn');
+            let $CloseImgMBtn = $('#closeImgMBtn');
+            let $imgStatus = $('#imgStatus');
+
+            $saveBtn.prop('disabled', true);
+            $CloseImgMBtn.prop('disabled', true);
+
+            $.ajax({
+                url: '/Staycation/UploadStaycationRoomImages',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function () {
+                    $imgStatus.text('Uploading...').css('color', 'blue');
+                },
+                success: function (response) {
+                    setTimeout(function () {
+                        if (response.status === 1)
+                        {
+                            $imgStatus.text('File(s) uploaded successfully!').css('color', 'green');
+                            setTimeout(function ()
+                            {
+                                getRoomImg(@staycationId, Model_RoomId, Model_RoomDescription)
+                            }, 100);
+                        }
+                        else
+                        {
+                            $imgStatus.text(response.message).css('color', 'red');
+                        }
+                        $saveBtn.prop('disabled', false);
+                        $CloseImgMBtn.prop('disabled', false);
+                    }, 1000);
+                },
+                error: function () {
+                    $('#alternattextLable').css({
+                        'color': '',
+                        'font-weight': ''
+                    });
+
+                    $imgStatus.text('Something went wrong, please try again!').css('color', 'red');
+                    $saveBtn.prop('disabled', false);
+                    $CloseImgMBtn.prop('disabled', false);
+                }
+            });
+        }
+
+    </script>
+}

@@ -1,0 +1,49 @@
+﻿@model IEnumerable<MissionStatement>
+<style>
+    .table-container {
+        max-height: 450px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+        margin-top: 15px;
+    }
+
+    .table-sticky thead th {
+        position: sticky;
+        top: 0;
+        background: #090b53;
+        z-index: 10;
+        text-align: center;
+        color: white;
+    }
+
+    td {
+        text-align: center;
+    }
+</style>
+<h2>Mission Statements</h2>
+<a asp-action="CreateOrEditMissionStatement" class="btn btn-primary">Add New</a>
+<div class="table-container">
+<table class="table table-sticky mt-3">
+    <thead>
+        <tr>
+            <th style="color:white;" >Heading</th>
+            <th style="color:white;" >Review Section Type</th>
+            <th style="color:white;" >Is Landing Statement</th>
+            <th style="color:white;" >Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Heading</td>
+                <td>@item.ReviewSectionType</td>
+                <td>@(item.IsLandingStatemnt ? "Yes" : "No")</td>
+                <td>
+                    <a asp-action="CreateOrEditMissionStatement" asp-route-id="@item.Id" class="btn btn-warning">Edit</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+</div>

@@ -1,0 +1,85 @@
+﻿@model IEnumerable<AccountMaster>
+<style>
+	.table-container {
+		max-height: 500px;
+		overflow-y: auto;
+		border: 1px solid #ccc;
+		margin-top: 15px;
+	}
+
+	.table-sticky thead th {
+		position: sticky;
+		top: 0;
+		background: #090b53;
+		z-index: 10;
+		text-align: center;
+		color: white;
+	}
+
+	td {
+		text-align: center;
+	}
+</style>
+<h2>User List</h2>
+@* <a asp-action="CreateOrEditReview" class="btn btn-primary">Add New Review</a> *@
+<div class="table-container">
+<table class="table table-sticky">
+	<thead>
+		<tr>
+			<th style="color:white;" >First Name</th>
+			<th style="color:white;" >Last Name</th>
+			<th style="color:white;" >Email</th>
+			<th style="color:white;" >Mobile</th>
+			<th style="color:white;" >Status</th>
+		</tr>
+	</thead>
+	<tbody>
+		@foreach (var item in Model)
+		{
+			<tr>
+				<td>@item.FirstName</td>
+				<td>@item.LastName</td>
+				<td>@item.EmailId</td>
+				<td>@item.MobileNumber</td>
+				<td id="@item.UserId" class="w15">
+					<button class="@(item.IsActive == false ? "btn btn-danger" : "btn btn-success")"
+							onclick="changeStatus(@item.UserId, @item.IsActive.ToString().ToLower())">
+						@(item.IsActive == false ? "Inactive" : "Active")
+					</button>
+				</td>
+
+			</tr>
+		}
+	</tbody>
+</table>
+</div>
+@section Scripts {
+
+	<script>
+		function changeStatus(UserId, newStatus) {
+			// Convert string status to boolean
+			debugger
+			const msg = `Are you sure you want to ${newStatus ? 'Inactivate' : 'Activate'} this User?`;
+			newStatus = newStatus === true ? false : true;
+
+			if (!confirm(msg)) {
+				return;
+			}
+
+			$.ajax({
+				url: '/Common/UpdateUserStatus',
+				type: 'POST',
+				data: { UserId: UserId, NewStatus: newStatus },
+				success: function (response) {
+					alert(response.message);
+					if (response.status.toLowerCase() === "success") {
+						window.location.reload();
+					}
+				},
+				error: function () {
+					alert('An error occurred while updating the blog comment status.');
+				}
+			});
+		}		
+	</script>
+}

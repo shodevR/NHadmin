@@ -1,0 +1,446 @@
+﻿@using NHBackendMigration.ViewModel
+@{
+    ViewBag.Title = "PropertyImages";
+    var staycationId = ViewBag.StaycationId;
+    var staycationPropertyImages = ViewBag.StaycationPropertyImages as List<StaycationPropertyImageEnt>;
+}
+
+<style>
+    #myModal1, #myModalEditText {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    body.modal-open {
+        overflow: hidden;
+    }
+
+    .modal-content {
+        border: 1px solid #626262 !important;
+        margin-top: 20%;
+    }
+
+    .btn-danger {
+        border-color: #ff0014 !important;
+        background-color: #ff0014 !important;
+        transition: all .2sease-in-out;
+    }
+
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 10px;
+    }
+</style>
+
+<div>
+    <div class="">
+        @if (staycationId != 0)
+        {
+            <div class="row" ng-if="isshowtabs">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Staycationtabl">
+                        <li role="presentation"><a href="/Staycation/Create?StaycationId=@staycationId" id="basicDetails">Basic Details</a></li>
+                        <li role="presentation"><a href="/Staycation/Description?StaycationId=@staycationId" id="description">Description</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomOption?StaycationId=@staycationId" id="roomOption">Room Option</a></li>
+                        <li role="presentation"><a href="/Staycation/HouseRule?StaycationId=@staycationId" id="houseRule">House Rules</a></li>
+                        <li role="presentation"><a href="/Staycation/MealsMap?StaycationId=@staycationId" id="mealsMap">Map Meals</a></li>
+                        <li role="presentation"><a href="/Staycation/StaycationFacilityMap?StaycationId=@staycationId" id="facilityMap">Map Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomFacilityMap?StaycationId=@staycationId&RoomId=0" id="roomfacilityMap">Map Room Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/Images?StaycationId=@staycationId" id="images">Images</a></li>
+                        <li role="presentation" class="active"><a href="/Staycation/PropertyImages?StaycationId=@staycationId" id="PropertyImages">PropertyImages</a></li>
+                        <li role="presentation"><a href="/Staycation/BuyingPrice?StaycationId=@staycationId" id="buyingPrice">Buying Price</a></li>
+                        <li role="presentation"><a href="/Staycation/SellingPrice?StaycationId=@staycationId" id="sellingPrice">Selling Price</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <div>
+                <p class="breadcrumb-header">PropertyImages</p> <span style="font-size: 14px; font-weight: 600; position: relative; top: -11px; color: red;">(Please upload PropertyImages in .AVIF or .WebP format, with a file size under 200KB.)</span>
+            </div>
+            <button class="btn btn-primary" onclick="addPropertyImage()">Add PropertyImage+</button>
+        </div>
+
+        <div class="row">
+            <!-- Modal -->
+            <div id="myModal1" class="" role="dialog">
+                <div class="modal-dialog">
+                    <!-- Modal content-->
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" onclick="closePropertyImage()">&times;</button>
+                            <h4 class="modal-title">Upload PropertyImage</h4>
+                        </div>
+                        <div class="modal-body">
+                            <label>Files </label>
+                            <span style="font-size: 13px; font-weight: 600;">(Please upload PropertyImages in .AVIF or .WebP format, with a file size under 200KB.)</span>
+                            <input type="file" id="FileUpload1" class="form-control" multiple />
+                            <br>
+                            <label id="alternattextLable">Alternate Text</label>
+                            <input type="text" id="alternattext" class="form-control" autocomplete="off" />
+                            <br>
+                            <table class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>PropertyImage Name</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td id="imgName"></td>
+                                        <td id="imgStatus"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" id="saveimgbtn" class="btn btn-success" onclick="SavePropertyImage()">Save PropertyImage</button>
+                            <button type="button" id="closeImgMBtn" class="btn btn-default" onclick="closePropertyImage()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th class="w5">S.NO</th>
+                            <th class="w15">PropertyImage</th>
+                            <th class="w25">Thumbnail/BannerPropertyImage</th>
+                            <th class="w25">Alternate Text</th>
+                            <th class="w15">Edit</th>
+                            <th class="w10">Delete</th>
+                        </tr>
+                    </thead>
+                </table>
+
+                <div class="scroll_this">
+                    <table class="table table-striped table-bordered">
+
+                        <tbody>
+                            @if (staycationPropertyImages != null && staycationPropertyImages.Any())
+                            {
+                                int i = 1;
+                                foreach (var PropertyImage in staycationPropertyImages)
+                                {
+                                    <tr>
+                                        <td class="w5">@i</td>
+                                        <td class="w15">
+                                            <img height="100" width="100%" src="https://blueberry.azureedge.net/@PropertyImage.Path" />
+                                        </td>
+                                        <td class="w25">
+                                            <button class="btn @(PropertyImage.IsFrontImage == 1 ? "btn-success" : "btn-primary")"
+                                                    onclick="setAsFrontPropertyImage(@PropertyImage.PropertyImageId)"
+                                            @(PropertyImage.IsFrontImage == 1 ? "disabled" : "")>
+                                                @(PropertyImage.IsFrontImage == 1 ? "Thumbnail" : "Set as Thumbnail")
+                                            </button>
+
+                                            <button class="btn @(PropertyImage.IsFrontImage == 2 ? "btn-success" : "btn-primary")"
+                                                    onclick="setAsBannerPropertyImage(@PropertyImage.PropertyImageId)"
+                                            @(PropertyImage.IsFrontImage == 2 ? "disabled" : "")>
+                                                @(PropertyImage.IsFrontImage == 2 ? "Banner PropertyImage" : "Set as Banner")
+                                            </button>
+
+
+                                        </td>
+                                        <td class="w25">@PropertyImage.AlternateText</td>
+                                        <td class="w15">
+                                            <button class="btn btn-sm btn-warning" onclick="openEditText(@PropertyImage.PropertyImageId, '@PropertyImage.AlternateText')">Add Text</button>
+                                        </td>
+                                        <td class="w10">
+                                            <button class="btn btn-danger" onclick="deletePropertyImage(@PropertyImage.PropertyImageId)">Delete</button>
+                                        </td>
+                                    </tr>
+                                    i++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" style="font-size: 18px; font-weight: 800;" class="text-center">No PropertyImages found...</td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+
+
+            </div>
+
+            <div id="myModalEditText">
+                <div class="modal-dialog">
+                    <!-- Modal content-->
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" onclick="closeEditText()">&times;</button>
+                            <h4 class="modal-title">Edit Alternate Text</h4>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="PropertyImageId" />
+                            <label id="alternattextLable1">Alternate Text</label>
+                            <input type="text" id="alternattext1" class="form-control" autocomplete="off" />
+                            <br>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-success" onclick="saveEditText()">Save Text</button>
+                            <button type="button" class="btn btn-default" onclick="closeEditText()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div><!-- Row -->
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function closePropertyImage() {
+            $('#alternattextLable').css({
+                'color': '',
+                'font-weight': ''
+            });
+
+            $('#FileUpload1').val('');
+            $('#alternattext').val('');
+            $('#imgName').text('');
+            $('#imgStatus').text('');
+            $('#myModal1').hide();
+            $('body').removeClass('modal-open');
+        }
+
+        // Function to open the PropertyImage modal
+        function addPropertyImage() {
+            $('#myModal1').show();
+            $('body').addClass('modal-open');
+        }
+
+        // Function to open the alternate text edit modal
+        function openEditText(PropertyImageId, alternateText)
+        {
+            $('#PropertyImageId').val(PropertyImageId);
+            $('#alternattext1').val(alternateText);
+            $('#myModalEditText').show();
+            $('body').addClass('modal-open');
+        }
+
+        // Function to close the alternate text edit modal
+        function closeEditText()
+        {
+            $('#PropertyImageId').val("");
+            $('#alternattext1').val("");
+
+            $('#myModalEditText').hide();
+            $('body').removeClass('modal-open');
+        }
+
+        // Function to save edited alternate text using AJAX
+        function saveEditText()
+        {
+            let PropertyImageId = $('#PropertyImageId').val();
+            let alternateText = $('#alternattext1').val().trim();
+            if (!alternateText)
+            {
+                $('#alternattextLable1').css({
+                    'color': 'red',
+                    'font-weight': '700'
+                });
+                alert('Please enter alternate text.');
+                return;
+            }
+            let staycationId = "@ViewBag.StaycationId";
+
+            $.ajax({
+                url: '/Staycation/UpdatePropertyAlternateText',
+                type: 'POST',
+                data: { PropertyImageId: PropertyImageId, AlternateText: alternateText, StaycationId: staycationId },
+                success: function (response)
+                {
+                    if (response.status === 'success') {
+                        alert(response.message);
+                        closeEditText();
+                        location.reload();
+                    }
+                    else
+                    {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating alternate text');
+                }
+            });
+        }
+
+        // Function to delete an PropertyImage
+        function deletePropertyImage(PropertyImageId)
+        {
+            if (!confirm('Are you sure you want to delete this PropertyImage?')) return;
+
+            let staycationId = @ViewBag.StaycationId;
+
+            $.ajax({
+                url: '/Staycation/PropertyImageAction',
+                type: 'POST',
+                data: { PropertyImageId: PropertyImageId, PropertyImageAction: 'DELETE', StaycationId: staycationId },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") location.reload();
+                },
+                error: function () {
+                    alert('An error occurred while deleting the PropertyImage.');
+                }
+            });
+        }
+
+        // Function to set an PropertyImage as the front PropertyImage
+        function setAsFrontPropertyImage(PropertyImageId)
+        {
+            if (!confirm('Are you sure you want to set this as the Thumbnail PropertyImage?')) return;
+
+            let staycationId = @ViewBag.StaycationId;
+
+            $.ajax({
+                url: '/Staycation/PropertyImageAction',
+                type: 'POST',
+                data: { PropertyImageId: PropertyImageId, PropertyImageAction: 'FRONTPropertyImage', StaycationId: staycationId },
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") location.reload();
+                },
+                error: function () {
+                    alert('An error occurred while setting the front PropertyImage.');
+                }
+            });
+        }
+
+        // Function to set an PropertyImage as the banner PropertyImage
+        function setAsBannerPropertyImage(PropertyImageId)
+        {
+            if (!confirm('Are you sure you want to set this as the Banner PropertyImage?')) return;
+
+            let staycationId = @ViewBag.StaycationId; // Added missing staycationId
+
+            $.ajax({
+                url: '/Staycation/PropertyImageAction',
+                type: 'POST',
+                data: { PropertyImageId: PropertyImageId, PropertyImageAction: 'BANNERPropertyImage', StaycationId: staycationId },
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") location.reload();
+                },
+                error: function ()
+                {
+                    alert('An error occurred while setting the banner PropertyImage.');
+                }
+            });
+        }
+
+
+        function SavePropertyImage() {
+            let $fileInput = $('#FileUpload1');
+            let files = $fileInput[0].files;
+            let formData = new FormData();
+
+            let alternattext = $('#alternattext').val().trim();
+            if (!alternattext) {
+                alert('Please enter alternate text.');
+                $('#alternattextLable').css({
+                    'color': 'red',
+                    'font-weight': '700'
+                });
+
+                return;
+            }
+
+            formData.append('staycationId', '@ViewBag.StaycationId');
+            formData.append('alternatetext', alternattext);
+
+            $.each(files, function (i, file) {
+                formData.append('files', file);
+            });
+
+            let $saveBtn = $('#saveimgbtn');
+            let $CloseImgMBtn = $('#closeImgMBtn');
+            let $imgStatus = $('#imgStatus');
+
+            $saveBtn.prop('disabled', true);
+            $CloseImgMBtn.prop('disabled', true);
+
+            $.ajax({
+                url: '/Staycation/UploadPropertyImages',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function () {
+                    $imgStatus.text('Uploading...').css('color', 'blue');
+                },
+                success: function (response) {
+                    setTimeout(function () {
+                        if (response.status === 1) {
+                            $imgStatus.text('File(s) uploaded successfully!').css('color', 'green');
+                            setTimeout(function () {
+                                closePropertyImage();
+                                location.reload();
+                            }, 500);
+                        } else {
+                            $imgStatus.text(response.message).css('color', 'red');
+                        }
+                        $saveBtn.prop('disabled', false);
+                        $CloseImgMBtn.prop('disabled', false);
+                    }, 1000);
+                },
+                error: function ()
+                {
+                    $('#alternattextLable').css({
+                        'color': '',
+                        'font-weight': ''
+                    });
+
+                    $imgStatus.text('Something went wrong, please try again!').css('color', 'red');
+                    $saveBtn.prop('disabled', false);
+                    $CloseImgMBtn.prop('disabled', false);
+                }
+            });
+        }
+
+
+
+
+    </script>
+}

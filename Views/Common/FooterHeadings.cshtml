@@ -1,0 +1,383 @@
+﻿@using NHBackendMigration.Constant
+@{
+	ViewBag.Title = "Footer Details";
+
+	var PageList = ViewBag.PageList;
+	var selectedpackage = "";
+}
+<style>
+	.autocomplete-suggestions {
+		border: 1px solid #ccc;
+		max-height: 150px;
+		overflow-y: auto;
+		background: white;
+		position: relative;
+		z-index: 1000;
+		padding: 5px;
+	}
+
+	.autocomplete-item {
+		padding: 6px;
+		cursor: pointer;
+	}
+
+		.autocomplete-item:hover {
+			background-color: #f1f1f1;
+		}
+
+	.selected-module {
+		display: inline-block;
+		padding: 6px 10px;
+		background-color: #007bff;
+		color: white;
+		border-radius: 3px;
+	}
+
+	.mbinp {
+		margin-bottom: 15px;
+	}
+</style>
+<div id="main-wrapper">
+	<div class="col-md-3">
+		<label for="CountryEnum">Country Origin </label>
+		<select name="CountryEnum" class="form-control" id="CountryEnum" onchange="onCountrySelect()">
+			<option value="">Select Origin</option>
+			@foreach (var type in ViewBag.CountryEnum)
+			{
+				<option value="@type.Value" selected="@(Model?.CountryEnum == (CountryOriginEnum)Enum.Parse(typeof(CountryOriginEnum), type.Value) ? "selected" : null)">
+					@type.Text
+				</option>
+			}
+		</select>
+	</div>
+	<div class="col-md-4">
+		<label>Headings </label>
+		<select id="PageID" class="form-control" onchange="onPageSelect()">
+			<option value="0">Select Heading</option>
+			@foreach (var pages in ViewBag.PageList)
+			{
+				<option value="@pages.Id">@pages.Title </option>
+			}
+		</select>
+	</div>
+	@* <div class="col-md-9" id="inputField"> *@
+	
+		<div class="form-group col-md-4">
+			<label for="PackageTypeName">Title</label>
+			<input class="form-control" id="PageTitle" placeholder="Title" autocomplete="off" required />
+			<input type="hidden" id="PageId" value="0" />
+		</div>
+
+		<div class="col-md-12" style="margin-top: 4px;">
+			<br />
+			<button class="btn btn-primary" id="save" onclick="Save()">Create Heading+</button>
+			<button type="reset" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 1%;">Reset</button>
+		</div>
+	@* </div> *@
+	<div class="col-md-12" id="dataTable" style="display:none;">
+		<button onclick="openFAQModal()" class="btn btn-primary">Add Links</button>
+	</div>
+</div>
+<input id="hiddenId" type="hidden" />
+
+<!--Link Modal -->
+<div class="modal fade" id="FAQModal" tabindex="-1" role="dialog" aria-labelledby="FAQModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="FAQModalLabel">Links</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div id="faq-container" class="row">
+					<!-- Description items will be dynamically inserted here -->
+				</div>
+				<br />
+				<div class="col-md-3">
+					<button type="button" class="btn btn-primary" onclick="addEmptyFaqField()">Add Links</button>
+					@* <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveFaqs()">Save</button> *@
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveFaqs()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+<link href="~/Content/summernote.min.css" rel="stylesheet" />
+<script src="~/Scripts/summernote.min.js"></script>
+<script>
+	function test(){
+		var data = [];
+		var faqCount = 1;
+
+		var selectedValue = document.getElementById("PageID").value;
+		GetFaqList(selectedValue);
+
+
+		function GetFaqList(selectedValue) {
+			$.ajax({
+				url: '/Common/GetFooterHeadingLinksByHeadingId?headingId=' + selectedValue,
+				type: 'GET',
+				dataType: 'json',
+				success: function (response) {
+					data = response;
+					console.log(data);
+					generateFaqField(data);
+				},
+				error: function (xhr, status, error) {
+					console.error(error);
+				}
+			});
+		}
+
+		window.addEmptyFaqField = function () {
+			var newDiv = $('<div>', {
+				class: "col-md-12",
+				id: "faq_" + faqCount
+			});
+
+			newDiv.html(`
+				<input type="hidden" name="Id" value="0" id="Id_${faqCount}" />
+				<label>
+					<input type="text" class="form-control" id="Title_${faqCount}" name="Title" placeholder="Heading Title" autocomplete="off" />
+				</label> &nbsp;
+				<button class="btn btn-danger remove-faq" data-id="${faqCount}">Remove-</button>
+				<input type="text" class="form-control mbinp" id="Link_${faqCount}" name="Link" placeholder="Heading Link" autocomplete="off" />
+			`);
+
+			$('#faq-container').append(newDiv);
+
+			faqCount++;
+		};
+
+		function generateFaqField(data) {
+			$('#faq-container').empty();
+
+			if (data.length === 0) {
+				addEmptyFaqField();
+			} else {
+				faqCount = 1;
+				$.each(data, function (index, item) {
+					var newDiv = $('<div>', {
+						class: "col-md-12",
+						id: "faq_" + faqCount
+					});
+
+					newDiv.html(`
+						<input type="hidden" name="Id" value="${item.id}" id="Id_${faqCount}" />
+						<label>
+							<input type="text" class="form-control" id="Title_${faqCount}" name="Title" value="${item.title}" autocomplete="off" />
+						</label> &nbsp;
+						<button class="btn btn-danger remove-faq" data-id="${faqCount}">Remove-</button>
+						<input type="text" class="form-control mbinp" id="Link_${faqCount}" name="Link" placeholder="Heading Link" value="${item.link}" autocomplete="off" />
+					`);
+
+					$('#faq-container').append(newDiv);
+
+					faqCount++;
+				});
+			}
+		}
+
+		$(document).on('click', '.remove-faq', function () {
+			var id = $(this).data('id');
+			$("#faq_" + id).remove();
+		});
+
+		window.SaveFaqs = function ()
+		{
+			var pageid = document.getElementById("PageID").value;
+			var faqEnt1 = [];
+			for (var i = 1; i < faqCount; i++) {
+				debugger
+				var element = $("#faq_" + i);
+				if (element.length) {
+					var id = parseInt($("#Id_" + i).val()) || 0;
+					var title = $("#Title_" + i).val().trim(); // Trim to remove spaces
+					var link = $("#Link_" + i).val().trim(); // Trim to remove spaces
+
+					if (title !== '')
+					{
+						 faqEnt1.push({
+							Id: id,
+							HeadingId: pageid,
+							Title: title,
+							Link: link,
+							StatusFlag: true
+						});
+					}
+				}
+			}
+			let requestData = {
+								 data:faqEnt1
+							   };
+			$.ajax({
+				 type: "POST",
+				 url: "/Common/SaveFooterHeadingLinks",
+				 data: requestData,
+				 // contentType: "application/json; charset=utf-8",
+				 dataType: "json",
+				success: function (response) {
+				  alert(response.message);
+					 if (response.status === "success") {
+					  GetFaqList(pageid);
+					 }
+				},
+				 error: function (xhr, textStatus, errorThrown) {
+				 console.log("Error occurred while saving data.");
+				 console.log("Status:", textStatus);
+				 console.log("Error:", errorThrown);
+				 console.log("Response Text:", xhr.responseText);
+				}
+			});
+		};
+	};
+
+</script>
+<script>
+
+	function resetForm() {
+		  $("#PageTitle").val("");
+			$("#CountryEnum").val("");
+			$("#save").text("Create Heading+");
+	}
+	function onPageSelect() {
+		var selectedValue = document.getElementById("PageID").value;
+
+		if (selectedValue !== "0") {
+			$.ajax({
+				url: "/Common/GetFooterHeadingById",
+				type: "GET",
+				data: { id: selectedValue },
+				dataType: "json",
+				success: function (data) {
+					if (data != null) {
+						document.getElementById("PageTitle").value = data.data.title || "";
+						document.getElementById("CountryEnum").value = data.data.countryEnum || "";
+
+					} else {
+						resetPageUI();
+					}
+				},
+				error: function (error) {
+					console.log("Error fetching Banner data:", error);
+					resetPageUI();
+				}
+			});
+
+			document.getElementById("save").innerText = "Edit Heading";
+			$("#dataTable").css("display", "block");
+
+		}
+		else {
+			$("#dataTable").css("display", "none");
+			resetPageUI();
+		}
+	}
+	function resetPageUI() {
+
+		$('#PageTitle').val('');
+	}
+
+	function Save() {
+		var selectedValue = document.getElementById("PageID").value;
+
+		var PageName = ($("#PageTitle").val() || "").trim();
+		var CountryEnum = document.getElementById("CountryEnum").value;
+
+		if (CountryEnum == "0"|| CountryEnum == "") {
+			alert('Select Origin');
+			return;
+		}
+		if (PageName === '') {
+			alert('Page name cannot be empty!');
+			return;
+		}
+
+		var formData = new FormData();
+		if (selectedValue !== "0") {
+			formData.append("Id", selectedValue);
+		}
+		formData.append("Title", PageName);
+		formData.append("CountryEnum", CountryEnum);
+
+		$.ajax({
+			url: "/Common/SaveFooterHeadings",
+			type: "POST",
+			data: formData,
+			contentType: false,
+			processData: false,
+			success: function (response) {
+				if (response.status === "success")
+				{
+					alert(response.message);
+					// resetForm();
+					window.location.reload();
+				}
+				else
+				{
+					alert(response.message);
+				}
+			}
+		});
+	}
+
+
+	function openFAQModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$('#FAQModal').modal('show');
+		test();
+	}
+
+		function onCountrySelect() {
+		var selectedValue = document.getElementById("CountryEnum").value;
+
+		if (selectedValue !== "0") {
+			$.ajax({
+				url: "/Common/GetHeadingByCountryId",
+				type: "GET",
+				data: { id: selectedValue },
+				dataType: "json",
+				success: function (response) {
+					if (response != null && response.data != null) {
+						 var pageDropdown = $("#PageID");
+					pageDropdown.empty(); // Clear existing options
+					pageDropdown.append($("<option></option>").val("0").text("Select Heading"));
+
+					$.each(response.data, function (index, item) {
+						pageDropdown.append(
+							$("<option></option>")
+								.val(item.id)
+								.text(item.title)
+						);
+					});
+
+					} else {
+						//resetForm();
+					}
+				},
+				error: function (error) {
+					console.log("Error fetching Heading data:", error);
+					resetForm();
+				}
+			});
+
+		}
+		else {
+		}
+	}
+
+</script>

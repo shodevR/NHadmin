@@ -1,0 +1,528 @@
+﻿@{
+    ViewBag.Title = "City Master";
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 5px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 15px;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .table {
+        min-width: 1000px;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+
+        .table thead th {
+            background: #f1f1f1;
+            text-align: left;
+            padding: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            vertical-align: middle;
+        }
+
+        .table .btn {
+            padding: 4px 12px;
+            font-size: 13px;
+            white-space: nowrap;
+            margin-left: 22px;
+        }
+
+
+    .sticky-col {
+        position: sticky;
+        right: 0;
+        background: white;
+        z-index: 2;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+        word-wrap: break-word;
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+        text-align:center;
+    }
+
+
+
+
+    img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: 4px;
+        margin-left: 31px;
+    }
+
+    .table-sticky thead th {
+        position: sticky;
+        top: 0;
+        background: #090b53;
+        z-index: 10;
+        text-align: center;
+    }
+</style>
+
+<div class="page-title">
+    <div class="btnAndTitle">
+        <h3 class="breadcrumb-header">Package City Master</h3>
+        <button class="btn btn-primary" id="stateListMaster" onclick="window.open('/Package/StateMaster', '_blank')">State Master List</button>
+    </div>
+
+</div>
+
+<div id="main-wrapper">
+    <!-- Form Row 1: Country, State, City Name -->
+    <div class="row mb-3">
+        <!-- Country -->
+        <div class="col-md-4">
+            <label for="CountryId">Country Name</label>
+            <select class="form-control" onchange="GetCities()" id="CountryId">
+                <option label="Select Country" value="0" selected>Select Country</option>
+                @foreach (var country in ViewBag.CountryList)
+                {
+                    <option value="@country.ID">@country.Name</option>
+                }
+            </select>
+        </div>
+
+        <!-- State (conditionally shown) -->
+        <div class="col-md-4" id="statediv" style="display: none;">
+            <label for="StateId">State Name</label>
+            <select class="form-control" id="StateId" onchange="GetCitiesByState()">
+                <option label="Select State" value="0" selected>Select State</option>
+            </select>
+        </div>
+
+        <!-- City Name -->
+        <div class="col-md-4">
+            <label for="CityName">City Name</label>
+            <input class="form-control" id="CityName" placeholder="City Name" autocomplete="off" required />
+            <input type="hidden" id="CityId" value="0" />
+        </div>
+    </div>
+
+    <!-- Form Row 2: City Type, Slug, Image, Spacer -->
+    <div class="row mb-3">
+        <!-- City Type -->
+        <div class="col-md-3">
+            <label for="CityType">City Type</label>
+            <input class="form-control" id="CityType" placeholder="City Type" autocomplete="off" required />
+        </div>
+
+        <!-- Slug -->
+        <div class="col-md-3">
+            <label for="SlugPackage">Slug for Package</label>
+            <input class="form-control" id="SlugPackage" placeholder="Slug for Package" autocomplete="off" required />
+        </div>
+
+        <!-- Image -->
+        <div class="col-md-3">
+            <label for="ImageURL">Image URL</label>
+            <input type="file" id="ImageURL" name="ImageURL" />
+
+        </div>
+
+        <!-- Button space -->
+
+    </div>
+    <hr />
+    <div class="col-md-2 d-flex align-items-end">
+        <div class="w-100">
+            <button class="btn btn-primary w-100 mb-1" id="save" onclick="Save()">Create+</button>
+            <button type="reset" class="btn btn-secondary w-100" onclick="resetForm()">Reset</button>
+        </div>
+    </div>
+    <!-- Table -->
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-white">
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table table-sticky" id="tableBodyData">
+                            <thead>
+                                <tr>
+                                    <th style="color:white;" >S.NO</th>
+                                    <th style="color:white;" >City Name</th>
+                                    <th style="color:white;" >City Slug</th>
+                                    <th style="color:white;" >City Type</th>
+                                    <th style="color:white;" >Slug Package</th>
+                                    <th style="color:white;" >Image URL</th>
+                                    <th style="color:white;" >Actions</th>
+                                    <th style="color:white;" >Delete</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">Plese select Country...</td></tr>
+                            </tbody>
+                        </table>
+                       @*  <div class="scroll_this">
+                            <table class="table" id="tableBodyData">
+                                <tbody>
+                                    <tr>
+                                        <td colspan="7" class="text-center fw-bold fs-5">Please select state...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div> *@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+@section scripts {
+    <script>
+
+        $(document).ready(function () {
+            $("#inputField").hide();
+            $("#stateListMaster").hide();
+        });
+
+        function GetCities() {
+            var countryId = parseInt($("#CountryId").val(), 10) || 0;
+
+            var stateDropdown = $("#StateId");
+            stateDropdown.empty();
+            stateDropdown.append('<option value="0" selected="selected">Select State</option>');
+
+            resetForm();
+
+            if (countryId != 0) {
+                
+                    $("#stateListMaster").show();
+                    getStateList(countryId);
+                    $("#statediv").css("display", "block");
+                    var tbody = $("#tableBodyData tbody");
+                    tbody.empty(); // Clear existing rows
+                    tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">Please select state...</td></tr>`);
+                    $("#inputField").hide();
+                    $.ajax({
+                        url: "/Package/GetCitiesByCountryId",
+                        type: "GET",
+                        data: {
+                            countryId: countryId
+                        },
+                        dataType: "json",
+                        success: function (data) {
+                            var tbody = $("#tableBodyData tbody");
+                            tbody.empty(); // Clear existing rows
+
+                            if (data.length > 0) {
+                                console.log("Dtaa", data);
+                                var imagepath="";
+                                $.each(data, function (index, city) {
+                                     if(city.imageURL==null|| city.imageURL=="")
+                                       {imagepath="No Image";
+                                       }
+                                     else
+                                        {imagepath=`<img src="${city.imageURL}" width="50" height="50" alt="City Image">`;
+                                        }
+                                    var row = `<tr>
+                                            <td class="w10">${index + 1}</td>
+                                            <td class="w15">${city.cityName}</td>
+                                            <td class="w15">${city.slug}</td>
+                                            <td class="w15">${city.type}</td>
+                                            <td class="w15">${city.slugPackage}</td>
+                                            <td class="w15">${imagepath}</td>
+                                            <td class="w15">
+                                                <button class="btn btn-sm btn-warning"
+                                                    onclick="editCity(${city.cityId}, '${city.cityName || ""}', '${city.type || ""}', '${city.slugPackage || ""}', '${city.imageURL || ""}', ${city.stateId})">
+                                                    Edit
+                                                </button>
+                                                
+                                            </td>
+                                            <td><button class="btn btn-danger" onclick="deleteCity(${city.cityId})">Delete</button></td>
+                                        </tr>`;
+
+                                    tbody.append(row);
+                                });
+                            }
+                            else {
+                                tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No cities found...</td></tr>`);
+                            }
+                        },
+                        error: function (error) {
+                            console.log("Error fetching cities:", error);
+                        }
+                    });
+
+                    // $("#StateSection").css("display", "none");
+                
+                $("#inputField").show();
+            }
+            else {
+                $("#inputField").css("display", "none");
+            }
+        }
+
+
+        function GetCitiesByState() {
+            if($("#CityId").val()!="0")
+            {
+                return;
+            }
+            resetForm();
+            var countryId = parseInt($("#CountryId").val(), 10) || 0;
+            var stateId = parseInt($("#StateId").val(), 10) || 0;
+
+            if (stateId != 0) {
+                $.ajax({
+                    url: "/Package/GetCitiesByCountryId",
+                    type: "GET",
+                    data: {
+                        countryId: countryId,
+                        stateId: stateId
+                    },
+                    dataType: "json",
+                    success: function (data) {
+                        console.log("GetCitiesByCountryIddata", data);
+                        var tbody = $("#tableBodyData tbody");
+                        tbody.empty(); // Clear existing rows
+
+                        if (data.length > 0) {
+                            var imagepath="";
+                            $.each(data, function (index, city) {
+                                 if(city.imageURL==null|| city.imageURL=="")
+                                       {imagepath="No Image";
+                                       }
+                                     else
+                                        {imagepath=`<img src="${city.imageURL}" width="50" height="50" alt="City Image">`;
+                                        }
+                                var row = `<tr>
+                                                    <td class="w5" >${index + 1}</td>
+                                                    <td class="w30">${city.cityName}</td>
+                                                    <td class="w30">${city.slug}</td>
+                                                    <td class="w20">${city.type}</td>
+                                                    <td class="w20">${city.slugPackage}c
+                                                    <td class="w30">${imagepath}</td>
+                                                    <td class="w15">
+                                                        <button class="btn btn-sm btn-warning"
+                                                        onclick="editCity(${city.cityId}, '${city.cityName || ""}', '${city.type || ""}', '${city.slugPackage || ""}', '${city.imageURL || ""}', ${city.stateId})">
+                                                        Edit
+                                                    </button>
+                                                    </td>
+                                                    <td><button class="btn btn-danger" onclick="deleteCity(${city.cityId})">Delete</button></td>
+                                        </tr>`;
+                                tbody.append(row);
+                            });
+                        }
+                        else {
+                            tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No cities found...</td></tr>`);
+                        }
+                    },
+                    error: function (error) {
+                        console.log("Error fetching cities:", error);
+                    }
+                });
+            }
+            else {
+                var tbody = $("#tableBodyData tbody");
+                tbody.empty(); // Clear existing rows
+                tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">Please select state...</td></tr>`);
+            }
+        }
+
+
+        function getStateList(countryId) {
+            resetForm();
+            $.ajax({
+                url: "/Package/GetPackageStateList?CountryId=" + countryId,
+                type: "GET",
+                success: function (data) {
+                    var stateDropdown = $("#StateId");
+                    stateDropdown.empty();
+                    stateDropdown.append('<option value="0" selected="selected">Select State</option>');
+
+                    $.each(data, function (index, state) {
+                        stateDropdown.append('<option value="' + state.id + '">' + state.name + '</option>');
+                    });
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error fetching states:", error);
+                }
+            });
+        }
+
+        function Save() {
+            var $saveBtn = $('#save');
+            $saveBtn.prop('disabled', true);
+
+            var countryId = parseInt($("#CountryId").val()) || 0;
+            var stateId = parseInt($("#StateId").val()) || 0;
+            var cityId = parseInt($("#CityId").val()) || 0;
+
+            var cityName = ($("#CityName").val() || "").trim();
+            var cityType = ($("#CityType").val() || "").trim();
+            var SlugPackage = ($("#SlugPackage").val() || "");
+            var fileInput = $("#ImageURL")[0];
+            // if (fileInput.files.length > 0) {
+            // 	// File is selected
+            var file = fileInput.files[0];
+            // 	console.log(file);  // Check the file object
+            // } else {
+            // 	console.log("No file selected.");
+            // }
+            var slug = "";
+
+            if (cityName === '') {
+                alert('city name can not be empty!...');
+                $saveBtn.prop('disabled', false);
+                return;
+            }
+            if (cityType === '') {
+                alert('city Type can not be empty!...');
+                $saveBtn.prop('disabled', false);
+                return;
+            }
+            // if (SlugPackage === ''){
+            // 	alert('SlugPackage can not be empty!...');
+            // 	$saveBtn.prop('disabled', false);
+            // 	return;
+            // }
+            if (countryId === 101 && stateId === 0) {
+                alert('Please select state!...');
+                $saveBtn.prop('disabled', false);
+                return;
+            }
+            // if (countryId !== 101) {
+            //     stateId = 0;
+            // }
+
+            var formData = new FormData();
+            formData.append("CityId", cityId);
+            formData.append("CityName", cityName);
+            formData.append("Slug", slug);
+            formData.append("CountryId", countryId);
+            formData.append("StateId", stateId);
+            formData.append("Type", cityType);
+            formData.append("SlugPackage", SlugPackage);
+            formData.append("Isedit", $saveBtn.html() !== "Create+" ? true : false);
+
+            if ($("#ImageURL")[0].files.length > 0) {
+                formData.append("file", $("#ImageURL")[0].files[0]);
+            }
+
+            $.ajax({
+                url: "/Package/SavePackageCityMaster",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    if (response.status === "success") {
+                        alert(response.message);
+                        resetForm();
+                        stateId === 0 ? GetCities() : GetCitiesByState();
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert("Something went wrong. Please try again.");
+                },
+                complete: function () {
+
+                    $saveBtn.prop('disabled', false);
+                }
+            });
+        }
+
+
+
+        function editCity(cityId, cityName, type, slugPackage, imageURL, stateId) {
+            console.log("cityId", cityId);
+            $("#CityId").val(cityId);
+             $("#StateId").val(stateId);
+            $("#CityName").val(cityName.trim());
+            $("#CityType").val(type.trim());
+            $("#SlugPackage").val(slugPackage);
+            $("#ImageURL").val(imageURL);
+            $("#save").text("Update");
+
+            // Scroll to top smoothly
+            $("html, body").animate({ scrollTop: 0 }, "slow");
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#CityName").val("");
+            $("#CityType").val("");
+            $("#CityId").val("0");
+
+            $("#ImageURL").val("");
+            $("#SlugPackage").val("");
+            $("#save").text("Create+");
+        }
+
+          // Function to delete an image
+        function deleteCity(cityId) {
+            debugger;
+            if (!confirm('Are you sure you want to delete this City?')) return;
+
+            $.ajax({
+                url: '/Package/DeleteCityMaster',
+                type: 'POST',
+                data: { CityId: cityId},
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") GetCities();
+                    // if (response.status.toLowerCase() === "error")
+                    // {alert(response);}
+                },
+                error: function () {
+                    alert('An error occurred while deleting the image.');
+                }
+            });
+        }
+    </script>
+}

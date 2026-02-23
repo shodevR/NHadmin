@@ -1,0 +1,354 @@
+﻿@{
+    ViewBag.Title = "Image";
+}
+<style>
+    .table thead th {
+        position: sticky;
+        top: 0;
+        background: #003366;
+        color: #ffffff !important;
+        font-weight: bold;
+        font-size: 14px;
+        z-index: 2;
+        padding: 12px;
+        text-align: center;
+    }
+    .nav-pills li a {
+        color: black;
+        padding: 12px 18px;
+        border-radius: 5px;
+        transition: all 0.3s ease-in-out;
+    }
+
+        .nav-pills li a:hover,
+        .nav-pills li.active a {
+            background-color: navy !important;
+            color: white !important;
+        }
+    .btn {
+        padding: 8px 14px;
+        font-size: 14px;
+        border-radius: 6px;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border: none;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border: none;
+    }
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+
+    .btn-danger:hover {
+        background-color: #a71d2a;
+    }
+    .thumbnail-active {
+        background-color: green !important;
+        color: white !important;
+    }
+
+    html.swal2-shown, body.swal2-shown {
+        height: 100% !important;
+        overflow: hidden !important;
+        padding-right: 0 !important;
+    }
+</style>
+
+<div id="main-wrapper">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <ul class="nav nav-pills" role="tablist">
+                    <li role="presentation"><a href="/Visa/Create?visaid=@ViewBag.VisaId">Basic Details</a></li>
+                    <li role="presentation"><a href="/Visa/Description?visaid=@ViewBag.VisaId">Description</a></li>
+                    <li role="presentation"><a href="/Visa/FAQ?visaid=@ViewBag.VisaId" id="">FAQs</a></li>
+                    <li role="presentation" class="active"><a href="/Visa/Image?visaid=@ViewBag.VisaId">Images</a></li>
+                    <li role="presentation"><a href="/Visa/Options?visaid=@ViewBag.VisaId">Options</a></li>
+                    <li role="presentation"><a href="/Visa/Price?visaid=@ViewBag.VisaId">Price</a></li>
+                    <li role="presentation"><a href="/Visa/VisaFacilityMap?visaid=@ViewBag.VisaId" id="mapFacilityTab">Map Facilities</a></li>
+                </ul>
+                <br>
+            </div>
+        </div>
+
+        <div class="page-title">
+            <h3 class="breadcrumb-header">Images</h3>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <button class="btn btn-primary" id="btnAddImage">Add Image+</button>
+                <br><br>
+            </div>
+            <div id="myModal" class="modal" role="dialog">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            <h4 class="modal-title">Upload Image</h4>
+                        </div>
+                        <div class="modal-body">
+                            <label>Files </label>
+                            <span style="font-size: 13px; font-weight: 600;color:red;">(Please upload images in .AVIF or .WebP format, with a file size under 200KB.)</span>
+                            <input type="file" id="FileUpload1" class="form-control" multiple accept="image/*" />
+                            <h6>Please upload image size up to 200 KB</h6>
+                            <br>
+                            <label id="alternattextLable">Alternate Text</label>
+                            <input type="text" id="alternattext" class="form-control" autocomplete="off" />
+                            <br>
+                            <table class="table table-striped table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Image Name</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                <tbody id="uploadStatus"></tbody>
+                                
+                            </table>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" id="btnSaveImage" class="btn btn-success">Save Image</button>
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="myModalEditText" class="modal fade" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit Alternate Text</h5>
+                            <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="editVisaImageId">
+                            <div class="form-group">
+                                <label>Alternate Text:</label>
+                                <input type="text" class="form-control" id="editAlternateText" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" id="btnSaveEditText">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>S.NO</th>
+                            <th>Image</th>
+                            <th>Thumbnail/BannerImage</th>
+                            <th>Alternate Text</th>
+                            <th>Edit Text/Delete Image</th>
+                          
+                        </tr>
+                    </thead>
+                    <tbody id="visaImageTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            var visaId = new URLSearchParams(window.location.search).get('visaid');
+
+            function loadImages() {
+                $.get('/Visa/GetimageOptions', { VisaId: visaId }, function (data) {
+                    var rows = "";
+
+                    $.each(data.visaimageDetails, function (i, item) {
+                        var imageUrl = `https://blueberry.azureedge.net/${item.imagepath}`;
+                        var isThumbnail = item.isFrontImage == 1;
+                        var isBanner = item.isFrontImage == 2;
+
+                        var thumbnailClass = isThumbnail ? 'btn-success' : 'btn-primary';
+                        var bannerClass = isBanner ? 'btn-warning' : 'btn-primary';
+
+                        var thumbnailText = isThumbnail ? '✓ Thumbnail' : 'Set as Thumbnail';
+                        var bannerText = isBanner ? '✓ Banner' : 'Set as Banner';
+
+                        var thumbnailDisabled = isThumbnail ? 'disabled' : '';
+                        var bannerDisabled = isBanner ? 'disabled' : '';
+
+                        rows += `<tr>
+                            <td>${i + 1}</td>
+                            <td>
+                                <img height="100" width="100" class="rounded shadow" src="${imageUrl}"
+                                     onerror="this.onerror=null; this.src='/images/placeholder.jpg';" />
+                            </td>
+                            <td>
+                                <button class="btn ${thumbnailClass} set-thumbnail" data-id="${item.visaimageId}" ${thumbnailDisabled}>
+                                    ${thumbnailText}
+                                </button>
+                                <button class="btn ${bannerClass} set-banner" data-id="${item.visaimageId}" ${bannerDisabled}>
+                                    ${bannerText}
+                                </button>
+                            </td>
+                            <td><strong>${item.alternateText || 'N/A'}</strong></td>
+                            <td>
+                                <button class="btn btn-danger delete-image" data-id="${item.visaimageId}">🗑 Delete</button>
+                                <button class="btn btn-warning edit-image" data-id="${item.visaimageId}">✏️Edit Text</button>
+                            </td>
+                        </tr>`;
+                    });
+
+                    $("#visaImageTable").html(rows);
+                });
+            }
+
+            loadImages();
+
+            $("#btnAddImage").click(function () {
+                $("#FileUpload1").val(null);
+                $("#uploadStatus").empty();
+                $("#myModal").modal("show");
+            });
+
+             $("#btnSaveImage").click(function () {
+            var $btn = $(this);
+            $btn.prop("disabled", true);
+
+            var files = $("#FileUpload1")[0].files;
+            var alternateText = $("#alternattext").val().trim();
+
+            if (files.length === 0) {
+                Swal.fire("No file selected", "Please select at least one file.", "warning");
+                $btn.prop("disabled", false);
+                return;
+            }
+
+            if (alternateText === "") {
+                Swal.fire("Missing text", "Please enter alternate text.", "warning");
+                $btn.prop("disabled", false);
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append('visaid', visaId);
+            formData.append('alternateText', alternateText);
+            $.each(files, function (i, file) {
+                formData.append("files", file);
+            });
+
+            $.ajax({
+                url: '/Visa/UploadFiles',
+                type: "POST",
+                contentType: false,
+                processData: false,
+                data: formData,
+                success: function (response) {
+                    Swal.fire("Uploaded", response, "success");
+                    loadImages();
+                    $("#myModal").modal("hide");
+                    $btn.prop("disabled", false);
+                },
+                error: function () {
+                    Swal.fire("Error", "Error uploading images.", "error");
+                    $btn.prop("disabled", false);
+                }
+            });
+        });
+            $(document).on("click", ".delete-image", function () {
+                var imageId = $(this).data("id");
+
+                Swal.fire({
+                    title: "Delete image?",
+                    text: "Are you sure you want to delete this image?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    backdrop:false,
+                    confirmButtonText: "Yes, delete it!",
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            type: "POST",
+                            url: "/Visa/ImageAction",
+                            data: { ImageId: imageId, Action: "DELETE", visaid: parseInt(visaId) },
+                            success: function (response) {
+                                Swal.fire("Deleted", response.message, "success");
+                                loadImages();
+                            },
+                            error: function () {
+                                Swal.fire("Error", "An error occurred while deleting the image.", "error");
+                            }
+                        });
+                    }
+                });
+            });
+
+            $(document).on("click", ".set-thumbnail, .set-banner", function () {
+                var button = $(this);
+                var imageId = button.data("id");
+                var actionType = button.hasClass("set-banner") ? "FRONTIMAGE2" : "FRONTIMAGE1";
+                var label = actionType === "FRONTIMAGE2" ? "set this image as the Banner?" : "set this image as the Thumbnail?";
+
+                Swal.fire({
+                    title: "Set image?",
+                    text: `Are you sure you want to ${label}`,
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Yes, set it",
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.post("/Visa/ImageAction", { ImageId: imageId, Action: actionType, visaid: parseInt(visaId) }, function (response) {
+                            Swal.fire("Updated", response.message, "success");
+                            loadImages();
+                        });
+                    }
+                });
+            });
+
+            $(document).on("click", ".edit-image", function () {
+                var visaImageId = $(this).data("id");
+                var alternateText = $(this).closest("tr").find("td:nth-child(4)").text().trim();
+                $("#editVisaImageId").val(visaImageId);
+                $("#editAlternateText").val(alternateText);
+                $("#myModalEditText").modal("show");
+            });
+
+            $(document).on("click", "#btnSaveEditText", function () {
+                var visaImageId = $("#editVisaImageId").val();
+                var newAlternateText = $("#editAlternateText").val();
+
+                if (!visaImageId || !newAlternateText) {
+                    Swal.fire("Missing input", "Please enter alternate text.", "warning");
+                    return;
+                }
+
+                $.ajax({
+                    url: "/Visa/UpdateAlternateText",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify({
+                        VisaImageId: visaImageId,
+                        AlternateText: newAlternateText
+                    }),
+                    success: function (response) {
+                        Swal.fire("Updated", response.message, "success");
+                        $("#myModalEditText").modal("hide");
+                        loadImages();
+                    },
+                    error: function () {
+                        Swal.fire("Error", "An error occurred. Please try again.", "error");
+                    }
+                });
+            });
+        });
+    </script>
+}

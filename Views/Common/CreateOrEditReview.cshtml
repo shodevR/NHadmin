@@ -1,0 +1,332 @@
+﻿@using NHBackendMigration.Constant
+@model ReviewDTO
+
+
+@{
+    ViewBag.Title = "Review List";
+    ViewBag.Title = (Model.ReviewId == 0 ? "Create Review" : "Edit Review");
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+</style>
+
+<h2>@(Model.ReviewId == 0 ? "Create Review" : "Edit Review")</h2>
+
+<form asp-action="CreateOrEditReview" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="ReviewId" />
+    <div class="row">
+        <div class="col-md-12">
+
+            <div class="form-group col-md-2 m-b-lg">
+                <label class="control-label">Country Origin</label>
+                <select asp-for="CountryEnum" class="form-control" id="CountryEnum">
+                    <option value="0">Select Origin</option>
+                    @foreach (var type in ViewBag.CountryEnum)
+                    {
+                        <option value="@type.Value">@type.Text</option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group col-md-3 m-b-lg">
+                <label class="control-label">Module Type</label>
+                <select asp-for="ReviewSectionType" class="form-control" id="ReviewSectionType">
+                    <option value="0">Select Type</option>
+                    @foreach (var type in ViewBag.ReviewSectionModule)
+                    {
+                        <option value="@type.Value">@type.Text</option>
+                    }
+                </select>
+            </div>
+
+
+            @* <div class="form-group col-md-3 m-b-lg">
+                <label class="control-label">Service Slug</label>
+                <select asp-for="ServiceId" class="form-control" id="ServiceId" style="width:100%;">
+                    <option value="">Select Slug</option>
+                </select>
+            </div> *@
+
+            <div class="form-group col-md-4 m-b-lg">
+                <input type="hidden" asp-for="ServiceId" />
+                <label asp-for="ServiceSlug">Service Slug <small>(Use comma for multiple in same module) </small></label>
+                <input asp-for="ServiceSlug" class="form-control" autocomplete="off" />
+
+            </div>
+
+            <div class="form-group col-md-3 m-b-lg">
+                <label asp-for="UserName">User Name</label>
+                <input asp-for="UserName" class="form-control" autocomplete="off"/>
+            </div>
+
+            <div class="form-group col-md-3 m-b-lg">
+                <label asp-for="Rating">Rating</label>
+                <input asp-for="Rating" type="number" class="form-control" min="1" max="5" />
+            </div>
+
+            <div class="form-group col-md-3 m-b-lg">
+                <label asp-for="IsPublish">Publish this review?</label>
+                <select asp-for="IsPublish" class="form-control" id="IsPublish">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-3 m-b-lg">
+                <label asp-for="UserImageUrl">Profile Image</label>
+
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <input type="file" name="userImage" id="userImageInput" class="form-control" />
+                    <div id="existingImageLink" style="@(string.IsNullOrEmpty(Model.UserImageUrl) ? "display:none;" : "")">
+                        <a id="imageLink" href="@Model.UserImageUrl" target="_blank"></a>
+                    </div>
+                </div>
+
+                <input type="hidden" name="ExistingUserImageUrl" value="@Model.UserImageUrl" />
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.UserImageUrl))
+            {
+                <div class="form-group col-md-3 m-b-lg" style="display:flex; flex-direction:column">
+                    <label for="gfuggvug">Existing Profile Image</label>
+                    <img src="@Model.UserImageUrl" alt="Image" class="img-thumbnail" style="width: 50%;" id="gfuggvug" />
+                </div>
+            }
+
+
+            <div class="form-group col-md-12 m-b-lg">
+                <label asp-for="ReviewText"></label>
+                <textarea asp-for="ReviewText" class="form-control" style="height:100px"></textarea>
+            </div>
+
+
+            <div class="form-group col-md-6 m-b-lg">
+                <label for="uploadImagesInput">Upload Images</label>
+
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <div class="col-md-6 m-b-lg">
+                        <input type="file" name="files" id="uploadImagesInput" class="form-control" multiple />
+                    </div>
+
+                    <div class="col-md-6 m-b-lg" id="existingUploadImagesLinks" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        @if (Model.ReviewImages != null && Model.ReviewImages.Count > 0)
+                        {
+                            foreach (var imageUrl in Model.ReviewImages)
+                            {
+                                var fileName = System.IO.Path.GetFileName(imageUrl);
+                                <a href="@imageUrl" target="_blank" style="white-space: nowrap;">@fileName</a>
+                            }
+                        }
+                    </div>
+                </div>
+
+                @for (int i = 0; i < Model.ReviewImages?.Count; i++)
+                {
+                    <input type="hidden" name="ExistingReviewimageImageUrl" value="@Model.ReviewImages[i]" />
+                }
+            </div>
+
+            @if (Model.ReviewImages != null && Model.ReviewImages.Count > 0)
+            {
+                <div class="form-group col-md-6 m-b-lg">
+                    <label>Existing Review Images</label>
+                        <div style="display:flex" id="tttttt">
+                            @foreach (var imageUrl in Model.ReviewImages)
+                            {
+                                <img src="@imageUrl" alt="Image" class="img-thumbnail" style="width: 10%;" />
+                            }
+                        </div>
+                </div>
+            }
+
+
+        </div>
+    </div>
+    
+
+
+
+    <button type="submit" class="btn btn-primary" id="saveBtn">Save</button>
+</form>
+
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+<script>
+    $(document).ready(function ()
+    {
+        var imageUrl = "@Model.UserImageUrl";
+        if (imageUrl)
+        {
+            var fileName = imageUrl.substring(imageUrl.lastIndexOf('/') + 1);
+            $('#imageLink').text(fileName);
+        }
+
+        $('#userImageInput').on('change', function () {
+            if ($(this).val())
+            {
+                $('#existingImageLink').hide();
+            }
+            else
+            {
+                $('#existingImageLink').show();
+            }
+        });
+
+        $('#uploadImagesInput').on('change', function () {
+            if ($(this).val())
+            {
+                $('#existingUploadImagesLinks').hide();
+            }
+            else
+            {
+                $('#existingUploadImagesLinks').show();
+            }
+        });
+
+
+
+        $('#saveBtn').on('click', function (e)
+        {
+            var country = $('#CountryEnum').val();
+            var reviewType = $('#ReviewSectionType').val();
+            var userName = $('input[name="UserName"]').val().trim();
+            var rating = $('input[name="Rating"]').val();
+            var reviewText = $('textarea[name="ReviewText"]').val().trim();
+            var profileImageSelected = $('input[name="userImage"]').val();
+            var uploadImagesSelected = $('input[name="files"]').val();
+
+            var existingProfileImage = '@Model.UserImageUrl';
+            var existingUploadImages = @(Model.ReviewImages != null && Model.ReviewImages.Count > 0 ? "true" : "false");
+
+            var RId= @(Model.ReviewId);
+
+            if (!country) {
+                alert('Country Origin is required.');
+                e.preventDefault();
+                return false;
+            }
+
+            if (reviewType =="0") {
+                alert('Module Type is required.');
+                e.preventDefault();
+                return false;
+            }
+
+            if (!userName) {
+                alert('User Name is required.');
+                e.preventDefault();
+                return false;
+            }
+
+            if (!rating) {
+                alert('Rating is required.');
+                e.preventDefault();
+                return false;
+            }
+
+            if (isNaN(rating) || rating < 1 || rating > 5) {
+                alert('Rating must be a number between 1 and 5.');
+                e.preventDefault();
+                return false;
+            }
+
+            if (!reviewText) {
+                alert('Review Text is required.');
+                e.preventDefault();
+                return false;
+            }
+
+            // if (RId==0 && !profileImageSelected && !existingProfileImage) {
+            //     alert('Please select Profile Image');
+            //     e.preventDefault();
+            //     return false;
+            // }
+
+            // if (!uploadImagesSelected && existingUploadImages !== true) {
+            //     alert('Please select Upload Images');
+            //     e.preventDefault();
+            //     return false;
+            // }
+
+            // alert('Data saved successfully');
+            $(this).prop('disabled', true);
+            setTimeout(() => {
+                $(this).closest('form').submit();
+            }, 100);
+        });
+
+        
+
+        function populateModuleTypeDropdown(countryId)
+        {
+            debugger;
+            var allModuleTypeOptions = @Html.Raw(Json.Serialize(ViewBag.ReviewSectionModule));
+            var selectedReviewSectionType = '@((int)Model.ReviewSectionType)';
+
+            var dropdown = $("#ReviewSectionType");
+            dropdown.empty();
+            dropdown.append('<option value="0">Select Type</option>');
+
+            if (countryId === "1")
+            {
+                var selected = (selectedReviewSectionType === "1") ? 'selected' : '';
+                dropdown.append(`<option value="1" ${selected}>Holiday</option>`);
+                dropdown.append(`<option value="6" ${selected}>CountryCityPage</option>`);
+                dropdown.append(`<option value="7" ${selected}>SeasonalDealsPage</option>`);
+            }
+            else if(countryId === "2")
+            {
+                $.each(allModuleTypeOptions, function (i, option)
+                {
+                    var selected = (option.value === selectedReviewSectionType) ? 'selected' : '';
+                    dropdown.append(`<option value="${option.value}" ${selected}>${option.text}</option>`);
+                });
+            }
+            else
+            {
+                dropdown.empty();
+                dropdown.append(`<option value="0">Country Origin First</option>`);
+            }
+        }
+
+        $("#CountryEnum").change(function ()
+        {
+            $('#ReviewSectionType').val('0');
+            var newCountry = $(this).val();
+            populateModuleTypeDropdown(newCountry);
+        });
+
+
+
+
+    });
+</script>
+
+
+@if (TempData["SuccessMessageR"] != null)
+{
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            alert('@TempData["SuccessMessageR"]');
+        });
+    </script>
+}

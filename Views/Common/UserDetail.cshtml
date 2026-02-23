@@ -1,0 +1,488 @@
+﻿@model List<NHBackendMigration.Models.AccountMasterWithModule>
+
+@{
+	ViewData["Title"] = "User Details";
+}
+
+	<title>User Details Table with Modal</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			background: #f4f4f4;
+			margin: 0;
+			/* padding: 20px; */
+		}
+
+		.table-container {
+			max-height: 500px;
+			overflow-y: scroll;
+			border: 1px solid #ccc;
+			margin-top: 15px;
+			overflow-x:hidden;
+		}
+
+		.table-sticky thead th {
+			position: sticky;
+			top: 0;
+			background: #090b53;
+			z-index: 10;
+			text-align: center;
+			color: white;
+		}
+
+		.container {
+			width: auto;
+			background: #fff;
+			border-radius: 6px;
+			box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+		}
+
+		h2 {
+			margin-bottom: 20px;
+		}
+
+		.filters {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+			margin-bottom: 15px;
+		}
+
+			.filters input,
+			.filters select,
+			.filters button {
+				padding: 8px;
+				border-radius: 4px;
+				border: 1px solid #ccc;
+			}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-bottom: 15px;
+		}
+
+		th, td {
+			padding: 8px;
+			text-align: left;
+			border: 1px solid #ddd;
+		}
+
+		thead {
+			background-color: #0f075f;
+			color: white;
+		}
+
+		th.sortable:hover {
+			background: #495057;
+			cursor: pointer;
+		}
+
+		.status-active {
+			color: green;
+			font-weight: bold;
+		}
+
+		.status-inactive {
+			color: red;
+			font-weight: bold;
+		}
+
+		.pagination {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+			.pagination button {
+				padding: 6px 12px;
+				border: none;
+				border-radius: 4px;
+				background: #007bff;
+				color: white;
+				cursor: pointer;
+			}
+
+				.pagination button:disabled {
+					background: #ccc;
+					cursor: not-allowed;
+				}
+
+		/* MODAL STYLES */
+		.modal {
+			display: none;
+			position: fixed;
+			z-index: 999;
+			left: 0;
+			top: 0;
+			width: 100%;
+			height: 100%;
+			overflow: auto;
+			background-color: rgba(0,0,0,0.4);
+		}
+
+		.modal-content {
+			background-color: #fff;
+			margin: 10% auto;
+			padding: 20px;
+			border-radius: 8px;
+			width: 80%;
+			max-width: 500px;
+			position: relative;
+		}
+
+		.modal-close {
+			position: absolute;
+			right: 10px;
+			top: 10px;
+			font-size: 18px;
+			cursor: pointer;
+			color: #aaa;
+		}
+
+			.modal-close:hover {
+				color: #000;
+			}
+
+		.view-btn {
+			background: #eee;
+			color: white;
+			padding: 6px 12px;
+			border-radius: 4px;
+			border: none;
+			cursor: pointer;
+		}
+
+			.view-btn:hover {
+				background: #eee;
+			}
+
+		.detail-row {
+			display: none;
+		}
+
+		.sub-info {
+			margin-bottom: 8px;
+		}
+
+		.badge-success {
+			background-color: green;
+		}
+
+		.badge-danger {
+			background-color: red;
+		}
+
+		.row {
+			margin-right: -15px;
+			margin-left: -29px;
+		}
+
+	</style>
+	<div class="container">
+		<h2>User Details</h2>
+		<div class="filters">
+			<input type="text" id="searchFirstName" onclick="applyFiltersbymailandname()" placeholder="Search First Name" />
+			<input type="text" id="searchEmail" onclick="applyFiltersbymailandname()" placeholder="Search Email" />
+			<select id="searchStatus">
+				<option value="">All Status</option>
+				<option value="Active">Active</option>
+				<option value="Inactive">Inactive</option>
+			</select>
+			<button onclick="clearFilters()">Clear</button>
+		</div>
+		<div class="table-container">
+		<table class="table-sticky">
+			<thead>
+				<tr>
+					<th>S.No.</th>
+					<th>First</th>
+					<th>Last</th>
+					<th>Gender</th>
+					<th>Email</th>
+					@* <th>Country </th> *@
+					<th>Mobile</th>
+					<th>Country</th>
+					<th>City</th>
+					@* <th>Password</th> *@
+					<th>Attempts</th>
+					<th>Date</th>
+					<th>Status</th>
+					<th>CartDetail</th>
+					<th>Bookings</th>
+					<th class="text-center">More</th>
+					
+				</tr>
+			</thead>
+			<tbody id="tableBody"></tbody>
+		</table>
+		</div>
+		<div class="pagination">
+			<div>
+				<button onclick="prevPage()" id="prevBtn">Previous</button>
+				<span>Page <span id="currentPage">1</span> / <span id="totalPages">1</span></span>
+				<button onclick="nextPage()" id="nextBtn">Next</button>
+			</div>
+			<div>
+				<label for="pageSize">Rows per page:</label>
+				<select id="pageSize" onchange="changePageSize(this.value)">
+					<option value="5">5</option>
+					<option value="10" selected>10</option>
+					<option value="20">20</option>
+				</select>
+			</div>
+		</div>
+	</div>
+
+	<!-- Modal -->
+	<div id="userModal" class="modal">
+		<div class="modal-content">
+			<span class="modal-close" onclick="closeModal()">&times;</span>
+			<h3>User Details</h3>
+			<div id="modalContent">
+				<!-- Filled by JS -->
+			</div>
+		</div>
+	</div>
+	<div id="detailsContainer">
+	</div>
+	<script>
+		const users = @Html.Raw(Json.Serialize(Model)); 
+		console.log("users_model", users);
+
+		let filteredUsers = [...users];
+		let currentPage = 1;
+		let rowsPerPage = 10;
+		function renderTable() {
+			const tbody = document.getElementById('tableBody');
+			tbody.innerHTML = ''; 
+			const start = (currentPage - 1) * rowsPerPage;
+			const pageUsers = filteredUsers.slice(start, start + rowsPerPage);
+			console.log("pageUsers",pageUsers);
+			pageUsers.forEach((user, idx) => {
+				const rowId = `row-${start + idx + 1}`;
+				const tr = document.createElement('tr');
+				tr.innerHTML = `
+					<td>${start + idx + 1}</td>
+					<td>${user.account.firstName || "N.A"}</td>
+					<td>${user.account.lastName || "N.A"}</td>
+					<td>${user.account.gender || "N.A"}</td>
+					<td>${user.account.emailId || "N.A"}</td>
+					
+					<td>${user.account.mobileNumber || "N.A"}</td>
+					<td>${user.countryName || "N.A"}</td>
+					<td>${user.cityName || "N.A"}</td>
+					<td>${user.account.attemptCount || "N.A"}</td>
+					<td>${user.account.attemptDate ? new Date(user.account.attemptDate).toLocaleDateString('en-GB') : "N.A"}</td>
+					<td>
+						${user.account.isActive
+							? '<span class="badge badge-success px-2 py-1">Active</span>'
+							: '<span class="badge badge-danger px-2 py-1">Inactive</span>'
+						}
+					</td>
+					<td><button class="btn btn-primary" onclick="goToDetails('${user.account.userId}', '${user.module}','${user.cartId}')">View Details</button></td>
+					<td><button class="btn btn-primary" onclick="goToBookingDetail('${user.account.userId}')">View Details</button></td>
+					<td><button class="view-btn" onclick="toggleDetailRow('${rowId}')"> <i class="fa fa-plus text-primary"></i></button></td>
+					
+				`;
+
+				tbody.appendChild(tr);
+
+				const detailRow = document.createElement('tr');
+				detailRow.id = rowId;
+				detailRow.classList.add('detail-row');
+				detailRow.innerHTML = `
+					<td colspan="14" class="py-3">
+						<div class="row px-3" style="display: flex; flex-wrap: wrap; justify-content: space-between;">
+							<div class="col-md-4 sub-info" style="max-width: 180px; word-wrap: break-word; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px;">
+								<strong>Forgot Password:</strong> ${user.account.forgetPassword ? (user.account.forgetPassword ? "Yes" : "No") : "N.A"}
+							</div>
+							<div class="col-md-4 sub-info" style="max-width: 180px; word-wrap: break-word; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px;">
+								<strong>DOB:</strong> ${user.account.dob ? new Date(user.account.dob).toLocaleDateString('en-GB') : "N.A"}
+							</div>
+							<div class="col-md-4 sub-info" style="max-width: 180px; word-wrap: break-word; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px;">
+								<strong>B2B:</strong> ${user.account.isB2b ? "Yes" : "No"}
+							</div>
+							<div class="col-md-4 sub-info" style="max-width: 180px; word-wrap: break-word; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px;">
+								<strong>Profile Image:</strong>
+								${user.account.profileImage ? `<img src="${user.account.profileImage}" class="img-thumbnail rounded-circle" width="40" height="40" />` : '<span class="text-muted">N.A</span>'}
+							</div>
+							<div class="col-md-4 sub-info" style="max-width: 180px; word-wrap: break-word; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px;">
+								<strong>Verified:</strong> ${user.account.isUserVerified ? "✅" : "❌"}
+							</div>
+							<div class="col-md-4 sub-info" style="max-width: 180px; word-wrap: break-word; overflow: hidden; text-overflow: ellipsis; margin-bottom: 8px;">
+								<strong>Login Token:</strong> ${user.account.loginToken || "N.A"}
+						
+					</td>
+				`;
+
+				tbody.appendChild(detailRow);
+			});
+
+			updatePagination();
+		}
+		function updatePagination() {
+			const totalPages = Math.ceil(filteredUsers.length / rowsPerPage);
+			document.getElementById('currentPage').textContent = currentPage;
+			document.getElementById('totalPages').textContent = totalPages;
+			document.getElementById('prevBtn').disabled = currentPage === 1;
+			document.getElementById('nextBtn').disabled = currentPage === totalPages;
+		}
+		function prevPage() {
+			if (currentPage > 1) {
+				currentPage--;
+				renderTable();
+			}
+		}
+
+		function nextPage() {
+			const totalPages = Math.ceil(filteredUsers.length / rowsPerPage);
+			if (currentPage < totalPages) {
+				currentPage++;
+				renderTable();
+			}
+		}
+
+		function changePageSize(size) {
+			rowsPerPage = parseInt(size);
+			currentPage = 1;
+			renderTable();
+		}
+
+		function clearFilters() {
+			document.getElementById('searchFirstName').value = '';
+			document.getElementById('searchEmail').value = '';
+			document.getElementById('searchStatus').value = '';
+			applyAllFilters();
+		}
+		function applyFiltersbymailandname() {
+			const name = document.getElementById('searchFirstName').value.trim().toLowerCase();
+			const email = document.getElementById('searchEmail').value.trim().toLowerCase();
+
+			if (!name && !email) {
+				filteredUsers = [...users];
+			} else {
+				filteredUsers = users.filter(user => {
+					const userName = user.account.firstName?.toLowerCase() || '';
+					const userEmail = user.account.emailId?.toLowerCase() || '';
+
+					if (name && email) {
+						return userName.includes(name) && userEmail.includes(email);
+					} else if (name) {
+						return userName.includes(name);
+					} else if (email) {
+						return userEmail.includes(email);
+					}
+				});
+			}
+
+			currentPage = 1;
+			renderTable();
+		}
+
+		// Event listener for filters
+					['searchFirstName', 'searchEmail', 'searchStatus'].forEach(id => {
+			const el = document.getElementById(id);
+			if (el) {
+				el.addEventListener('blur', applyAllFilters);
+				el.addEventListener('change', applyAllFilters);
+				el.addEventListener('input', applyAllFilters);
+				el.addEventListener('paste', () => {
+					setTimeout(applyAllFilters, 0);
+				});
+			}
+		});
+
+		function applyFilter() {
+			const status = document.getElementById('searchStatus').value;
+
+			filteredUsers = users.filter(user => {
+				if (status === "") return true;
+				return user.account.isActive === (status === 'Active');
+			});
+
+			currentPage = 1;
+			renderTable();
+		}
+				function applyAllFilters() {
+			const name = document.getElementById('searchFirstName').value.trim().toLowerCase();
+			const email = document.getElementById('searchEmail').value.trim().toLowerCase();
+			const status = document.getElementById('searchStatus').value;
+
+			filteredUsers = users.filter(user => {
+				const userName = user.account.firstName?.toLowerCase() || '';
+				const userEmail = user.account.emailId?.toLowerCase() || '';
+				const userStatus = user.account.isActive ? 'Active' : 'Inactive';
+
+				const matchName = !name || userName.includes(name);
+				const matchEmail = !email || userEmail.includes(email);
+				const matchStatus = !status || userStatus === status;
+
+				return matchName && matchEmail && matchStatus;
+			});
+
+			currentPage = 1;
+			renderTable();
+		}
+
+		document.getElementById('searchStatus').addEventListener('change', applyFilter);
+
+		function toggleDetailRow(rowId) {
+			const detailRow = document.getElementById(rowId);
+			const row = detailRow.previousElementSibling;
+			const isRowVisible = row.style.display !== 'none';
+
+			if (isRowVisible) {
+				detailRow.style.display = detailRow.style.display === 'none' ? 'table-row' : 'none';
+			}
+		}
+
+		
+		renderTable();
+
+
+					function goToDetails(userid, module,cartId) 
+					{ 
+						if(isNullOrEmpty(module)|| isNullOrEmpty(cartId) || cartId==0)
+						{
+							alert('module name and cartid is null!');
+							return;
+						}
+
+			const url = `/Common/showmoredetailforcart?CartId=${cartId}&ModuleName=${module}`;
+			window.location.href = url;
+		}
+
+		function isNullOrEmpty(val) {
+				switch (val) {
+					case "":
+					case " ":
+					case 0:
+					case "0":
+					case 0.00:
+					case "0.00":
+					case null:
+					case 'null':
+					case false:
+					case []:
+					case 'NaN':
+					case {}:
+					case 'false':
+					case undefined:
+					case typeof this === 'undefined':
+						return true;
+					default: return false;
+				}
+			}
+
+		
+		function goToBookingDetail(userId) {
+			if (!userId || userId == 0) {
+				alert('UserId is invalid!');
+				return;
+			}
+
+			const url = `/Common/ShowUserBookings?userId=${userId}`;
+			window.location.href = url;
+		}
+	</script>

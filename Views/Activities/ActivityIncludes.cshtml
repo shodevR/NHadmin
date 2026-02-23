@@ -1,0 +1,169 @@
+﻿@using NHBackendMigration.ViewModel
+@{
+
+    var activityId = ViewBag.activityId;
+    ViewBag.Title = "Activity Includes";
+    var Includes = ViewBag.IncludesData;
+
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+        height: 472px;
+        overflow: hidden;
+    }
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .scroll_this {
+        overflow-y: scroll;
+        height: 410px;
+        scrollbar-width: thin;
+    }
+
+    .table-responsive {
+        margin-top: 10px;
+    }
+</style>
+<div id="main-wrapper">
+    <div class="">
+        @if (activityId != null && activityId != 0)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Activitytabl">
+                        <li role="presentation" class=""><a href="/Activities/ActivityCreate?activityId=@activityId">Basic Details</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityDescription?ActivityId=@activityId">Description</a></li>
+                        <li role="presentation" class="active"><a href="/Activities/ActivityIncludes?ActivityId=@activityId">Includes</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityOptions?ActivityId=@activityId">Options</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityTransfers?ActivityId=@activityId">Transfer</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityImages?ActivityId=@activityId">Images</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityInclusionExclusion?ActivityId=@activityId">Inclusion/Exclusion</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityBuyingPrice?ActivityId=@activityId">Buying Price</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivitySellingPrice?ActivityId=@activityId">Selling Price</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Set Includes In Activity</p>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table class="table mt-3">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="w5">S.NO</th>
+                                        <th class="w15">ID</th>
+                                        <th class="w30">Includes Name</th>
+                                        <th class="w25">Is Includes On List</th>
+                                        <th class="w25">Is Includes On Details</th>
+                                    </tr>
+                                </thead>
+                                
+                            </table>
+                            <div class="scroll_this">
+                                <table class="table">
+                                    <tbody id="TableBody">
+                                        @{
+                                            int sno = 1;
+                                        }
+                                        @foreach (var include in Includes)
+                                        {
+                                            <tr data-includesid="@include.IncludesTypeId">
+                                                <td class="w5">@sno</td>
+                                                <td class="w15">@include.IncludesTypeId</td>
+                                                <td class="w30">@include.IncludeName</td>
+                                                <td class="w25">
+                                                    <input type="checkbox" name="IsActiveOnList" class="include-checkbox" @(include.IsActiveOnList ? "checked" : "") />
+                                                </td>
+                                                <td class="w25">
+                                                    <input type="checkbox" name="IsActiveOnDetails" class="include-checkbox" @(include.IsActiveOnDetails ? "checked" : "") />
+                                                </td>
+                                            </tr>
+                                            sno++;
+                                        }
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <input type="hidden" id="ActivityId" value="@activityId" name="ActivityId" />
+            <button class="btn btn-primary" id="submitButton">Save</button>
+        </div>
+    </div>
+</div>
+@section scripts {
+    <script>
+        $("#submitButton").click(function () {
+            $("#submitButton").prop("disabled", true);
+            let tableData = [];
+            let activityId = @ViewBag.activityId;
+
+            // Loop through each row
+                $("#TableBody tr").each(function () {
+            let includesTypeId = $(this).data("includesid");
+
+            let isActiveOnList = $(this).find("input[name='IsActiveOnList']").is(":checked");
+            let isActiveOnDetails = $(this).find("input[name='IsActiveOnDetails']").is(":checked");
+
+            let rowData = {
+                IncludesTypeId: includesTypeId,
+                ActivityId: activityId,
+                IsActiveOnList: isActiveOnList,
+                IsActiveOnDetails: isActiveOnDetails
+            };
+
+            tableData.push(rowData);
+        });
+
+            $.ajax({
+                url: "/Activities/SaveActivityIncludesMap",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(tableData),
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status === 'success') 
+                    {
+                        window.location.href = "/Activities/ActivityIncludes?ActivityId=" + response.data;
+                    }
+                    $("#submitButton").prop("disabled", false);
+                },
+                error: function (xhr) {
+                    console.error("Error:", xhr.responseText);
+                    $("#submitButton").prop("disabled", false);
+                }
+            });
+        });
+    </script>
+}

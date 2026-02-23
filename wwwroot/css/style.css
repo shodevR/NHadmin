@@ -1,0 +1,170 @@
+﻿.scroll_this {
+    overflow-y: scroll;
+    height: 450px;
+    scrollbar-width: thin;
+}
+
+.scroll_this::-webkit-scrollbar {
+    width: 6px; 
+}
+
+.scroll_this::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 10px;
+}
+
+.scroll_this::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+}
+
+.scroll_this::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+
+.w5 {
+    width: 5%;
+}
+.w30 {
+    width: 30%;
+}
+.w35 {
+    width: 35%;
+}
+.w20 {
+    width: 20%;
+}
+.w100 {
+    width: 100%;
+}
+.w10 {
+    width: 10%;
+}
+.w15 {
+    width: 15%;
+}
+.w40 {
+    width: 40%;
+}
+
+.w25 {
+    width: 25%;
+}
+.w50 {
+    width: 50%;
+}
+.w45 {
+    width: 45%;
+}
+
+.w60 {
+    width: 60%;
+}
+
+.w70 {
+    width: 70%;
+}
+
+
+.btnAndTitle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.btn_centrLR {
+    display: flex;
+    justify-content: space-around;
+}
+
+
+
+.loading-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 365px; /* Same height as .scroll_this */
+}
+
+.loading-spinner {
+    border: 5px solid rgba(0, 0, 0, 0.1);
+    border-top: 5px solid #007bff;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+.loading-text {
+    font-weight: bold;
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+
+
+#TransferDropdownMenuButton {
+    border: 1px solid #C1C7CD;
+    border-radius: 4px;
+}
+
+
+#MealsDropdownMenuButton {
+    border: 1px solid #C1C7CD;
+    border-radius: 4px;
+}
+
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 100%;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+    .dropdown-content label {
+        display: block;
+        padding: 8px;
+        margin: 0;
+    }
+
+/*.dropdown:hover .dropdown-content {
+    display: block;
+}*/
+
+.dropdown-toggle {
+    background-color: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 5px 12px;
+    cursor: pointer;
+    /*text-align: center;*/
+    width: 100%;
+}
+
+.dropdown-heding {
+    -webkit-user-select: none; /* Safari */
+    -moz-user-select: none; /* Firefox */
+    -ms-user-select: none; /* Internet Explorer/Edge */
+    user-select: none; /* Non-prefixed version, currently supported by Chrome, Opera and Edge */
+}
+
+.dropdown-content .checkbox label:hover {
+    background: #e1e1e1;
+}

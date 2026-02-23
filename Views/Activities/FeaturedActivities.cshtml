@@ -1,0 +1,198 @@
+﻿@model NHBackendMigration.Models.FeaturedActivities
+@{
+	ViewBag.Title = "Featured Activity";
+
+	var actList = Model?.ActivityIds;
+	var selectedpackage = "";
+}
+<style>
+	.autocomplete-suggestions {
+		border: 1px solid #ccc;
+		max-height: 150px;
+		overflow-y: auto;
+		background: white;
+		position: relative;
+		z-index: 1000;
+		padding: 5px;
+	}
+
+	.autocomplete-item {
+		padding: 6px;
+		cursor: pointer;
+	}
+
+		.autocomplete-item:hover {
+			background-color: #f1f1f1;
+		}
+
+	.selected-module {
+		display: inline-block;
+		padding: 6px 10px;
+		background-color: #007bff;
+		color: white;
+		border-radius: 3px;
+		margin-right: 5px;
+	}
+</style>
+<div id="main-wrapper">
+	<div class="modal-body">
+		<form id="FeaturedForm">
+			<div class="row">
+				<input type="hidden" id="FeaturedId" value="@Model?.Id" />
+				<!-- Search input -->
+				<div class="form-group col-md-12 position-relative">
+					<label for="Title">Activity</label>
+					<input type="text" id="moduleSearch" class="form-control" placeholder="Search Activity...">
+
+					<!-- Suggestions -->
+					<div id="autocompleteSuggestions" class="autocomplete-suggestions" style="display:none;"></div>
+				</div>
+
+				<!-- Selected modules -->
+				<div id="selectedModulesContainer" class="mt-2 form-group col-md-12"></div>
+			</div>
+			<button type="button" class="btn btn-primary" onclick="SaveFeaturedActivities()">Save Changes</button>
+		</form>
+	</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+	let modules = [];
+	let filteredModules = [];
+	let selectedModules = [];
+	let selectedpackage = "";
+	let existingdata = '@actList';
+
+	// Load modules from API
+	$.ajax({
+		url: '/Activities/GetSelectedModulesForPackage',
+		method: 'GET',
+		success: function (response) {
+			if (response.status === "success" && response.data) {
+				modules = response.data;
+
+				selectedpackage = existingdata!=null || existingdata!="" ? existingdata:"";
+
+				// Clear previous selection
+				selectedModules = [];
+
+				// Parse selected IDs and add them
+				let selectedModuleIds = selectedpackage.split(',').filter(x => x !== '');
+
+				selectedModuleIds.forEach(function (moduleId) {
+					const module = modules.find(m => m.id == moduleId);
+					if (module) {
+						if (!selectedModules.find(m => m.id === module.id)) {
+							selectedModules.push(module);
+							let idWithComma = module.id + ",";
+							if (!selectedpackage.includes(idWithComma)) {
+								selectedpackage += idWithComma;
+							}
+						}
+					}
+				});
+
+				// Re-render selected modules in DOM
+				renderSelectedModules();
+			}
+		},
+		error: function (error) {
+			console.error('Error loading modules:', error);
+		}
+	});
+
+
+	// Filter modules on keyup
+	$('#moduleSearch').on('keyup', function () {
+		const search = $(this).val().toLowerCase();
+		filteredModules = modules.filter(module =>
+			module.name.toLowerCase().includes(search) &&
+			!selectedModules.find(m => m.id === module.id)
+		);
+		renderSuggestions();
+	});
+
+	function renderSuggestions() {
+		const $suggestions = $('#autocompleteSuggestions');
+		$suggestions.empty();
+
+		if (filteredModules.length > 0) {
+			filteredModules.forEach(module => {
+				$suggestions.append(`<div class="autocomplete-suggestion" data-id="${module.id}">${module.name}</div>`);
+			});
+			$suggestions.show();
+		} else {
+			$suggestions.hide();
+		}
+	}
+
+	// Handle suggestion click
+	$('#autocompleteSuggestions').on('click', '.autocomplete-suggestion', function () {
+		const id = $(this).data('id');
+		const module = modules.find(m => m.id === id);
+
+		if (!selectedModules.find(m => m.id === module.id)) {
+			selectedModules.push(module);
+			let idWithComma = module.id + ",";
+			if (!selectedpackage.includes(idWithComma)) {
+				selectedpackage += idWithComma;
+			}
+		}
+
+		$('#moduleSearch').val('');
+		$('#autocompleteSuggestions').hide();
+		renderSelectedModules();
+	});
+
+	// Render selected modules
+	function renderSelectedModules() {
+		const $container = $('#selectedModulesContainer');
+		$container.empty();
+		selectedModules.forEach(module => {
+			$container.append(
+				`<div class="selected-module badge badge-primary mr-1" data-id="${module.id}">
+					${module.name}
+					<span style="cursor:pointer;" class="remove-module">&times;</span>
+				</div>`
+			);
+		});
+	}
+
+	// Remove selected module
+	$('#selectedModulesContainer').on('click', '.remove-module', function () {
+		const id = $(this).parent().data('id');
+		selectedModules = selectedModules.filter(m => m.id !== id);
+		selectedpackage = selectedpackage.replace(id + ",", "");
+		renderSelectedModules();
+	});
+
+	function SaveFeaturedActivities() {
+		debugger
+		var Data = selectedpackage;
+		if (Data == '') {
+			alert('Please select value from Activity Search List');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", $('#FeaturedId').val());
+		formData.append("ActivityIds", Data);
+
+			$.ajax({
+			url: "/Activities/SaveFeaturedActivities",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#FeaturedForm")[0].reset();
+					window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+</script>

@@ -1,0 +1,249 @@
+﻿@{
+    var activityId = ViewBag.activityId;
+    ViewBag.Title = "Activity Inclusion/Exclusion";
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 10px;
+    }
+
+    .twobtn_dis {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+        .twobtn_dis button {
+            margin-left: 5%;
+        }
+
+    .twobtn_dis {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+        .twobtn_dis input {
+            margin-right: 5px;
+            /* width: 30%; */
+        }
+
+        .twobtn_dis textarea {
+            width: 100%;
+            height: 100px;
+            margin-top: 5px;
+        }
+</style>
+<div id="main-wrapper">
+
+
+    @if (activityId != 0)
+    {
+        <div class="row" ng-if="isshowtabs">
+            <div class="col-md-12">
+                <ul class="nav nav-pills" role="tablist" id="Activitytabl">
+                    <li role="presentation" class=""><a href="/Activities/ActivityCreate?activityId=@activityId">Basic Details</a></li>
+                    <li role="presentation" class=""><a href="/Activities/ActivityDescription?ActivityId=@activityId">Description</a></li>
+                    <li role="presentation" class=""><a href="/Activities/ActivityIncludes?ActivityId=@activityId">Includes</a></li>
+                    <li role="presentation" class=""><a href="/Activities/ActivityOptions?ActivityId=@activityId">Options</a></li>
+                    <li role="presentation" class=""><a href="/Activities/ActivityTransfers?ActivityId=@activityId">Transfer</a></li>
+                    <li role="presentation" class=""><a href="/Activities/ActivityImages?ActivityId=@activityId">Images</a></li>
+                    <li role="presentation" class="active"><a href="/Activities/ActivityInclusionExclusion?ActivityId=@activityId">Inclusion/Exclusion</a></li>
+                    <li role="presentation" class=""><a href="/Activities/ActivityBuyingPrice?ActivityId=@activityId">Buying Price</a></li>
+                    <li role="presentation" class=""><a href="/Activities/ActivitySellingPrice?ActivityId=@activityId">Selling Price</a></li>
+                </ul>
+            </div>
+        </div>
+    }
+
+
+    <div class="page-title btnAndTitle">
+        <p class="breadcrumb-header">Edit Inclusion/Exclusion</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-white">
+                <div class="panel-body">
+                    <div class="table-responsive scroll_this">
+                        <input type="hidden" id="activityId" value="@activityId" name="activityId" />
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Inclusion</th>
+                                    <th>Exclusion</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inclusions-container">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <button type="button" class="btn btn-primary" onclick="addEmptyInclusionExclusionField()">Add Inclusion/Exclusion +</button>
+        <button type="button" id="btnSave" class="btn btn-primary" onclick="SaveInclusionExclusions()">Save</button>
+    </div>
+
+</div>
+
+@section scripts {
+    <script>
+        let inclusionCount = 1;
+        const activityId = $('#activityId').val();
+
+        $(document).ready(function () {
+            GetPackageInclusionExclusions(activityId);
+        });
+
+        // Add a new row (empty)
+        function addEmptyInclusionExclusionField() {
+            const newRow = `
+                <tr id="inclusion_${inclusionCount}">
+                    <td>
+                        <input type="hidden" id="InclusionExclusionId_${inclusionCount}" value="0" />
+                        <input type="text" class="form-control" id="InclusionName_${inclusionCount}" placeholder="Type Inclusion" autocomplete="off"/>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" id="ExclusionName_${inclusionCount}" placeholder="Type Exclusion" autocomplete="off"/>
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger remove-inclusion" data-id="${inclusionCount}">Remove</button>
+                    </td>
+                </tr>
+            `;
+            $('#inclusions-container').append(newRow);
+            inclusionCount++;
+        }
+
+        // Generate rows from existing data
+        function generateInclusionExclusionField(data) {
+            $('#inclusions-container').empty();
+
+            if (!data || data.length === 0) {
+                addEmptyInclusionExclusionField();
+            } else {
+                inclusionCount = 1;
+                $.each(data, function (index, item) {
+                    const row = `
+                        <tr id="inclusion_${inclusionCount}">
+                            <td>
+                                <input type="hidden" id="InclusionExclusionId_${inclusionCount}" value="${item.inclusionExclusionId}" />
+                                <input type="text" class="form-control" id="InclusionName_${inclusionCount}" value="${item.inclusionName}" autocomplete="off"/>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" id="ExclusionName_${inclusionCount}" value="${item.exclusionName}" autocomplete="off"/>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-danger remove-inclusion" data-id="${inclusionCount}">Remove</button>
+                            </td>
+                        </tr>
+                    `;
+                    $('#inclusions-container').append(row);
+                    inclusionCount++;
+                });
+            }
+        }
+
+        // Fetch existing data
+        function GetPackageInclusionExclusions(activityId) {
+            $.ajax({
+                url: '/Activities/GetActivityInclusionExclusionList?ActivityId=' + activityId,
+                type: 'GET',
+                dataType: 'json',
+                success: function (response) 
+                {
+                    generateInclusionExclusionField(response.data);
+                },
+                error: function (xhr) {
+                    console.error("Error fetching inclusions:", xhr.responseText);
+                }
+            });
+        }
+
+        // Remove row
+        $(document).on('click', '.remove-inclusion', function () {
+            $(this).closest('tr').remove();
+        });
+
+        // Save function
+        function SaveInclusionExclusions() 
+        {
+            const activityInclusion = [];
+             $("#btnSave").prop("disabled", true);
+
+            $('#inclusions-container tr').each(function () {
+                const id = $(this).attr('id').split('_')[1];
+                const inclusionExclusionId = parseInt($(`#InclusionExclusionId_${id}`).val()) || 0;
+                const inclusionName = $(`#InclusionName_${id}`).val().trim();
+                const exclusionName = $(`#ExclusionName_${id}`).val().trim();
+
+                if (inclusionName !== '' || exclusionName !== '') {
+                    activityInclusion.push({
+                        InclusionExclusionId: inclusionExclusionId,
+                        InclusionName: inclusionName,
+                        ExclusionName: exclusionName,
+                        ActivityId: activityId
+                    });
+                }
+            });
+
+            if (activityInclusion.length === 0) {
+                alert("Please enter at least one inclusion or exclusion before saving.");
+                $("#btnSave").prop("disabled", false);
+                return;
+            }
+
+
+
+            $.ajax({
+                type: "POST",
+                url: "/Activities/SaveActivityInclusionExclusion",
+                data: JSON.stringify(activityInclusion),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status === "success") 
+                    {
+                        GetPackageInclusionExclusions(activityId);
+                    }
+                    $("#btnSave").prop("disabled", false);
+                },
+                error: function (xhr) {
+                    console.error("Error while saving:", xhr.responseText);
+                    $("#btnSave").prop("disabled", false);
+                }
+            });
+           
+        }
+
+    </script>
+
+}

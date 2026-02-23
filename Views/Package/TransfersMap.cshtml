@@ -1,0 +1,346 @@
+﻿@using Newtonsoft.Json
+@using NHBackendMigration.ViewModel
+@{
+    ViewBag.Title = "Transfers Map";
+    var packageId = ViewBag.PackageId;
+    var packageTransfersMap = ViewBag.PackageTransfersMap as List<PackageTransfersMapEnt>;
+}
+<style>
+    #myModal {
+        position: fixed;
+        top: -50px;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background overlay */
+    }
+
+    .scroll_thisx {
+        overflow-y: scroll;
+        height: 300px;
+        scrollbar-width: thin;
+    }
+
+    .modal-content {
+        border: 1px solid #626262 !important;
+        margin-top: 20%;
+    }
+
+    body.modal-open {
+        overflow: hidden; /* Disable scrolling when modal is open */
+    }
+
+    .checkbox, .radio {
+        position: relative;
+        display: block;
+        margin-top: 0px;
+        margin-bottom: 0px;
+    }
+
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 10px;
+    }
+
+    .btnAndTitlex {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 0px;
+    }
+
+    .title_dayf {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .img_btn_d {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .hr-span {
+        display: block;
+        width: 100%;
+        height: 1px;
+        background-color: black;
+        border: none;
+        margin-bottom: 8px;
+    }
+
+    .modal-body {
+        padding: 15px;
+    }
+
+    .modal-footer, .modal-header {
+        padding: 15px;
+        border: none;
+    }
+
+    .modal-dialog {
+        width: 700px;
+        margin: 30px auto;
+    }
+
+    #Alter_update_sec {
+        display: none;
+    }
+</style>
+
+<div>
+    <div class="">
+        @if (packageId != 0 && packageTransfersMap != null)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                        <li role="presentation" class=""><a href="/Package/Create?PackageId=@packageId">Basic Details</a></li>
+                        <li role="presentation" class=""><a href="/Package/Description?PackageId=@packageId">Description</a></li>
+                        <li role="presentation" class=""><a href="/Package/CityMap?PackageId=@packageId">City Map</a></li>
+                        <li role="presentation" class=""><a href="/Package/Itinerary?PackageId=@packageId">Itinerary</a></li>
+                        <li role="presentation" class=""><a href="/Package/HotelsMap?PackageId=@packageId">Hotels Map</a></li>
+                        <li role="presentation" class="active"><a href="/Package/TransfersMap?PackageId=@packageId">Transfers Map</a></li>
+                        <li role="presentation" class=""><a href="/Package/SightseeingMap?PackageId=@packageId">Sightseeing Map</a></li>
+                        <li role="presentation" class=""><a href="/Package/InclusionExclusion?PackageId=@packageId">Inclusion/Exclusion</a></li>
+                        <li role="presentation" class=""><a href="/Package/Price?PackageId=@packageId">Price</a></li>
+                        <li role="presentation" class=""><a href="/Package/Images?PackageId=@packageId">Images</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Transfers Map</p>
+        </div>
+
+
+
+        <div class="row">
+
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <div class="scroll_this">
+                                <table class="table" id="tableBodyData">
+                                    <tbody>
+                                        @foreach (var packageTransfers in packageTransfersMap)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <div class="title_dayf">
+                                                        <div class="col-md-12">
+                                                            <div class="col-md-7" style="margin-left: -30px;">
+                                                                <label id="day-@packageTransfers.Day"><b>Day @packageTransfers.Day</b></label>
+                                                                <input id="title-@packageTransfers.Day" class="form-control" placeholder="Title" value="@packageTransfers.Title" autocomplete="off" />
+                                                            </div>
+
+                                                            <!-- Hidden Inputs for TransferId and Day -->
+                                                            <input type="hidden" id="TransfersMapId-@packageTransfers.Day" name="TransfersMapId" value="@packageTransfers.TransfersMapId" />
+                                                            <input type="hidden" id="Day-@packageTransfers.Day" name="Day" value="@packageTransfers.Day" />
+
+                                                            <!-- Transfer Type Selection -->
+                                                            <div class="col-md-4">
+                                                                <label for="TransferDropdown-@packageTransfers.Day">Transfer Type</label>
+                                                                <div class="dropdown">
+                                                                    <div class="dropdown-toggle dropdown-heding" id="TransferDropdown-@packageTransfers.Day">
+                                                                        Click to select Transfers Type
+                                                                    </div>
+                                                                    <input type="hidden" id="TransferTypeId-@packageTransfers.Day" name="TransferTypeId" value="@packageTransfers.TransferTypeId" />
+                                                                    <div class="dropdown-content">
+                                                                        @foreach (var TransferType in ViewBag.TransferTypesList)
+                                                                        {
+                                                                            <div class="checkbox">
+                                                                                <label>
+                                                                                    @{
+                                                                                        var selectedTransfers = string.IsNullOrEmpty(packageTransfers.TransferTypeId)
+                                                                                        ? new List<string>()
+                                                                                        : packageTransfers.TransferTypeId.Split(',').ToList();
+                                                                                    }
+                                                                                    <input type="checkbox" name="SelectedTransferTypes-@packageTransfers.Day"
+                                                                                           value="@TransferType.TransferTypesId"
+                                                                                    @(selectedTransfers.Contains(TransferType.TransferTypesId.ToString()) ? "checked" : "") />
+                                                                                    @TransferType.TransferTypesName
+                                                                                </label>
+                                                                            </div>
+                                                                        }
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Description Input -->
+                                                    <textarea class="summernote" style="height: 200px; width: 100%;"
+                                                              autocomplete="off" id="customdescription-@packageTransfers.Day">
+                                                        @packageTransfers.Description
+                                                    </textarea>
+                                                </td>
+                                            </tr>
+                                        }
+
+
+                                    </tbody>
+
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <button class="btn btn-primary" onclick="Save()">Save</button>
+        </div>
+
+
+
+
+
+    </div>
+</div>
+
+
+@section scripts {
+
+
+    <script>
+
+        $('.summernote').summernote({
+           // placeholder: 'Type Inclusion here...',
+            tabsize: 2,
+            height: 200
+        });
+
+
+
+
+
+
+        // Toggle Transfer dropdown
+        $(document).on("click", ".dropdown-toggle", function (event) {
+            event.stopPropagation();
+            $('.dropdown-content').not($(this).siblings('.dropdown-content')).hide(); // Hide other dropdowns
+            $(this).siblings('.dropdown-content').toggle();
+        });
+
+        // Close dropdown when clicking outside
+        $(document).click(function (event) {
+            if (!$(event.target).closest('.dropdown').length) {
+                $('.dropdown-content').hide();
+            }
+        });
+
+        // Auto-select checkboxes based on hidden input values
+        $('input[name^="TransferTypeId"]').each(function () {
+            var day = $(this).attr("id").split("-")[1];  // Extract day from ID
+            var selectedTransfers = $(this).val().split(','); // Get stored values
+
+            $("input[name='SelectedTransferTypes-" + day + "']").each(function () {
+                if (selectedTransfers.includes($(this).val())) {
+                    $(this).prop("checked", true).trigger("change");
+                }
+            });
+        });
+
+
+        function Save() {
+
+            var transfersData = [];
+            var validationFailed = false; // Flag to check validation
+
+            $("[id^='title-']").each(function () {
+                var day = $(this).attr("id").split("-")[1]; // Extract day number
+                var title = $(this).val().trim();
+                var description = $("#customdescription-" + day).val().trim();
+
+                var packageId = @packageId; // Ensure this is correctly passed from Razor
+
+                // Retrieve hidden TransferMapId and Day
+                var transfersMapId = parseInt($("#TransfersMapId-" + day).val()) || 0;
+                var dayValue = parseInt($("#Day-" + day).val()) || parseInt(day);
+
+                // Get selected transfer types
+                var selectedTransfers = [];
+                $("input[name='SelectedTransferTypes-" + day + "']:checked").each(function () {
+                    selectedTransfers.push($(this).val());
+                });
+
+                // **Validation: If no transfer type is selected for a day, show an alert and return**
+                if (selectedTransfers.length === 0) {
+                    alert("Please select at least one transfer type for Day " + dayValue);
+                    validationFailed = true;
+                    return false; // Break out of the loop
+                }
+
+                // Push collected data into the array
+                transfersData.push({
+                    TransfersMapId: transfersMapId,
+                    Day: dayValue,
+                    Title: title,
+                    Description: description,
+                    TransferTypeId: selectedTransfers.join(","),
+                    PackageId: packageId
+                });
+            });
+
+            //If validation failed, stop execution**
+            if (validationFailed) {
+                return;
+            }
+
+            // Send the inclusion data to the server
+            $.ajax({
+                url: "/Package/SavePackageTransfersMap",
+                type: "POST",
+                contentType: "application/json",
+                dataType: "json",
+                data: JSON.stringify(transfersData),
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status == 'success') 
+                    {
+                        
+                        window.location.reload();
+                    }
+                    
+                },
+                error: function (xhr, status, error) {
+                    console.log(xhr.responseText);
+                }
+            });
+        }
+
+
+    </script>
+}

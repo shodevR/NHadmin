@@ -1,0 +1,107 @@
+﻿@using NHBackendMigration.ViewModel
+@model PackageCityDetail
+
+@{
+    ViewData["Title"] = "Create Package City Detail";
+    IList<Countryviewmodel> country = ViewBag.CountryList;
+    IList<PackageTypeEnt> packageTypes = ViewBag.PackageType;
+}
+
+<h2>Create Package City Detail</h2>
+
+<form asp-action="PackageCityDetailcreate" method="post" enctype="multipart/form-data">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label class="control-label">Country</label>
+                <select asp-for="CountryId" id="CountryId" class="form-control"
+                        asp-items="@(new SelectList(country, "ID", "Name"))"
+                        onchange="GetCityList()">
+                    <option value="">Select Country</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CityId" class="control-label"></label>
+                <select asp-for="CityId" id="CityId" class="form-control">
+                    <option value="">Select City</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="control-label">Package Type</label>
+                <select asp-for="PackageType" class="form-control"
+                        asp-items="@(new SelectList(packageTypes, "PackageTypeId", "PackageTypeName"))">
+                    <option value="">Select Package Type</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="BannerImage" class="control-label"></label>
+                <input asp-for="BannerImage1" type="file" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="BestTimeToVisit" class="control-label"></label>
+                <select asp-for="BestTimeToVisit" class="form-control">
+                    <option value="">Select Best Time</option>
+                    <option value="jan">January</option>
+                    <option value="feb">February</option>
+                    <option value="mar">March</option>
+                    <option value="apr">April</option>
+                    <option value="may">May</option>
+                    <option value="june">June</option>
+                    <option value="july">July</option>
+                    <option value="aug">August</option>
+                    <option value="sep">September</option>
+                    <option value="oct">October</option>
+                    <option value="nov">November</option>
+                    <option value="dec">December</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-md-12 text-center">
+            <button type="submit" class="btn btn-primary">Submit</button>
+            <a asp-action="PackageCityDetailList" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function GetCityList() {
+            var countryId = $("#CountryId").val();
+            if (countryId) {
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("GetCreatedPackagesCity", "Package")',
+                    dataType: "json",
+                    data: { CountryId: countryId },
+                    cache: false,
+                    success: function (data) {
+                        var s = '<option value="">Select City</option>';
+                        for (var i = 0; i < data.length; i++) {
+                            s += '<option value="' + data[i].id + '">' + data[i].name + '</option>';
+                        }
+                        $("#CityId").html(s);
+                    },
+                    error: function () {
+                        alert("Error loading cities.");
+                    }
+                });
+            } else {
+                $("#CityId").html('<option value="">Select City</option>');
+            }
+        }
+
+        // Load city list on page load if a country is selected
+        $(document).ready(function () {
+            if ($("#CountryId").val()) {
+                GetCityList();
+            }
+        });
+    </script>
+}

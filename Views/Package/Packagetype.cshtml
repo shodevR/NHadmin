@@ -1,0 +1,183 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Package Type";
+}
+<style>
+    .table-scroll {
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        margin-top: 10px;
+    }
+
+    table thead th {
+        position: sticky;
+        top: 0;
+        background-color: #090b53;
+        z-index: 5;
+        border-bottom: 2px solid #dee2e6;
+        text-align: center;
+        padding: 12px 8px;
+    }
+
+    table tbody td {
+        vertical-align: middle;
+        text-align: center;
+        padding: 10px 8px;
+        border-bottom: 1px solid #ddd;
+    }
+
+        table tbody td img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+    .btn-warning {
+        padding: 5px 10px;
+        font-size: 0.9rem;
+    }
+
+    form .form-group {
+        margin-bottom: 15px;
+    }
+</style>
+<div class="row">
+    <div class="col-md-6">
+        <form id="packageTypeForm" enctype="multipart/form-data">
+            <input type="hidden" id="PackageTypeId" name="PackageTypeId" />
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="PackageTypeName">Package Type Name</label>
+                        <input type="text" class="form-control" id="PackageTypeName" name="PackageTypeName" placeholder="Enter Package Type" required autocomplete="off" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="Icon">Icon</label>
+                        <input type="file" class="form-control" id="Icon" name="Icon" accept="image/*" />
+                    </div>
+                </div>
+            </div>
+           
+          
+            <button type="submit" class="btn btn-primary" id="saveBtn">Save</button>
+            <button type="reset" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 15px;">Reset</button>
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <h4 style="margin-top: 30px;">Package Type List</h4>
+        <div class="table-scroll">
+            <table class="table table-bordered table-hover" id="packageTypeTable">
+                <thead>
+                    <tr>
+                        <th style="width: 5%; color: white; ">S.NO</th>
+                        <th style="width: 30%; color: white; ">Package Type</th>
+                        <th style="width: 30%; color: white; ">Slug</th>
+                        <th style="width: 15%; color: white; ">Icon</th>
+                        <th style="width: 20%; color: white; ">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBodyData">
+                    <tr><td colspan="5" style="font-weight: 600; font-size: 18px;">No package Type found...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        $("#packageTypeForm").off("submit").on("submit", function (e) {
+            e.preventDefault();
+
+            var formData = new FormData(this);
+            var packageTypeName = formData.get("PackageTypeName").trim();
+            if (!packageTypeName) {
+                alert("Package Type Name cannot be empty!");
+                return;
+            }
+
+            $("#saveBtn").prop("disabled", true).text("Saving...");
+
+            $.ajax({
+                url: "/Package/SavePackageType",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status === "success") {
+                        loadPackageTypes();
+                        resetForm();
+                    }
+                },
+                error: function () {
+                    alert("Something went wrong.");
+                },
+                complete: function () {
+                    $("#saveBtn").prop("disabled", false).text("Save");
+                }
+            });
+        });
+
+        $(document).ready(function () {
+            loadPackageTypes();
+        });
+
+        function editPackageType(id) {
+            $.ajax({
+                url: "/Package/GetPackageTypeById?id=" + id,
+                type: "GET",
+                success: function (data) {
+                    $("#PackageTypeId").val(data.packageTypeId);
+                    $("#PackageTypeName").val(data.packageTypeName);
+                    $("html, body").animate({ scrollTop: 0 }, "slow");
+                }
+            });
+        }
+
+        function resetForm() {
+            $("#PackageTypeId").val("");
+            $("#PackageTypeName").val("");
+            $("#Icon").val("");
+        }
+
+        function loadPackageTypes() {
+            $.ajax({
+                url: "/Package/GetPackageTypes",
+                type: "GET",
+                success: function (data) {
+                    var tbody = $("#tableBodyData");
+                    tbody.empty();
+
+                    if (data.length > 0) {
+                        $.each(data, function (index, item) {
+
+                            var row = `<tr>
+                                        <td>${index + 1}</td>
+                                        <td>${item.packageTypeName}</td>
+                                        <td>${item.slug}</td>
+                                        <td><img src="${item.icon}" alt="Icon" style="width:50px;height:50px;" /></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-warning" onclick="editPackageType(${item.packageTypeId})">Edit</button>
+                                        </td>
+                                    </tr>`;
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append(`<tr><td colspan="5" class="text-center">No package Type found...</td></tr>`);
+                    }
+                },
+                 error: function () {
+                    alert("Failed to load package types.");
+                }
+            });
+        }
+    </script>
+}

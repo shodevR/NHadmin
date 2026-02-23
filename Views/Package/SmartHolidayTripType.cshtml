@@ -1,0 +1,128 @@
+﻿@model IEnumerable<SmartHolidayTripType>
+
+@{
+    var mode = ViewBag.FormMode as string;
+    var edit = ViewBag.EditItem as SmartHolidayTripType;
+}
+
+<div class="container mt-4">
+
+    <h3 class="mb-3">Holiday Trip Types</h3>
+
+    <!-- Form Section -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form asp-action="SaveTripType" method="post" enctype="multipart/form-data">
+
+                <input type="hidden" name="Id" value="@(edit?.Id ?? 0)" />
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label>Name</label>
+                        <input name="Name" class="form-control" value="@(edit?.Name)" required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Alt Text</label>
+                        <input name="AltText" class="form-control" value="@(edit?.AltText)" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label>Active</label> <br />
+
+                        @{
+                            bool isChecked = true;
+
+                            if (edit != null) 
+                            {
+                                isChecked = edit.IsActive;
+                            }
+                        }
+
+                        <input type="checkbox" name="IsActive" value="true" @(isChecked ? "checked" : "") />
+
+                        <!-- hidden ensures "false" is sent when unchecked -->
+                        <input type="hidden" name="IsActive" value="false" />
+                    </div>
+
+                </div>
+
+                <div class="row mt-3">
+
+                    <div class="col-md-4">
+                        <label>Web Image</label>
+                        <input type="file" name="WebImageFile" class="form-control" />
+                        @if (mode == "Edit")
+                        {
+                            <img src="@edit.WebImage" width="80" class="mt-2" />
+                        }
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Mobile Image</label>
+                        <input type="file" name="MobileImageFile" class="form-control" />
+                        @if (mode == "Edit")
+                        {
+                            <img src="@edit.MobileImage" width="80" class="mt-2" />
+                        }
+                    </div>
+
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button class="btn btn-primary w-100">@mode</button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- List Section -->
+    <table class="table table-bordered table-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Web Image</th>
+                <th>Mobile Image</th>
+                <th>Status</th>
+                <th style="width:140px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td><img src="@item.WebImage" width="60" /></td>
+                    <td><img src="@item.MobileImage" width="60" /></td>
+                    <td>@(item.IsActive ? "Active" : "Inactive")</td>
+                    <td>
+                        <a asp-action="EditTripType" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                        <a asp-action="DeleteTripType" asp-route-id="@item.Id" class="btn btn-sm btn-danger"
+                           onclick="return confirm('Deactivate this trip type?');">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <nav>
+        <ul class="pagination">
+            @{
+                int page = ViewBag.Page;
+                int total = ViewBag.TotalPages;
+            }
+
+            @for (int i = 1; i <= total; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <a class="page-link" href="?page=@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+
+</div>

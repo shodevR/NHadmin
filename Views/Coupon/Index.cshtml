@@ -1,0 +1,641 @@
+﻿@using NHBackendMigration.Constant;
+@{
+	ViewBag.Title = "Coupon List";
+	var categories = ViewBag.Categories as List<NHBackendMigration.ViewModel.CategoryEnt>;
+	var ModuleList = ViewBag.ModuleList as List<SelectListItem>;
+}
+<style>
+
+	#pageNext, #pagePre {
+		display: none;
+	}
+
+	.panel {
+		padding: 12px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 12px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+	}
+
+	.scroll_this {
+		height: 365px;
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+
+	.table {
+		table-layout: fixed; /* Ensures column width consistency */
+		width: 100%;
+	}
+
+	.mar_left {
+		margin-left: 15px;
+	}
+
+	.L_color_r {
+		color: red;
+	}
+
+	.L_color_y {
+		color: #ffa200;
+	}
+
+	.L_color_i {
+		color: #5bc0de !important;
+	}
+</style>
+
+<div id="main-wrapper">
+	<div class="">
+
+		<div class="page-title btnAndTitle">
+			<div class="col-md-9">
+				<p class="breadcrumb-header">Coupon List</p>
+			</div>
+			<div class="col-md-3">
+				<p id="totalpcount">Total Coupon Count:0</p>
+			</div>
+			
+		</div>
+
+		<div class="row">
+			<div class="col-md-3">
+				<label>Search Text(Name/Slug)</label>
+				<input type="text" class="form-control" name="SearchText" id="SearchText" autocomplete="off" />
+			</div>
+
+			<div class="col-md-2">
+				<label>Country Origin</label>
+				<select class="form-control" id="CountryOrigin" name="CountryOrigin">
+					<option value="0">Select Country</option>
+					@foreach (var country in ViewBag.CountryEnum)
+					{
+						<option value="@country.Value">@country.Text</option>
+					}
+				</select>
+			</div>
+
+			<div class="col-md-3">
+				<label>Categories Type</label>
+				<select class="form-control" id="CategoriesType" name="CategoriesType">
+					<option value="0">Select categories Type</option>
+					@foreach (var cat in categories)
+					{
+						<option value="@cat.Id">@cat.Name</option>
+					}
+				</select>
+			</div>
+
+			<div class="col-md-3">
+				<label>Module Type</label>
+				<select class="form-control" id="ModuleType" name="ModuleType">
+					<option value="0">Select module Type</option>
+					@foreach (var module in ModuleList)
+					{
+						<option value="@module.Value">@module.Text</option>
+					}
+				</select>
+			</div>
+
+
+			<div class="col-md-3">
+				<label>Coupon Filter</label>
+				<select class="form-control" id="CouponFilter" name="CouponFilter">
+					<option value="0">Select Filter</option>
+					<option value="1">Expired</option>
+					<option value="2">Expire Within 30 Days</option>
+				</select>
+			</div>
+
+			<div class="col-md-3">
+				<label>Coupon Status</label>
+				<select class="form-control" id="CouponStatus" name="CouponStatus">
+					<option value="0">All Coupon</option>
+					<option value="1">Active</option>
+					<option value="2">In-active</option>
+				</select>
+			</div>
+			
+			<div class="col-md-4">
+				<br />
+				<button class="btn btn-primary" style="margin-top: 4px;" onclick="Search()" type="submit">
+					Search
+				</button>
+				<a href="/Coupon/Create" style="margin-top: 4px;" target="_blank" class="btn btn-primary">Create Coupon+</a>
+				<button class="btn btn-warning" style="margin-top: 4px;" type="button" onclick="exportsCouponList()">Export</button>
+			</div>
+
+		</div>
+
+
+
+		<div class="row" style="margin-top: 10px;">
+			<div class="col-md-12">
+				<!-- Table Header -->
+				<table class="table table-striped table-bordered">
+					<thead>
+						<tr>
+							<th style="width: 5%;">S.NO</th>
+							<th style="width: 10%;">Coupon Id</th>
+							<th style="width: 10%;">Country Origin</th>
+							<th style="width: 15%;">Coupon Name</th>
+							<th style="width: 15%;">Discount Category</th>
+							<th style="width: 20%;">Module Type</th>
+							<th style="width: 10%;">Expiry Date</th>
+							<th style="width: 10%;">Status</th>
+							<th style="width: 5%;">Edit</th>
+						</tr>
+					</thead>
+				</table>
+
+				<!-- Scrollable Table Body -->
+				<div class="scroll_this">
+					<table class="table table-striped table-bordered">
+						<tbody id="CouponListContainer">
+							<tr>
+								<td colspan="8" class="text-center" style="font-size: 18px; font-weight: 800;">
+									Coupon Not Found...
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<!-- Table Footer -->
+				<table class="table table-striped table-bordered">
+					<tfoot>
+						<tr>
+							<td colspan="8">
+								Page Size:
+								<select name="PageSize" id="pageSize">
+									<option value="10">10</option>
+									<option value="25">25</option>
+									<option value="50">50</option>
+								</select>
+								Page:
+								<select name="PageId" id="pageNo">
+									<option value="1">1</option>
+								</select>
+
+
+								<button class="btn btn-primary mar_left" id="pagePre" onclick="goBack()" type="submit"> &lt; Back </button>
+								<button class="btn btn-primary mar_left btn-primary-next" id="pageNext" onclick="goNext()" type="submit">Next &gt;</button>
+
+							</td>
+						</tr>
+					</tfoot>
+				</table>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+@section scripts
+{
+
+	<script>
+
+
+		var totlePage = 0;
+		var selectedPageSize = 10;
+		var selectedPageNo = 1;
+		var searchText = "";
+		var selectedCategoriesType = 0;
+		var selectedModuleType = 0;
+		var selectedCouponStatus = 0;
+		var selectedCouponFilter = 0;
+		var selectedCountryOrigin = 0;
+
+
+		/* get data on page load */
+		getCoupon().then(result => {
+			generateCouponList(result.couponList,result.index);
+			totlePage = result.totalPage;
+			generatePageOptions(result.totalPage);
+
+			if(selectedPageNo==totlePage)
+			{
+				togglePageButtons(true, false);
+			}
+			if(selectedPageNo==1 && selectedPageNo !=totlePage)
+			{
+				togglePageButtons(false, true);
+			}
+			if(selectedPageNo==1 && selectedPageNo ==totlePage)
+			{
+				togglePageButtons(false, false);
+			}
+
+		});
+
+		function goBack() {
+			selectedPageNo = selectedPageNo - 1;
+			$('#pageNo').val(selectedPageNo);
+
+			if (selectedPageNo == totlePage) {
+				togglePageButtons(true, false);
+			}
+			if (selectedPageNo == 1 && selectedPageNo != totlePage) {
+				togglePageButtons(false, true);
+			}
+			if (selectedPageNo == 1 && selectedPageNo == totlePage) {
+				togglePageButtons(false, false);
+			}
+			if (selectedPageNo > 1 && selectedPageNo < totlePage) {
+				togglePageButtons(true, true);
+			}
+
+			// Get data from the database
+			getCoupon().then(result => {
+				generateCouponList(result.couponList,result.index);
+				totlePage = result.totalPage;
+			});
+		}
+
+
+		function goNext()
+		{
+			selectedPageNo = selectedPageNo + 1;
+			$('#pageNo').val(selectedPageNo);
+
+			if(selectedPageNo==totlePage)
+			{
+				togglePageButtons(true, false);
+			}
+			if(selectedPageNo==1 && selectedPageNo !=totlePage)
+			{
+				togglePageButtons(false, true);
+			}
+			if(selectedPageNo==1 && selectedPageNo ==totlePage)
+			{
+				togglePageButtons(false, false);
+			}
+			if(selectedPageNo > 1 && selectedPageNo < totlePage)
+			{
+				togglePageButtons(true, true);
+			}
+			//get daat feom database
+			getCoupon().then(result => {
+
+				generateCouponList(result.couponList,result.index);
+				totlePage = result.totalPage;
+			});
+
+		}
+		function Search()
+		{
+			getCoupon().then(result => {
+				generateCouponList(result.couponList,result.index);
+
+
+				totlePage = result.totalPage;
+				generatePageOptions(result.totalPage);
+
+				selectedPageNo = parseInt($('#pageNo').val());
+
+				if(selectedPageNo==totlePage)
+				{
+					togglePageButtons(true, false);
+				}
+				if(selectedPageNo==1 && selectedPageNo !=totlePage)
+				{
+					togglePageButtons(false, true);
+				}
+				if(selectedPageNo==1 && selectedPageNo ==totlePage)
+				{
+					togglePageButtons(false, false);
+				}
+				if(selectedPageNo > 1 && selectedPageNo < totlePage)
+				{
+					togglePageButtons(true, true);
+				}
+
+			});
+
+		}
+
+		function showLoading() {
+			let $container = $('#CouponListContainer');
+			$container.html(`
+				<tr>
+					<td colspan="8">
+						<div class="loading-wrapper">
+							<div class="loading-spinner"></div>
+							<p class="loading-text">Loading Coupon...</p>
+						</div>
+					</td>
+				</tr>
+			`);
+		}
+
+		function generateCouponList(couponList) {
+			let $container = $('#CouponListContainer');
+			$container.empty();
+
+			if (!couponList || couponList.length === 0) {
+				$container.append(`
+					<tr>
+						<td colspan="7" class="text-center" style="font-size: 18px; font-weight: 800;">No Coupon Found...</td>
+					</tr>
+				`);
+				return;
+			}
+
+			const startIndex = (selectedPageNo - 1) * selectedPageSize;
+
+			$.each(couponList, function (index, cpn) {
+				let srNo = startIndex + index + 1;
+
+				// assign color based on Expiry
+				let statusClass = "";
+				if (cpn.status !== "Inactive") {
+					if (cpn.isExpire === 1) statusClass = "L_color_r";  // Expired (red)
+					else if (cpn.isExpire === 2) statusClass = "L_color_y"; // Will expire in 30 days (yellow)
+					else statusClass = "L_color_i"; // Normal (info)
+				}
+
+				let row = `
+					<tr class="${statusClass}">
+						<td style="width: 5%;">${srNo}</td>
+						<td style="width: 10%;">${cpn.couponId}</td>
+						<td style="width: 10%;">${cpn.countryOrigin}</td>
+						<td style="width: 15%;">${cpn.couponName}</td>
+						<td style="width: 15%;">${cpn.discountCategory}</td>
+						<td style="width: 20%;">${cpn.moduleType}</td>
+						<td style="width: 10%;">${cpn.expiryDate}</td>
+						<td style="width: 10%;" id="cBtn${cpn.couponId}">
+							<button class="btn ${cpn.status === "Inactive" ? "btn-danger" : "btn-default"} ${statusClass}"
+								onclick="changeCouponStatus(${cpn.couponId}, '${cpn.status}')">
+								${cpn.status}
+							</button>
+						</td>
+						<td style="width: 5%;">
+							<a target="_blank" href="/Coupon/Create?CouponId=${cpn.couponId}" class="${statusClass}">
+								<i class="fa fa-edit editBtn btn btn-sm btn-warning"></i>
+							</a>
+						</td>
+					</tr>
+				`;
+
+				$container.append(row);
+			});
+		}
+
+
+		/* Function to Get page Size */
+		const pageSize = $('#pageSize');
+
+		pageSize.on('change', function () {
+			selectedPageSize = parseInt($(this).val());
+
+			// Reset to first page
+			selectedPageNo = 1;
+			$('#pageNo').val(1);
+
+			// Get data from database
+			getCoupon().then(result => {
+				generateCouponList(result.couponList,result.index);
+				totlePage = result.totalPage;
+
+				generatePageOptions(totlePage); // Refresh page dropdown
+
+				if (totlePage === 1) {
+					togglePageButtons(false, false);
+				} else {
+					togglePageButtons(false, true);
+				}
+			});
+		});
+
+		/* Function to show or hide page navigation buttons */
+		function togglePageButtons(showPrev, showNext) {
+			$('#pageNext').css('display', showNext ? 'inline-block' : 'none');
+			$('#pagePre').css('display', showPrev ? 'inline-block' : 'none');
+		}
+		/* Function to generate page number options and get pagenumber */
+		function generatePageOptions(totalPage)
+		{
+			const $pageNoSelect = $('#pageNo');
+			$pageNoSelect.empty(); // Clear existing options
+
+			for (let i = 1; i <= totalPage; i++)
+			{
+				$pageNoSelect.append(`<option value="${i}">${i}</option>`);
+			}
+
+			$pageNoSelect.off('change').on('change', function () {
+				// Get data from database
+				getCoupon().then(result => {
+					generateCouponList(result.couponList,result.index);
+					totlePage = result.totalPage;
+
+					selectedPageNo = parseInt($('#pageNo').val());
+
+					if (selectedPageNo == totlePage) {
+						togglePageButtons(true, false);
+					}
+					if (selectedPageNo == 1 && selectedPageNo != totlePage) {
+						togglePageButtons(false, true);
+					}
+					if (selectedPageNo == 1 && selectedPageNo == totlePage) {
+						togglePageButtons(false, false);
+					}
+					if (selectedPageNo > 1 && selectedPageNo < totlePage) {
+						togglePageButtons(true, true);
+					}
+				});
+			});
+		}
+
+		/* Function to get Coupon list */
+		async function getCoupon()
+		{
+			showLoading();
+			   
+			let searchText = $('#SearchText').val().trim();
+			let selectedCountryOrigin = parseInt($('#CountryOrigin').val());
+			let selectedCategoriesType = parseInt($('#CategoriesType').val());
+			let selectedModuleType = parseInt($('#ModuleType').val());
+			   
+
+			selectedPageSize = parseInt($('#pageSize').val());
+			selectedPageNo = parseInt($('#pageNo').val());
+
+			let selectedCouponFilter = parseInt($('#CouponFilter').val());
+			let selectedCouponStatus = parseInt($('#CouponStatus').val());
+
+			   
+
+			const data = {
+				SearchText: searchText,
+				CountryOrigin: selectedCountryOrigin,
+				CategoriesType : selectedCategoriesType,
+				ModuleType : selectedModuleType,
+				PageSize: selectedPageSize,
+				PageId: selectedPageNo,
+				CouponStatus: selectedCouponStatus,
+				CouponFilter: selectedCouponFilter,
+			};
+
+			// console.log(data);
+
+			try
+			{
+				const response = await fetch('/Coupon/GetCouponList', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(data)
+				});
+
+				if (!response.ok) {
+					throw new Error('Network response was not ok');
+				}
+
+				const result = await response.json();
+				// Handle empty response
+				if (!result.couponList || result.couponList.length === 0)
+				{
+					$('#totalpcount').text('Total Coupon Count: ' + 0);
+
+					return { couponList: [], totalPage: 1 };
+				}
+
+				console.log('result:', result);
+				console.log('Coupon:', result.couponList);
+				console.log('Total Page:', result.totalPage);
+
+				$('#totalpcount').text('Total Coupon Count: ' + result.totalCoupon);
+
+
+				return result;
+			}
+			catch (error) {
+				console.error('Error fetching Coupon list:', error);
+				return { CouponList: [], totalPage: 1 };
+			}
+		}
+
+
+		function changeCouponStatus(couponId, currentStatus) {
+
+			const newStatus = currentStatus === "Active" ? 0 : 1; // DB accepts 1 OR 0
+			const msg = `Are you sure you want to ${newStatus === 1 ? "Activate" : "Deactivate"} this coupon?`;
+
+			if (!confirm(msg)) return;
+
+			$.ajax({
+				url: '/Coupon/UpdateCouponStatus',
+				type: 'POST',
+				data: { couponId: couponId, newStatus: newStatus },
+				success: function (response) {
+					alert(response.message);
+					if (response.status.toLowerCase() === "success") 
+					{
+						updateCouponStatusUI(couponId, newStatus);
+					}
+				},
+				error: function () 
+				{
+					alert('An error occurred while updating coupon status.');
+				}
+			});
+		}
+
+		function updateCouponStatusUI(couponId, newStatus) {
+			const statusText = newStatus === 1 ? "Active" : "Inactive";
+			const btnClass = newStatus === 1 ? "btn-success" : "btn-danger";
+
+			const html = `
+				<button class="btn ${btnClass}"
+					onclick="changeCouponStatus(${couponId}, '${statusText}')">
+					${statusText}
+				</button>`;
+
+			$(`#cBtn${couponId}`).html(html);
+		}
+
+		function exportsCouponList() {
+
+			if (!confirm("Are you sure you want to download the Coupon List?")) {
+				return false;
+			}
+			let searchText = $('#SearchText').val().trim();
+			let selectedCountryOrigin = parseInt($('#CountryOrigin').val());
+			let selectedCategoriesType = parseInt($('#CategoriesType').val());
+			let selectedModuleType = parseInt($('#ModuleType').val());
+			let selectedCouponFilter = parseInt($('#CouponFilter').val());
+			let selectedCouponStatus = parseInt($('#CouponStatus').val());
+
+			const data = {
+				SearchText: searchText,
+				CountryOrigin: selectedCountryOrigin,
+				CategoriesType: selectedCategoriesType,
+				ModuleType: selectedModuleType,
+				PageSize: 1000000,
+				PageId: 1,
+				CouponStatus: selectedCouponStatus,
+				CouponFilter: selectedCouponFilter,
+			};
+
+			$("#exportBtn").prop("disabled", true).text("Exporting...");
+
+			$.ajax({
+				url: '/Coupon/ExportCouponList',
+				type: 'POST',
+				data: JSON.stringify(data),
+				contentType: "application/json",
+				xhrFields: { responseType: 'blob' },
+				success: function (data, status, xhr) {
+
+					let blob = new Blob([data], {
+						type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+					});
+
+					let downloadUrl = URL.createObjectURL(blob);
+					let a = document.createElement("a");
+					a.href = downloadUrl;
+
+					// filename
+					let fileName = "Coupons.xlsx";
+					let disposition = xhr.getResponseHeader("Content-Disposition");
+
+					a.download = fileName;
+					document.body.appendChild(a);
+					a.click();
+					a.remove();
+				},
+				error: function () {
+					alert("Failed to export coupon list. Please try again.");
+				},
+				complete: function ()
+				{
+					$("#exportBtn").prop("disabled", false).text("Export");
+				}
+			});
+		}
+
+
+		
+	</script>
+}

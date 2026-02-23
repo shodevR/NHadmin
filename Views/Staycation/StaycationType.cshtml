@@ -1,0 +1,192 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-title">
+    <h3 class="breadcrumb-header" id="packageTitle">Create Staycation Type</h3>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <form id="staycationTypeForm">
+            <input type="hidden" id="StaycationTypeId" />
+
+            <div class="form-group">
+                <label for="StaycationTypeName">Staycation Type Name</label>
+                <input type="text" class="form-control" id="StaycationTypeName" placeholder="Enter Staycation Type" required />
+            </div>
+                <div class="form-group">
+                    <label for="Icon">Upload Icon</label>
+                    <input type="file" id="Icon" class="form-control">
+                </div>
+
+            <button type="submit" class="btn btn-primary" id="saveBtn">Save</button>
+            <button type="reset" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <br />
+        <div class="panel panel-white">
+            <div class="panel-heading clearfix">
+                <h4 class="panel-title">Staycation Type List</h4>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table" id="staycationTypeTable">
+                        <thead>
+                            <tr>
+                                <th>S.NO</th>
+                                <th>Staycation Type</th>
+                                <th>Icon</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded here via AJAX -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @*     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> *@
+    <script>
+        $(document).ready(function () {
+            debugger;
+            loadStaycationTypes(); // Load Data when Page Loads
+
+            // Save or Update Package Type
+             let isSubmitting = false;
+            $("#staycationTypeForm").submit(function (e) {
+                e.preventDefault();
+                 // Prevent multiple submissions
+                if (isSubmitting) {
+                    return;
+                }
+                var staycationTypeId = $("#StaycationTypeId").val();
+                var staycationTypeName = $("#StaycationTypeName").val();
+                 let file;
+                let $fileInput = $('#Icon');
+                let files = $fileInput[0].files;
+                    if (files.length > 0) {
+                     file = files[0];
+                    }
+                let formData = new FormData();
+                formData.append('StaycationTypeId', parseInt(staycationTypeId) || 0);
+                formData.append('StaycationTypeName', staycationTypeName.trim());
+                formData.append('Icon', file);
+                formData.append('Status', true);
+                //Lock Submission
+                 isSubmitting = true;
+                $.ajax({
+                    url: "/Staycation/SaveStaycationType",
+                    type: "POST",
+                    data: formData,
+                    processData: false, // Required for FormData
+                    contentType: false, // Required for FormData
+                    success: function (response) {
+                        if (response.status === "success") {
+                            alert("Staycation Type Saved successfully!");
+                            loadStaycationTypes();
+                            resetForm();
+                        } else {
+                            alert(response.message);
+                        }
+                         isSubmitting = false;
+                    }
+                });
+            });
+        });
+
+        // Load Package Types
+        function loadStaycationTypes() {
+            $.ajax({
+                url: "/Staycation/GetStaycationTypes",
+                type: "GET",
+                success: function (data) {
+                    var rows = "";imagepath="";
+                    $.each(data, function (index, item) {
+                         if(item.icon==null|| item.icon=="")
+                        {imagepath="No Image";
+                        }
+                        else
+                        {imagepath=`<img width="50px" Height="50px" src="https://blueberrydatastorage.blob.core.windows.net/adminpanel/${item.icon}" />`;
+                        }
+                        rows += `<tr>
+                                    <td>${index + 1}</td>
+                                    <td>${item.staycationTypeName}</td>
+                                    <td>${imagepath}</td>
+                                    <td id="cBtn${item.staycationTypeId}" style="width: 10%;">
+                                        <button class="${item.status === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}"
+                                        onclick="changeStatus(${item.staycationTypeId}, '${item.status}')">
+                                        ${item.status}
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning" onclick="editStaycationType(${item.staycationTypeId})">Edit</button>
+                                    </td>
+                                </tr>`;
+                    });
+                    $("#staycationTypeTable tbody").html(rows);
+                }
+            });
+        }
+
+        // Edit Package Type
+        function editStaycationType(id) {
+            $.ajax({
+                url: "/Staycation/GetStaycationTypeById?id=" + id,
+                type: "GET",
+                success: function (data) {
+                    $("#StaycationTypeId").val(data.staycationTypeId);
+                    $("#StaycationTypeName").val(data.staycationTypeName);
+                      $("#saveBtn").text("Update");
+                }
+            });
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#StaycationTypeId").val("");
+            $("#StaycationTypeName").val("");
+            $("#saveBtn").text("Save");
+            $('#Icon').val("");
+        }
+        function changeStatus(Id, currentStatus) {
+            // Convert string status to boolean
+            const newStatus = currentStatus === "Active" ? false : true;
+            const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this Staycation Type?`;
+
+            if (!confirm(msg)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Staycation/UpdateStaycationTypeStatus',
+                type: 'POST',
+                data: { Id: Id, NewStatus: newStatus },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") {
+                        updateStatusInDOM(Id, newStatus);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating the staycation Type status.');
+                }
+            });
+        }
+        function updateStatusInDOM(staycationId, newStatus)
+        {
+            const statusElement = document.getElementById(`cBtn${staycationId}`);
+            const newStatusText = newStatus ? 'Active' : 'In-Active';
+
+            statusElement.innerHTML = `<button class="${newStatusText === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${staycationId}, '${newStatusText}')">${newStatusText}</button>`;
+        }
+
+    </script>
+}

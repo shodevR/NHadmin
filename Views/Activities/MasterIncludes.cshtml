@@ -1,0 +1,206 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Includes Type";
+}
+
+
+<div class="row">
+    <div class="col-md-12">
+        <form id="IncludesTypeForm">
+            <div class="col-md-3">
+                <input type="hidden" id="IncludesTypeId" />
+                <div class="form-group">
+                    <label for="IncludesTypeName">Includes Type Name*</label>
+                    <input type="text" class="form-control" id="IncludesTypeName" placeholder="Enter Includes Type" required autocomplete="off" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Include Image</label>
+                    <input id="IncludeImage" type="file" accept="image/*">
+                    <input type="hidden" id="IncludeImageUrl" value="" />
+                </div>
+            </div>
+            <div class="col-md-3" style="margin-top: 20px;">
+                <button type="submit" class="btn btn-primary" id="save">Save</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 10%;">
+                    Reset
+                </button>
+            </div>
+            
+
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <br />
+        <div class="panel panel-white">
+            <div class="panel-heading clearfix">
+                <h4 class="panel-title">Includes Type List</h4>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th class="w15">S.NO</th>
+                                <th class="w15">ID</th>
+                                <th class="w25">Includes Type</th>
+                                <th class="w25">Includes Image</th>
+                                <th class="w15">Actions</th>
+                            </tr>
+                        </thead>
+                    </table>
+                    <div class="scroll_this">
+                        <table class="table" id="tableBodyData">
+                            <tbody>
+                                <tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No Includes Type found...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+            loadIncludesTypes();
+
+            
+        });
+        // Save or Update Includes Type
+        $("#IncludesTypeForm").off("submit").on("submit", function (e) {
+            e.preventDefault();
+
+            let $fileInput = $('#IncludeImage');
+            let files = $fileInput[0].files;
+            let formData = new FormData();
+
+            var IncludesTypeId = $("#IncludesTypeId").val();
+            var IncludesTypeName = ($("#IncludesTypeName").val()).trim();
+            var IncludeImageUrl = ($("#IncludeImageUrl").val()).trim();
+
+            if (IncludesTypeName == '') {
+                alert('Includes Type Name can not empty!...');
+                return;
+            }
+
+            formData.append("IncludesTypeId", IncludesTypeId);
+            formData.append("IncludesTypeName", IncludesTypeName);
+            formData.append("ImagePath", IncludeImageUrl);
+
+            $.each(files, function (i, file) {
+                formData.append('file', file);
+            });
+
+
+            $("#save").prop("disabled", true);
+            $.ajax({
+                url: "/Activities/CreateUpdateMasterIncludesType",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) 
+                {
+                    if (response.status === "success")
+                    {
+                        alert(response.message);
+                        loadIncludesTypes();
+                        resetForm();
+                    }
+                    else 
+                    {
+                        alert(response.message);
+                    }
+                    $("#save").prop("disabled", false);
+                },
+                error: function () {
+                    $("#save").prop("disabled", false);
+                    alert("Something went wrong while saving the data.");
+                }
+            });
+        });
+
+
+        function loadIncludesTypes() {
+            $.ajax({
+                url: "/Activities/GetMasterIncludes",
+                type: "GET",
+                success: function (data) {
+                    var tbody = $("#tableBodyData tbody");
+                    tbody.empty(); // Clear existing rows
+
+                    if (data.length > 0) {
+                        $.each(data, function (index, item) {
+                            var statusBtnClass = item.statusFlag ? "btn-success" : "btn-danger";
+                            var statusBtnText = item.statusFlag ? "Active" : "Inactive";
+
+                            var row = `<tr>
+                                            <td class="w15">${index + 1}</td>
+                                            <td class="w15">${item.includesTypeId}</td>
+                                            <td class="w25">${item.includesTypeName}</td>
+                                            <td class="w25"><img height="50px" width="50px" src="https://blueberry.azureedge.net/${item.imagePath}" /></td>
+                                            <td class="w25">
+                                                <button class="btn btn-sm btn-warning"
+                                                    onclick="editIncludesType(${item.includesTypeId}, '${item.includesTypeName}', '${item.imagePath}')">
+                                                    Edit
+                                                </button>
+                                                <button class="btn btn-sm ${statusBtnClass}"
+                                                    onclick="toggleStatus(${item.includesTypeId}, ${item.statusFlag})">
+                                                    ${statusBtnText}
+                                                </button>
+                                            </td>
+                                        </tr>`;
+                            tbody.append(row);
+                        });
+                    }
+                    else {
+                        tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No Includes Type found...</td></tr>`);
+                    }
+                }
+            });
+        }
+        // Toggle status function
+        function toggleStatus(id, currentStatus) {
+            $.ajax({
+                url: "/Activities/ToggleIncludesStatus",
+                type: "POST",
+                data: { id: id, status: !currentStatus },
+                success: function (res) {
+                    if (res.status === "success") {
+                        
+                        loadIncludesTypes(); // reload list after toggle
+                        alert("Status Changed!");
+                    } else {
+                        alert("Error: " + res.message);
+                    }
+                }
+            });
+        }
+        // Edit Includes Type
+        function editIncludesType(id,name,imgUrl) {
+            $("#IncludesTypeId").val(id);
+            $("#IncludesTypeName").val(name);
+            $("#IncludeImageUrl").val(imgUrl);
+            $("#save").text("Update");
+            // Scroll to top smoothly
+            $("html, body").animate({ scrollTop: 0 }, "slow");
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#IncludesTypeId").val("0");
+            $("#IncludesTypeName").val("");
+            $("#IncludeImage").val('');
+            $("#IncludeImageUrl").val('');
+            $("#save").text("Save");
+        }
+    </script>
+}

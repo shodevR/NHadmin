@@ -1,0 +1,135 @@
+﻿@{
+    ViewData["Title"] = "NextHolidays Admin Dashboard";
+}
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        background: #f4f6f9;
+        color: #333;
+    }
+
+    .admin-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .admin-card {
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 45px 50px;
+        max-width: 720px;
+        width: 100%;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        border-top: 6px solid #ed0707;
+    }
+
+    .admin-badge {
+        display: inline-block;
+        background: #e0e7ff;
+        color: #1e40af;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 20px;
+        margin-bottom: 15px;
+    }
+
+    .admin-card h1 {
+        font-size: 36px;
+        margin: 10px 0;
+        font-weight: 700;
+        color: #111827;
+    }
+
+        .admin-card h1 span {
+            color: #ed0707;
+        }
+
+    .admin-card p {
+        font-size: 17px;
+        line-height: 1.7;
+        color: #4b5563;
+        margin: 20px 0 30px;
+    }
+
+    .admin-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+        .admin-links a {
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            border: 1px solid #e5e7eb;
+            color: #1f2937;
+            background: #f9fafb;
+        }
+
+            .admin-links a.primary {
+                background: #2563eb;
+                color: #fff;
+                border-color: #2563eb;
+            }
+
+            .admin-links a:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            }
+
+    .admin-footer {
+        margin-top: 35px;
+        font-size: 14px;
+        color: #6b7280;
+        border-top: 1px solid #e5e7eb;
+        padding-top: 15px;
+    }
+
+        .admin-footer a {
+            color: #2563eb;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+    @@media (max-width: 576px) {
+        .admin-card
+
+    {
+        padding: 35px 25px;
+    }
+
+    .admin-card h1 {
+        font-size: 28px;
+    }
+
+    }
+</style>
+
+<div class="admin-wrapper">
+    <div class="admin-card">
+        <div class="admin-badge">ADMIN PANEL</div>
+
+        <h1>Welcome to <span>NextHolidays</span></h1>
+
+        <p>
+            The NextHolidays Admin Dashboard provides centralized control to manage
+            holidays, activities, staycations, visas, blogs, bookings, SEO,
+            coupons, users, and overall system configurations.
+        </p>
+
+
+        <div class="admin-footer">
+            Frontend Website:
+            <a href="https://nextholidays.com/" target="_blank">
+                https://nextholidays.com
+            </a>
+        </div>
+    </div>
+</div>

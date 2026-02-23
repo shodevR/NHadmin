@@ -1,0 +1,1217 @@
+﻿﻿@using NHBackendMigration.Constant
+@{
+	ViewBag.Title = "Package Page";
+
+	var PageList = ViewBag.PageList;
+	var selectedpackage = "";
+}
+<style>
+	.autocomplete-suggestions {
+		border: 1px solid #ccc;
+		max-height: 150px;
+		overflow-y: auto;
+		background: white;
+		position: relative;
+		z-index: 1000;
+		padding: 5px;
+	}
+
+	.autocomplete-item {
+		padding: 6px;
+		cursor: pointer;
+	}
+
+		.autocomplete-item:hover {
+			background-color: #f1f1f1;
+		}
+
+	.selected-module {
+		display: inline-block;
+		padding: 6px 10px;
+		background-color: #007bff;
+		color: white;
+		border-radius: 3px;
+		margin: 2px;
+	}
+</style>
+<div class="page-title">
+	<h3 class="breadcrumb-header" id="packageTitle">Create Common Country City Page</h3>
+</div>
+<div id="main-wrapper">
+
+
+	<div class="col-md-2">
+		<label for="Module">Module</label>
+		<select name="Module" class="form-control" id="Module" onchange="onModuleSelect()">
+			<option value="">Select Module</option>
+			@foreach (var type in ViewBag.ModuleEnum)
+			{
+				<option value="@type.Value" selected="@(Model?.Module == (ReviewSectionModule)Enum.Parse(typeof(ReviewSectionModule), type.Value) ? "selected" : null)">
+					@type.Text
+				</option>
+			}
+		</select>
+	</div>
+	<div class="col-md-2" id="countryEnumContainer" style="display:none">
+		<label for="CountryEnum">Country Origin </label>
+		<select name="CountryEnum" class="form-control" id="CountryEnum" onchange="onCountrySelect()">
+			<option value="">Select Origin</option>
+			@foreach (var type in ViewBag.CountryEnum)
+			{
+				<option value="@type.Value" selected="@(Model?.CountryEnum == (CountryOriginEnum)Enum.Parse(typeof(CountryOriginEnum), type.Value) ? "selected" : null)">
+					@type.Text
+				</option>
+			}
+		</select>
+	</div>
+
+	
+
+	<div class="col-md-2">
+		<label for="PageID">Select Pages </label>
+		<select id="PageID" class="form-control" onchange="onPageSelect()">
+			<option value="0">Select Page</option>
+
+		</select>
+	</div>
+	<div class="col-md-2">
+		<label for="PageType">Page Type</label>
+		<select name="Module" class="form-control" id="PageType">
+			<option value="">Select Page Type</option>
+			@foreach (var types in ViewBag.CountryCityPageModuleEnum)
+			{
+				<option value="@types.Value">
+					@types.Text
+				</option>
+			}
+		</select>
+	</div>
+	<div class="col-md-3">
+		<label for="PageName">Page Name</label>
+		<input class="form-control" id="PageName" placeholder="Page Name" autocomplete="off" required />
+		<input type="hidden" id="PageId" value="0" />
+	</div>
+	<div class="col-md-3">
+		<label for="PageSlug">Slug for Page</label>
+		<input class="form-control" id="PageSlug" placeholder="Slug for Page" autocomplete="off" required />
+	</div>
+
+	<div class="col-md-3" >
+		<label for="footerHeading">Footer Heading Status</label>
+		<select name="Module" class="form-control" id="footerHeading">
+			<option value="true">Show</option>
+			<option value="false">Hiden</option>
+		</select>
+	</div>
+
+	<div class="col-md-3" id="statusSection" style="display:none">
+		<label for="PageStatus">Page Status</label>
+		<select name="Module" class="form-control" id="PageStatus">
+			<option value="true">Active</option>
+			<option value="false">Inactive</option>
+		</select>
+	</div>
+
+	<div class="col-md-2" style="margin-top: 25px; display:flex">
+		<button class="btn btn-primary" id="save" onclick="Save()">Create Page+</button>
+		<button type="reset" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 1%;">Reset</button>
+	</div>
+
+
+
+	<div class="col-md-12">
+		<table class="table mt-12" id="dataTable" style="display:none">
+			<thead>
+				<tr>
+					<th>S.NO</th>
+					<th>Title</th>
+					@* <th>Type</th> *@
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>1</td>
+					<td>Banner</td>
+					@* <td>Custom</td> *@
+					<td>
+						<button onclick="openBannerModal(1)" class="btn btn-primary">Add Top Banner</button>
+						<button onclick="openBannerModal(2)" class="btn btn-primary">Add Mid Banner</button>
+					</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>Services</td>
+					@* <td>Holidays</td> *@
+					<td>
+						<button onclick="openPackageModal()" class="btn btn-primary">Add Package</button>
+					</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>Heading</td>
+					@* <td>Holidays&Banner</td> *@
+					<td>
+						<button onclick="openHeadingModal()" class="btn btn-primary">Add Heading</button>
+					</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>Rating</td>
+					@* <td>Holidays</td> *@
+					<td>
+						<button onclick="openRatingModal()" class="btn btn-primary">Add Rating</button>
+					</td>
+				</tr>
+				<tr>
+					<td>5</td>
+					<td>FAQs</td>
+					@* <td>Holidays</td> *@
+					<td>
+						<button onclick="openFAQModal()" class="btn btn-primary">Add FAQs</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+<input id="hiddenId" type="hidden" />
+
+<!--Banner Modal -->
+<div class="modal fade" id="BannerModal" tabindex="-1" role="dialog" data-backdrop="static" aria-labelledby="BannerModalLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="BannerModalLabel"></h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+				<input type="hidden" value="0" id="BannerType" />
+			</div>
+			<div class="modal-body">
+				<form id="BannerForm">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="Title">Title</label>
+							<input type="text" class="form-control" id="Title" placeholder="Enter title">
+						</div>
+						<div class="form-group col-md-6">
+							<div style="display:flex">
+								<label for="imageURL">Image</label>
+								<a id="oldimgurl" href="#" target="_blank" style="display: none; margin-left: 17px; font-weight: 800;">View Old Image</a>
+							</div>
+							<input type="file" class="form-control" id="imageURL">
+							
+
+						</div>
+					
+						<div class="form-group col-md-6">
+							<label for="imageAlt">Image Alt</label>
+							<input type="text" class="form-control" id="imageAlt" placeholder="Enter Image Alt">
+						</div>
+						<div class="form-group col-md-6">
+							<label for="ButtonURL">Button URL</label>
+							<input type="text" class="form-control" id="ButtonURL" placeholder="Enter Button URL">
+						</div>
+						<div class="form-group col-md-6">
+							<label for="ButtonTitle">Button Alt</label>
+							<input type="text" class="form-control" id="ButtonTitle" placeholder="Enter Button Alt">
+						</div>
+						<input type="hidden" id="BannerId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveBanner()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--Rating Modal -->
+<div class="modal fade" id="RatingModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="RatingModalLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="RatingModalLabel">Rating</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="RatingForm">
+					<div class="row">
+						<div class="form-group col-md-6">
+							<label for="TripAdvisorRating">Trip Advisor Rating</label>
+							<input type="text" class="form-control" id="TripAdvisorRating" placeholder="Enter Trip Advisor Rating" min="0.1" max="5" step="0.1" required>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="TrustpilotRating">Trustpilot Rating</label>
+							<input type="text" class="form-control" id="TrustpilotRating" placeholder="Enter Trustpilot Rating" min="0.1" max="5" step="0.1" required>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="GoogleRating">Google Rating</label>
+							<input type="text" class="form-control" id="GoogleRating" placeholder="Enter Google Rating" min="0.1" max="5" step="0.1" required>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="ReviewsRating">Reviews Rating</label>
+							<input type="text" class="form-control" id="ReviewsRating" placeholder="Enter Reviews Rating" min="0.1" max="5" step="0.1" required>
+						</div>
+						<input type="hidden" id="RatingId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveRating()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--Heading Modal -->
+<div class="modal fade" id="HeadingModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="HeadingModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="HeadingModalLabel">Heading</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="HeadingForm">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="HeadingTitle">Title</label>
+							<input type="text" class="form-control" id="HeadingTitle" placeholder="Enter Title">
+						</div>
+						<div class="form-group col-md-12">
+							<label for="Description">Description</label>
+							<textarea class="form-control" required style="height: 200px; width: 99%;" id="Description" name="Description"></textarea>
+						</div>
+						<input type="hidden" id="HeadingId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveHeading()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--Package Modal -->
+<div class="modal fade" id="PackageModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="PackageModalLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="PackageModalLabel">Package</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body" ng-app="myApp" ng-controller="PackageController">
+				<form id="PackageForm">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="PackageTitle">Title</label>
+							<input type="text" class="form-control" id="PackageTitle" placeholder="Enter Title">
+						</div>
+
+						<!-- Search input -->
+						<div class="form-group col-md-12 position-relative">
+							<input type="text" ng-model="moduleSearch" class="form-control" placeholder="Search Module..." ng-keyup="filterModules()">
+
+							<!-- Suggestions -->
+							<div class="autocomplete-suggestions" ng-show="filteredModules.length > 0">
+								<div class="autocomplete-suggestion"
+									 ng-repeat="module in filteredModules"
+									 ng-click="selectModule(module)">
+									{{ getModuleName(module) }}
+								</div>
+							</div>
+						</div>
+
+						<!-- Selected modules -->
+						<div id="selectedModulesContainer" class="mt-2 form-group col-md-12">
+							<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedModules">
+								{{ module.name }}
+								<span style="cursor:pointer;" ng-click="removeModule(module.id)">&times;</span>
+							</div>
+						</div>
+						<input type="hidden" id="PackageId" />
+					</div>
+				</form>
+			</div>
+
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SavePackage()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--FAQ Modal -->
+<div class="modal fade" id="FAQModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="FAQModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="FAQModalLabel">FAQs</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div id="faq-container" class="row">
+					<!-- Description items will be dynamically inserted here -->
+				</div>
+				<br />
+				<div class="col-md-3">
+					<button type="button" class="btn btn-primary" onclick="addEmptyFaqField()">Add FAQ</button>
+					@* <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveFaqs()">Save</button> *@
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveFaqs()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+	var selectedpackage = "";
+		angular.module('myApp', []).controller('PackageController', function($scope, $http) {
+		$scope.moduleSearch = '';
+
+		$scope.loadModulesByModule = function (moduleId,CountryEnum) {
+			if (!moduleId) {
+				console.warn("Module ID is not provided.");
+				return;
+			}
+
+		$http.get('/common/GetSelectedModulesForPackage?module=' + moduleId+'&CountryEnum=' + CountryEnum)
+		.then(function(response) {
+			//debugger
+			// $scope.modules = response.data;
+			  if (response.data.status === "success" && response.data.data) {
+							$scope.modules = response.data.data;
+						}
+		}, function(error) {
+			console.error('Error loading modules:', error);
+		});
+		$scope.filteredModules = [];
+		$scope.selectedModules = [];
+
+		$scope.filterModules = function () {
+			const search = $scope.moduleSearch.toLowerCase();
+			$scope.filteredModules = $scope.modules.filter(module =>
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedModules.find(m => m.id === module.id) // avoid duplicates
+			);
+		};
+
+		$scope.selectModule = function (module) {
+			if (!$scope.selectedModules.find(m => m.id === module.id)) {
+				$scope.selectedModules.push(module);
+				// selectedpackage+=module.id+",";
+				let idWithComma = module.id + ",";
+				if (!selectedpackage.includes(idWithComma)) {
+					selectedpackage += idWithComma;
+				}
+			}
+			$scope.moduleSearch = '';
+			$scope.filteredModules = [];
+		};
+
+		$scope.removeModule = function (id) {
+			$scope.selectedModules = $scope.selectedModules.filter(m => m.id !== id);
+				 selectedpackage = selectedpackage.replace(id + ",", "");
+		};
+
+		$scope.getModuleName = function (module) {
+			return module.name;
+		};
+		};
+
+
+	});
+	 var questionCount = 0;
+
+	 $(document).ready(function () {
+
+		$('#Description').summernote({
+				placeholder: 'Add Description here...',
+				tabsize: 2,
+				height: 200
+			});
+
+	 });
+
+
+	function resetForm() {
+		  $("#PageName").val("");
+			$("#PageSlug").val("");
+			$("#PageStatus").val("true");
+			$("#footerHeading").val("true");
+			$("#CountryEnum").val("");
+			$("#Module").val("");
+			$("#save").text("Create Page+");
+	}
+
+	function onPageSelect() 
+	{
+		var selectedValue = document.getElementById("PageID").value;
+		if (selectedValue !== "0") {
+			$.ajax({
+			url: "/common/GetCountryCityPageById",
+			type: "GET",
+			data: { id: selectedValue },
+			dataType: "json",
+			success: function (data) 
+			{
+				// console.log(data);
+				if (data != null) {
+					document.getElementById("PageName").value = data.data.name || '';
+					document.getElementById("PageSlug").value = data.data.slug || '';
+					document.getElementById("PageStatus").value = data.data.statusFlag ? "true" : "false";
+					document.getElementById("footerHeading").value = data.data.footerHeading ? "true" : "false";
+
+
+					const statusSection = document.getElementById("statusSection");
+					statusSection.style.display = 'block';
+
+					document.getElementById("CountryEnum").value = data.data.countryEnum || "";
+					$('#PageType').val(data.data.pageType);
+				} else {
+					resetForm();
+				}
+			},
+			error: function (error) {
+				console.log("Error fetching Banner data:", error);
+				resetForm();
+			}
+		});
+
+		document.getElementById("save").innerText = "Edit Page";
+		// $("#dataTable").css("display", "block");
+
+		// 🔄 Reset AngularJS model state
+		// resetAngularModel();
+		// $("#inputField").css("display", "none");
+		$("#dataTable").css("display", "block");
+
+		}
+		else 
+		{
+			// $("#inputField").css("display", "block");
+			$("#dataTable").css("display", "none");
+			resetForm();
+		}
+	}
+
+	function onModuleSelect() {
+		//debugger
+		var selectedCountryEnum = document.getElementById("CountryEnum").value;
+		var selectedModuleValue = document.getElementById("Module").value;
+		var pageType = document.getElementById("PageType").value;
+		if(selectedCountryEnum=='')
+		{
+			selectedCountryEnum='0';
+		}
+		if(pageType=="")
+		{
+			pageType='0';
+		}
+		var scope = angular.element(document.querySelector('[ng-controller="PackageController"]')).scope();
+		// Pass it to AngularJS scope
+		// var scope = angular.element(document.getElementById("PackageModal")).scope();
+			scope.loadModulesByModule(parseInt(selectedModuleValue),parseInt(selectedCountryEnum));
+
+		if (selectedModuleValue !== "0") {
+			$.ajax({
+				url: "/common/GetPageByCountryId",
+				type: "GET",
+				data: { id: selectedModuleValue, CountryEnum: selectedCountryEnum },
+				dataType: "json",
+				success: function (response) {
+					if (response != null && response.data != null) {
+						 var pageDropdown = $("#PageID");
+						pageDropdown.empty(); // Clear existing options
+						pageDropdown.append($("<option></option>").val("0").text("Select Page"));
+
+						$.each(response.data, function (index, item) {
+							pageDropdown.append(
+								$("<option></option>")
+									.val(item.id)
+									.text(item.name)
+							);
+						});
+						//debugger
+						
+						const countryContainer = document.getElementById("countryEnumContainer");
+						const statusSection = document.getElementById("statusSection");
+
+						// Define which module values should show CountryEnum
+						const showForModules = [@((int)ReviewSectionModule.Holiday)];
+
+						if (showForModules.includes(parseInt(selectedModuleValue))) 
+						{
+							countryContainer.style.display = 'block';
+							statusSection.style.display = 'block';
+						} 
+						else
+						{
+							countryContainer.style.display = 'none';
+							statusSection.style.display = 'none';
+						}
+					} else {
+						//resetForm();
+					}
+				},
+				error: function (error) {
+					console.log("Error fetching Banner data:", error);
+					resetForm();
+				}
+			});
+
+		}
+		else {
+		}
+	}
+
+	function onCountrySelect() {
+		//debugger
+		var selectedCountryEnum = document.getElementById("CountryEnum").value;
+		var selectedModuleValue = document.getElementById("Module").value;
+		if(selectedCountryEnum=='')
+		{
+			selectedCountryEnum='0';
+		}
+		var scope = angular.element(document.querySelector('[ng-controller="PackageController"]')).scope();
+		// Pass it to AngularJS scope
+		// var scope = angular.element(document.getElementById("PackageModal")).scope();
+			scope.loadModulesByModule(parseInt(selectedModuleValue),parseInt(selectedCountryEnum));
+
+		if (selectedModuleValue !== "0") {
+			$.ajax({
+				url: "/common/GetPageByCountryId",
+				type: "GET",
+				data: { id: selectedModuleValue, CountryEnum: selectedCountryEnum },
+				dataType: "json",
+				success: function (response) {
+					// console.log(response);
+					if (response != null && response.data != null) {
+						 var pageDropdown = $("#PageID");
+						pageDropdown.empty(); // Clear existing options
+						pageDropdown.append($("<option></option>").val("0").text("Select Page"));
+
+						$.each(response.data, function (index, item) {
+							pageDropdown.append(
+								$("<option></option>")
+									.val(item.id)
+									.text(item.name)
+							);
+						});
+						//debugger
+						const countryContainer = document.getElementById("countryEnumContainer");
+						
+						// Define which module values should show CountryEnum
+						const showForModules = [@((int)ReviewSectionModule.Holiday)];
+
+						if (showForModules.includes(parseInt(selectedModuleValue))) {
+							countryContainer.style.display = 'block';
+						} else {
+							countryContainer.style.display = 'none';
+						}
+					} else {
+						//resetForm();
+					}
+				},
+				error: function (error) {
+					console.log("Error fetching Banner data:", error);
+					resetForm();
+				}
+			});
+
+		}
+		else {
+		}
+	}
+
+	function Save() {
+		// debugger
+		var PageName = ($("#PageName").val() || "").trim();
+		var PageSlug = ($("#PageSlug").val() ||"");
+		var pageStatus = $("#PageStatus").val() === "true";
+		var footerHeading = $("#footerHeading").val() === "true";
+
+		var Module = document.getElementById("Module").value;
+		if (Module == "0"|| Module == "") {
+			alert('Select Module');
+			return;
+		}
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if ((CountryEnum == "0" || CountryEnum == "") && Module == "1") {
+			alert('Select Origin');
+			return;
+		}
+		if (PageName == '')
+		{
+			alert('page name can not empty!...');
+			return;
+		}
+		if (PageSlug == '') {
+			alert('slug can not empty!...');
+			return;
+		}
+
+		var pageType = document.getElementById("PageType").value;
+		if (pageType == "0" || pageType == "")
+		{
+			alert('Select Page Type');
+			return;
+		}
+
+		var selectedValue = document.getElementById("PageID").value;
+
+		$.ajax({
+			url: "/common/SavePage",
+			type: "POST",
+			data: { Name: PageName, Slug: PageSlug, CountryEnum: CountryEnum, Id: selectedValue,Module: Module,PageType: pageType, StatusFlag: pageStatus,FooterHeading: footerHeading },
+			success: function (response) 
+			{
+				if (response.status === "success")
+				{
+					alert(response.message);
+					resetForm();
+					window.location.reload();
+				}
+				else
+				{
+					alert(response.message);
+				}
+			}
+		});
+	}
+
+	function openBannerModal(modelid) 
+	{
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") 
+		{
+			alert('Select/Create Page.');
+			return;
+		}
+		document.getElementById("BannerType").value = modelid;
+		document.getElementById("oldimgurl").style.display = "none";
+		document.getElementById("oldimgurl").href ="";
+
+		$.ajax({
+			url: "/common/GetCountryCityPageBanner",
+			type: "GET",
+			data: { PageId: PageId ,bannertype: modelid},
+			dataType: "json",
+			success: function (data) 
+			{
+				//debugger;
+				if(data!=null)
+				{
+					document.getElementById("BannerId").value = data.id;
+					document.getElementById("Title").value = data.title;
+					document.getElementById("imageAlt").value = data.imageAlt;
+					document.getElementById("ButtonURL").value = data.buttonURL;
+					document.getElementById("ButtonTitle").value = data.buttonTitle;
+					if(data.imageURL!='')
+					{
+						document.getElementById("oldimgurl").style.display = "";
+						document.getElementById("oldimgurl").href ="https://blueberry.azureedge.net/"+ data.imageURL;
+					}
+					
+					
+					
+				}
+				else
+				{
+					$('#BannerId').val('');
+					$("#BannerForm")[0].reset();
+				}
+			},
+			error: function (error) {
+				console.log("Error fetching Heading data:", error);
+			}
+		});
+		if(modelid==1)
+			document.getElementById("BannerModalLabel").innerText = "Top Banner";
+		else if(modelid==2)
+			document.getElementById("BannerModalLabel").innerText = "Mid Banner";
+		$('#BannerModal').modal('show');
+	}
+
+	function openRatingModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$.ajax({
+			url: "/common/GetCountryCityPageRating",
+			type: "GET",
+			data: { PageId: PageId },
+			dataType: "json",
+			success: function (data) {
+				if(data!=null){
+				document.getElementById("RatingId").value = data.id;
+				document.getElementById("TripAdvisorRating").value = data.tripAdvisorRating;
+				document.getElementById("TrustpilotRating").value = data.trustpilotRating;
+				document.getElementById("GoogleRating").value = data.googleRating;
+				document.getElementById("ReviewsRating").value = data.reviewsRating;
+				}
+				else
+				{
+					// $('#Description').summernote('code', '');
+					$('#RatingId').val('');
+					$("#RatingForm")[0].reset();
+				}
+				$('#RatingModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Heading data:", error);
+			}
+		});
+
+	}
+
+	function openFAQModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+
+		$('#FAQModal').modal('show');
+		test();
+	}
+	function openHeadingModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$.ajax({
+			url: "/common/GetCountryCityPageHeading",
+			type: "GET",
+			data: { PageId: PageId },
+			dataType: "json",
+			success: function (data) {
+				if(data!=null){
+				document.getElementById("HeadingId").value = data.id;
+				$('#Description').summernote('code', data.description);
+				document.getElementById("HeadingTitle").value = data.title;
+				}
+				else
+				{
+					$('#Description').summernote('code', '');
+					$('#HeadingId').val('');
+					$("#HeadingForm")[0].reset();
+				}
+				$('#HeadingModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Heading data:", error);
+			}
+		});
+
+	}
+	function openPackageModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+
+
+		$.ajax({
+			url: "/common/GetCountryCityPagePackage",
+			type: "GET",
+			data: { PageId: PageId },
+			dataType: "json",
+			success: function (data) {
+				//debugger
+				// ✅ Get AngularJS scope from the controller element
+				var scope = angular.element(document.querySelector('[ng-controller="PackageController"]')).scope();
+				if(data!=null && data!==undefined){
+					document.getElementById("PackageId").value = data.id;
+					selectedpackage = (data.data || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedpackage.split(',');
+						scope.selectedModules = []; // Clear previous selection
+
+						selectedModuleIds.forEach(function (moduleId) {
+							const module = scope.modules.find(m => m.id == moduleId);
+							if (module) {
+								scope.selectModule(module);
+							}
+						});
+
+						document.getElementById("PackageTitle").value = data.title;
+					});
+				}
+				else
+				{
+					selectedpackage = "";
+					$('#PackageId').val('');
+					$("#PackageForm")[0].reset();
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedpackage.split(',');
+						scope.selectedModules = []; // Clear previous selection
+					});
+				}
+				$('#PackageModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Heading data:", error);
+			}
+		});
+	}
+	function SaveBanner() {
+		//debugger
+		var PageId = document.getElementById("PageID").value;
+		var BannerId = ($("#BannerId").val() || "").trim();
+		var Title = ($("#Title").val() || "").trim();
+		var imageFile = $("#imageURL")[0].files[0];
+		var imageAlt = ($("#imageAlt").val() ||"");
+		var ButtonURL = ($("#ButtonURL").val() ||"");
+		var ButtonTitle = ($("#ButtonTitle").val() ||"");
+		var oldimgurl = $("#oldimgurl").attr("href");
+
+		var bannerType = document.getElementById("BannerType").value;
+
+		if (PageId == '') {
+			alert('Select Page.');
+			return;
+		}
+		if(bannerType=='0' || bannerType==undefined)
+		{
+			alert('Something went wrong. Please try again or refresh the page.');
+			return;
+		}
+		if (Title == '' || imageAlt == '' || ButtonURL == '' || ButtonTitle == '') {
+			alert('All fields are required.');
+			return;
+		}
+		if(oldimgurl == undefined || oldimgurl == '')
+		{
+			if (imageFile == undefined) {
+				alert('Choose Image file.');
+				return;
+			}
+		}
+		var formData = new FormData();
+		formData.append("Id", BannerId);
+		formData.append("PageId", PageId);
+		formData.append("BannerType", bannerType);
+		formData.append("Title", Title);
+		formData.append("Image", imageFile);
+		formData.append("imageAlt", imageAlt);
+		formData.append("ButtonURL", ButtonURL);
+		formData.append("ButtonTitle", ButtonTitle);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/CountryCityDynamicPageBannerImages",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success")
+				{
+					alert(response.message);
+					$("#BannerForm")[0].reset();
+					$("#BannerModal").modal("hide");
+					window.location.reload();
+				} 
+				else 
+				{
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveRating() {
+
+		var PageId = document.getElementById("PageID").value;
+		var RatingId = ($("#RatingId").val() || "").trim();
+		var TripAdvisorRating = ($("#TripAdvisorRating").val() || "").trim();
+		var TrustpilotRating = ($("#TrustpilotRating").val() ||"");
+		var GoogleRating = ($("#GoogleRating").val() ||"");
+		var ReviewsRating = ($("#ReviewsRating").val() ||"");
+
+		if (TripAdvisorRating == '' || TrustpilotRating == '' || GoogleRating == '' || ReviewsRating == '') {
+			alert('All fields are required.');
+			return;
+		}
+		if (!isValidRating(TripAdvisorRating) ||
+		!isValidRating(TrustpilotRating) ||
+		!isValidRating(GoogleRating) ||
+		!isValidRating(ReviewsRating))
+		{
+			alert("All ratings must be numbers between 0.1 and 5.");
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", RatingId);
+		formData.append("PageId", PageId);
+		formData.append("TripAdvisorRating", TripAdvisorRating);
+		formData.append("TrustpilotRating", TrustpilotRating);
+		formData.append("GoogleRating", GoogleRating);
+		formData.append("ReviewsRating", ReviewsRating);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/CountryCityDynamicPageRaating",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#RatingForm")[0].reset();
+					$("#RatingModal").modal("hide");
+					window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveHeading() {
+
+		var PageId = document.getElementById("PageID").value;
+		var HeadingTitle = ($("#HeadingTitle").val() || "").trim();
+		var Description = ($("#Description").val() ||"");
+		var headingId =document.getElementById("HeadingId").value;
+		if (HeadingTitle == '' || Description == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", headingId);
+		formData.append("PageId", PageId);
+		formData.append("Title", HeadingTitle);
+		formData.append("Description", Description);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/CountryCityDynamicPageHeading",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#HeadingForm")[0].reset();
+					$("#HeadingModal").modal("hide");
+					window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SavePackage() {
+		//debugger
+		var PageId = document.getElementById("PageID").value;
+		var PackageTitle = ($("#PackageTitle").val() || "").trim();
+		var Data = selectedpackage;
+		var PackageId =document.getElementById("PackageId").value;
+
+		if (PackageTitle == '' || Data == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", PackageId);
+		formData.append("PageId", PageId);
+		formData.append("Title", PackageTitle);
+		formData.append("Data", Data);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/CountryCityDynamicPagePackage",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#PackageForm")[0].reset();
+					$("#PackageModal").modal("hide");
+					window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+
+	function isValidRating(value) {
+		const num = parseFloat(value);
+		return !isNaN(num) && num >= 0.1 && num <= 5;
+	}
+
+			function test(){
+		var data = [];
+		var faqCount = 1;
+
+		var selectedValue = document.getElementById("PageID").value;
+		GetFaqList(selectedValue);
+
+
+		function GetFaqList(selectedValue) {
+			$.ajax({
+				url: '/common/GetPageFAQs?PageId=' + selectedValue,
+				type: 'GET',
+				dataType: 'json',
+				success: function (response) {
+					data = response;
+					// console.log(data);
+					generateFaqField(data);
+				},
+				error: function (xhr, status, error) {
+					console.error(error);
+				}
+			});
+		}
+
+		window.addEmptyFaqField = function () {
+			var newDiv = $('<div>', {
+				class: "col-md-12",
+				id: "faq_" + faqCount
+			});
+
+			newDiv.html(`
+				<input type="hidden" name="Id" value="0" id="Id_${faqCount}" />
+				<label>
+					<input type="text" class="form-control" id="Question_${faqCount}" name="Question" placeholder="Question" autocomplete="off" />
+				</label> &nbsp;
+				<button class="btn btn-danger remove-faq" data-id="${faqCount}">Remove-</button>
+				<textarea class="summernote" style="height: 200px; width: 99%;" autocomplete="off" name="Answor" id="Answor_${faqCount}"></textarea>
+			`);
+
+			$('#faq-container').append(newDiv);
+			initializeSummernote(`#Answor_${faqCount}`);
+
+			faqCount++;
+		};
+
+		function generateFaqField(data) {
+			$('#faq-container').empty();
+
+			if (data.length === 0) {
+				addEmptyFaqField();
+			} else {
+				faqCount = 1;
+				$.each(data, function (index, item) {
+					var newDiv = $('<div>', {
+						class: "col-md-12",
+						id: "faq_" + faqCount
+					});
+
+					newDiv.html(`
+						<input type="hidden" name="Id" value="${item.id}" id="Id_${faqCount}" />
+						<label for="Question_${faqCount}">
+							<input type="text" class="form-control" id="Question_${faqCount}" name="Question" value="${item.question}" autocomplete="off" />
+						</label> &nbsp;
+						<button class="btn btn-danger remove-faq" data-id="${faqCount}">Remove-</button>
+						<textarea class="summernote" style="height: 200px; width: 99%;" name="Answor" autocomplete="off" id="Answor_${faqCount}">${item.answer}</textarea>
+					`);
+
+					$('#faq-container').append(newDiv);
+					initializeSummernote(`#Answor_${faqCount}`);
+
+					faqCount++;
+				});
+			}
+		}
+
+		function initializeSummernote(selector) {
+			$(selector).summernote({
+				height: 200,
+				tabsize: 2,
+				 dialogsInBody: true
+			});
+		}
+
+		$(document).on('hidden.bs.modal', '.modal', function (e) {
+			if($('.modal:visible').length) {
+				$('body').addClass('modal-open');
+			}
+		});
+
+
+		$(document).on('click', '.remove-faq', function () {
+			var id = $(this).data('id');
+			$("#faq_" + id).remove();
+		});
+
+		window.SaveFaqs = function ()
+		{
+			var pageid = document.getElementById("PageID").value;
+			var faqEnt1 = [];
+			for (var i = 1; i < faqCount; i++) {
+				// debugger
+				var element = $("#faq_" + i);
+				if (element.length) {
+					var id = parseInt($("#Id_" + i).val()) || 0;
+					var question = $("#Question_" + i).val().trim(); // Trim to remove spaces
+					var answor = $("#Answor_" + i).val().trim(); // Trim to remove spaces
+
+					if (question !== '')
+					{
+						 faqEnt1.push({
+							Id: id,
+							PageId: pageid,
+							Question: question,
+							Answer: answor,
+							StatusFlag: true
+						});
+					}
+				}
+			}
+			let faqs = faqEnt1;
+			$.ajax({
+				 type: "POST",
+				 url: "/common/SaveFAQs",
+				 data: JSON.stringify(faqs), // Serialize to JSON string
+				 contentType: "application/json", // Tell the server it's JSON
+				 dataType: "json",
+				 //data: faqs,
+				success: function (response) {
+				  alert(response.message);
+					 if (response.status === "success") {
+					  GetFaqList(pageid);
+					 }
+				},
+				 error: function (xhr, textStatus, errorThrown) {
+				 console.log("Error occurred while saving data.");
+				 console.log("Status:", textStatus);
+				 console.log("Error:", errorThrown);
+				 console.log("Response Text:", xhr.responseText);
+				}
+			});
+		};
+	};
+	//FAQ Region End
+</script>
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		onModuleSelect(); // check visibility at startup
+	});
+</script>

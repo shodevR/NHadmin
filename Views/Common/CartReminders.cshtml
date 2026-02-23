@@ -1,0 +1,33 @@
+﻿@using NHBackendMigration.ViewModel
+@model IEnumerable<CartReminderVM>
+@{
+	int i = 1;
+}
+<h2>Cart Reminder List</h2>
+
+<div class="table-responsive">
+	<table class="table">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>UserId</th>
+				<th>CartId</th>
+				<th>Name</th>
+				<th>Email</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var item in Model)
+			{
+				<tr>
+					<td>@i</td>
+					<td>@item.UserId</td>
+					<td>@item.CartId</td>
+					<td>@item.FirstName @item.LastName</td>
+					<td>@item.EmailId</td>
+				</tr>
+				i++;
+			}
+		</tbody>
+	</table>
+</div>

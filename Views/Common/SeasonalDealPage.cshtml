@@ -1,0 +1,1140 @@
+﻿@using NHBackendMigration.Constant
+@{
+	ViewBag.Title = "Seasonal Deal Page";
+
+	var PageList = ViewBag.PageList;
+	var selectedpackage = "";
+}
+<style>
+	.autocomplete-suggestions {
+		border: 1px solid #ccc;
+		max-height: 150px;
+		overflow-y: auto;
+		background: white;
+		position: relative;
+		z-index: 1000;
+		padding: 5px;
+	}
+
+	.autocomplete-item {
+		padding: 6px;
+		cursor: pointer;
+	}
+
+		.autocomplete-item:hover {
+			background-color: #f1f1f1;
+		}
+
+	.selected-module {
+		display: inline-block;
+		padding: 6px 10px;
+		background-color: #007bff;
+		color: white;
+		border-radius: 3px;
+	}
+</style>
+<div id="main-wrapper">
+	<div class="col-md-3">
+		<label>Pages </label>
+		<select id="PageID" class="form-control" onchange="onPageSelect()">
+			<option value="0">Select Page</option>
+			@foreach (var pages in ViewBag.PageList)
+			{
+				<option value="@pages.Id">@pages.Title </option>
+			}
+		</select>
+	</div>
+	<div class="col-md-9" id="inputField">
+		<div class="form-group col-md-4">
+			<label for="CountryEnum">Country Origin </label>
+			<select name="CountryEnum" class="form-control" id="CountryEnum">
+				<option value="">Select Origin</option>
+				@foreach (var type in ViewBag.CountryEnum)
+				{
+					<option value="@type.Value" selected="@(Model?.CountryEnum == (CountryOriginEnum)Enum.Parse(typeof(CountryOriginEnum), type.Value) ? "selected" : null)">
+						@type.Text
+					</option>
+				}
+			</select>
+		</div>
+		<div class="form-group col-md-4">
+			<label for="PackageTypeName">Title</label>
+			<input class="form-control" id="PageTitle" placeholder="Title" autocomplete="off" required />
+			<input type="hidden" id="PageId" value="0" />
+		</div>
+		<div class="form-group col-md-4">
+			<label for="PackageTypeName">Slug for Page</label>
+			<input class="form-control" id="PageSlug" placeholder="Slug for Page" autocomplete="off" required />
+		</div>
+		<div class="form-group col-md-4">
+			<label class="control-label">Module</label>
+			<select name="Module" class="form-control" id="Module">
+				<option value="">Select Type</option>
+				@foreach (var type in ViewBag.Module)
+				{
+					<option value="@type.Value">@type.Text</option>
+				}
+			</select>
+		</div>
+
+		<div class="form-group col-md-4">
+			<label for="PageThumbnail">Thumbnail(Logo)</label>
+			<input type="file" class="form-control" id="PageThumbnal">
+		</div>
+		<div class="form-group col-md-4" id="pageThumbnailLinkWrapper">
+			<label for="oldPageThumbnal">Thumbnail(Logo) Image</label>
+			<br />
+			<a href="#" id="oldPageThumbnal" class="form-group" target="_blank">
+				see images
+			</a>
+		</div>
+		<div class="form-group col-md-4">
+			<label for="PageThumbnailAlt">Thumbnail Image Alt</label>
+			<input type="text" class="form-control" id="PageThumbnailAlt" placeholder="Enter Thumbnail Image Alt">
+		</div>
+
+		<div class="form-group col-md-4">
+			<label for="AppPageThumbnal">App Thumbnail(Logo)</label>
+			<input type="file" class="form-control" id="AppPageThumbnal">
+		</div>
+		<div class="form-group col-md-4" id="appThumbnailLinkWrapper">
+			<label for="oldAppPageThumbnal">App Thumbnail(Logo)</label>
+			<br />
+			<a href="#" id="oldAppPageThumbnal" class="form-group" target="_blank">
+				see images
+			</a>
+		</div>
+		<div class="form-group col-md-4">
+			<label for="AppPageThumbnailAlt">App Thumbnail Image Alt</label>
+			<input type="text" class="form-control" id="AppPageThumbnailAlt" placeholder="Enter App Thumbnail Image Alt">
+		</div>
+		<div class="form-group col-md-3">
+			<div class="form-check">
+				<input type="checkbox" class="form-check-input" id="IsCommingSoon">
+				<label class="form-check-label" for="IsCommingSoon">Comming Soon</label>
+			</div>
+		</div>
+		<div class="form-group col-md-3">
+			<div class="form-check">
+				<input type="checkbox" class="form-check-input" id="IsExpire">
+				<label class="form-check-label" for="IsExpire">Expired</label>
+			</div>
+		</div>
+		<div class="col-md-12" style="margin-top: 4px;">
+			<br />
+			<button class="btn btn-primary" id="save" onclick="Save()">Create Page+</button>
+			<button type="reset" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 1%;">Reset</button>
+		</div>
+	</div>
+	<div class="col-md-12">
+		<table class="table mt-12" id="dataTable" style="display:none">
+			<thead>
+				<tr>
+					<th>S.NO</th>
+					<th>Title</th>
+					@* <th>Type</th> *@
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>1</td>
+					<td>Banner</td>
+					@* <td>Custom</td> *@
+					<td>
+						<button onclick="openBannerModal()" class="btn btn-primary">Add Banner</button>
+					</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>Data</td>
+					@* <td>Holidays</td> *@
+					<td>
+						<button onclick="openPackageModal()" class="btn btn-primary">Add Data</button>
+					</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>Heading</td>
+					@* <td>Holidays&Banner</td> *@
+					<td>
+						<button onclick="openHeadingModal()" class="btn btn-primary">Add Heading</button>
+					</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>FAQs</td>
+					@* <td>Holidays</td> *@
+					<td>
+						<button onclick="openFAQModal()" class="btn btn-primary">Add FAQ</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+<input id="hiddenId" type="hidden" />
+
+<!--Banner Modal -->
+<div class="modal fade" id="BannerModal" tabindex="-1" role="dialog" aria-labelledby="BannerModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="BannerModalLabel">Banner Image</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="BannerForm">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="Title">Title</label>
+							<input type="text" class="form-control" id="Title" placeholder="Enter Title">
+						</div>
+						<div class="form-group col-md-6">
+							<label for="BackgroundImage">Background Image</label>
+							<input type="file" class="form-control" id="BackgroundImage">
+						</div>
+						<div class="form-group col-md-6">
+							<label for="oldBackgroundImage">Image</label>
+							<br />
+							<a href="#" id="oldBackgroundImage" class="form-group" target="_blank">
+								see images
+							</a>
+						</div>
+						<div class="form-group col-md-6">
+							<label for="BackgroundImageAlt">Background Image Alt</label>
+							<input type="text" class="form-control" id="BackgroundImageAlt" placeholder="Enter Background Image Alt">
+						</div>
+
+						<div class="form-group col-md-6">
+							<label for="Subtitle">Sub Title</label>
+							<input type="text" class="form-control" id="Subtitle" placeholder="Enter Sub Title">
+						</div>
+						<div class="form-group col-md-6">
+							<label for="SubtitleRemark">Sub Title Remark</label>
+							<input type="text" class="form-control" id="SubtitleRemark" placeholder="Enter Sub Title Remark">
+						</div>
+
+						<input type="hidden" id="BannerId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveBanner()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!--FAQ Modal -->
+<div class="modal fade" id="FAQModal" tabindex="-1" role="dialog" aria-labelledby="FAQModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="FAQModalLabel">FAQs</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div id="faq-container" class="row">
+					<!-- Description items will be dynamically inserted here -->
+				</div>
+				<br />
+				<div class="col-md-3">
+					<button type="button" class="btn btn-primary" onclick="addEmptyFaqField()">Add FAQ</button>
+					@* <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveFaqs()">Save</button> *@
+				</div>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveFaqs()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--Heading Modal -->
+<div class="modal fade" id="HeadingModal" tabindex="-1" role="dialog" aria-labelledby="HeadingModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="HeadingModalLabel">Heading</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="HeadingForm">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="HeadingTitle">Title</label>
+							<input type="text" class="form-control" id="HeadingTitle" placeholder="Enter Title">
+						</div>
+						<div class="form-group col-md-12">
+							<label for="Description">Description</label>
+							<textarea class="form-control" required style="height: 200px; width: 99%;" id="Description" name="Description"></textarea>
+						</div>
+						<input type="hidden" id="HeadingId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveHeading()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+<!--Package Modal -->
+<div class="modal fade" id="PackageModal" tabindex="-1" role="dialog" aria-labelledby="PackageModalLabel" aria-hidden="true">
+	<div class="modal-dialog" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="PackageModalLabel">Package</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body" ng-app="myApp" ng-controller="CommonController">
+				<form id="PackageForm">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<select id="selectedModuleType"
+									class="form-control"
+									ng-model="selectedModuleType"
+									ng-change="loadModules()">
+								<option value="">Select Module</option>
+								<option value="Holiday">Holiday</option>
+								<option value="Activity">Activity</option>
+								<option value="Staycation">Staycation</option>
+								<option value="Visa">Visa</option>
+							</select>
+						</div>
+						<div class="form-group col-md-12">
+							<label for="Title">Title</label>
+							<input type="text" class="form-control" id="PackageTitle" placeholder="Enter Title">
+						</div>
+
+						<!-- Search input -->
+						<div class="form-group col-md-12 position-relative">
+							<input type="text" ng-model="moduleSearch" class="form-control" placeholder="Search Module..." ng-keyup="filterModules()">
+
+							@* <!-- Suggestions -->
+							<div class="autocomplete-suggestions" ng-show="filteredModules.length > 0">
+								<div class="autocomplete-suggestion"
+									 ng-repeat="module in filteredModules"
+									 ng-click="selectModule(module)">
+									{{ getModuleName(module) }}
+								</div>
+							</div> *@
+							<!-- Suggestions -->
+							<div class="autocomplete-suggestions" ng-show="filteredModules.length > 0">
+								<div class="autocomplete-item"
+									 ng-repeat="module in filteredModules"
+									 ng-click="selectModule(module)">
+									{{ getModuleName(module) }}
+								</div>
+							</div>
+						</div>
+
+						@* <!-- Selected modules -->
+						<div id="selectedModulesContainer" class="mt-2 form-group col-md-12">
+							<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedModules">
+								{{ module.name }}
+								<span style="cursor:pointer;" ng-click="removeModule(module.id)">&times;</span>
+							</div>
+						</div> *@
+						<!-- Selected Modules -->
+						<div id="selectedModulesContainer" class="mt-2 form-group col-md-12">
+							<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedModules">
+								{{ module.name }}
+								<span style="cursor:pointer;" ng-click="removeModule(module.id)">&times;</span>
+							</div>
+						</div>
+						<input type="hidden" id="PackageId" />
+					</div>
+				</form>
+			</div>
+
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SavePackage()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+<link href="~/Content/summernote.min.css" rel="stylesheet" />
+<script src="~/Scripts/summernote.min.js"></script>
+<script>
+	function test(){
+		var data = [];
+		var faqCount = 1;
+
+		var selectedValue = document.getElementById("PageID").value;
+		GetFaqList(selectedValue);
+
+
+		function GetFaqList(selectedValue) {
+			$.ajax({
+				url: '/Common/GetSeasonalDealPageFAQByPageId?PageId=' + selectedValue,
+				type: 'GET',
+				dataType: 'json',
+				success: function (response) {
+					data = response;
+					console.log(data);
+					generateFaqField(data);
+				},
+				error: function (xhr, status, error) {
+					console.error(error);
+				}
+			});
+		}
+
+		window.addEmptyFaqField = function () {
+			var newDiv = $('<div>', {
+				class: "col-md-12",
+				id: "faq_" + faqCount
+			});
+
+			newDiv.html(`
+				<input type="hidden" name="Id" value="0" id="Id_${faqCount}" />
+				<label>
+					<input type="text" class="form-control" id="Question_${faqCount}" name="Question" placeholder="Question" autocomplete="off" />
+				</label> &nbsp;
+				<button class="btn btn-danger remove-faq" data-id="${faqCount}">Remove-</button>
+				<textarea class="summernote" style="height: 200px; width: 99%;" autocomplete="off" name="Answor" id="Answor_${faqCount}"></textarea>
+			`);
+
+			$('#faq-container').append(newDiv);
+			initializeSummernote(`#Answor_${faqCount}`);
+
+			faqCount++;
+		};
+
+		function generateFaqField(data) {
+			$('#faq-container').empty();
+
+			if (data.length === 0) {
+				addEmptyFaqField();
+			} else {
+				faqCount = 1;
+				$.each(data, function (index, item) {
+					var newDiv = $('<div>', {
+						class: "col-md-12",
+						id: "faq_" + faqCount
+					});
+
+					newDiv.html(`
+						<input type="hidden" name="Id" value="${item.id}" id="Id_${faqCount}" />
+						<label>
+							<input type="text" class="form-control" id="Question_${faqCount}" name="Question" value="${item.question}" autocomplete="off" />
+						</label> &nbsp;
+						<button class="btn btn-danger remove-faq" data-id="${faqCount}">Remove-</button>
+						<textarea class="summernote" style="height: 200px; width: 99%;" name="Answor" autocomplete="off" id="Answor_${faqCount}">${item.answor}</textarea>
+					`);
+
+					$('#faq-container').append(newDiv);
+					initializeSummernote(`#Answor_${faqCount}`);
+
+					faqCount++;
+				});
+			}
+		}
+
+		function initializeSummernote(selector) {
+			$(selector).summernote({
+				height: 200,
+				tabsize: 2
+			});
+		}
+
+		$(document).on('click', '.remove-faq', function () {
+			var id = $(this).data('id');
+			$("#faq_" + id).remove();
+		});
+
+		window.SaveFaqs = function ()
+		{
+			var pageid = document.getElementById("PageID").value;
+			var faqEnt1 = [];
+			for (var i = 1; i < faqCount; i++) {
+				debugger
+				var element = $("#faq_" + i);
+				if (element.length) {
+					var id = parseInt($("#Id_" + i).val()) || 0;
+					var question = $("#Question_" + i).val().trim(); // Trim to remove spaces
+					var answor = $("#Answor_" + i).val().trim(); // Trim to remove spaces
+
+					if (question !== '')
+					{
+						 faqEnt1.push({
+							Id: id,
+							PageId: pageid,
+							Question: question,
+							Answor: answor,
+							StatusFlag: true
+						});
+					}
+				}
+			}
+			let requestData = {
+								 data:faqEnt1
+							   };
+			$.ajax({
+				 type: "POST",
+				 url: "/Common/SeasonalDealPageFAQlist",
+				 data: requestData,
+				 // contentType: "application/json; charset=utf-8",
+				 dataType: "json",
+				success: function (response) {
+				  alert(response.message);
+					 if (response.status === "success") {
+					  GetFaqList(pageid);
+					 }
+				},
+				 error: function (xhr, textStatus, errorThrown) {
+				 console.log("Error occurred while saving data.");
+				 console.log("Status:", textStatus);
+				 console.log("Error:", errorThrown);
+				 console.log("Response Text:", xhr.responseText);
+				}
+			});
+		};
+	};
+
+</script>
+<script>
+		var selectedpackage = "";
+
+	angular.module('myApp', []).controller('CommonController', function ($scope, $http) {
+		$scope.selectedModuleType = '';
+		$scope.moduleSearch = '';
+		$scope.modules = [];
+		$scope.filteredModules = [];
+		$scope.selectedModules = [];
+
+		// Watch for changes in module type
+		$scope.$watch('selectedModuleType', function (newVal) {
+			if (newVal) {
+				// Load modules, then load old data
+				$http.get('/common/SearchModuleDataByModule?module=' + newVal)
+					.then(function (response) {
+						if (response.data.status === "success" && response.data.data) {
+							$scope.modules = response.data.data;
+						} else {
+							$scope.modules = [];
+						}
+						$scope.filteredModules = [];
+						$scope.moduleSearch = '';
+
+						// After modules are loaded, call data fetch
+						openPackageModalByModule($scope);
+					}, function (error) {
+						console.error('Error loading modules:', error);
+						$scope.modules = [];
+					});
+			} else {
+				$scope.modules = [];
+				$scope.filteredModules = [];
+				$scope.selectedModules = [];
+				$scope.moduleSearch = '';
+				selectedpackage = '';
+			}
+		});
+
+		$scope.filterModules = function () {
+			const search = ($scope.moduleSearch || '').toLowerCase();
+			$scope.filteredModules = $scope.modules.filter(module =>
+				module &&
+				module.name &&
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedModules.some(m => m.id === module.id)
+			);
+		};
+
+		$scope.selectModule = function (module) {
+			if (!$scope.selectedModules.find(m => m.id === module.id)) {
+				$scope.selectedModules.push(module);
+				const idWithComma = module.id + ",";
+				if (!selectedpackage.includes(idWithComma)) {
+					selectedpackage += idWithComma;
+				}
+			}
+			$scope.moduleSearch = '';
+			$scope.filteredModules = [];
+		};
+
+		$scope.removeModule = function (id) {
+			$scope.selectedModules = $scope.selectedModules.filter(m => m.id !== id);
+			selectedpackage = selectedpackage.replace(id + ",", "");
+		};
+
+		$scope.getModuleName = function (module) {
+			return module.name;
+		};
+	});
+
+	$(document).ready(function () {
+		$('#Description').summernote({
+				placeholder: 'Add Description here...',
+				tabsize: 2,
+				height: 200
+			});
+
+	});
+	$(document).ready(function () {
+		$('#Answor').summernote({
+				placeholder: 'Add Answor here...',
+				tabsize: 2,
+				height: 200
+			});
+
+	});
+
+	function resetForm() {
+		  $("#PageName").val("");
+			$("#PageSlug").val("");
+			$("#save").text("Create Page+");
+	}
+	function onPageSelect() {
+		var selectedValue = document.getElementById("PageID").value;
+
+		if (selectedValue !== "0") {
+			$.ajax({
+				url: "/Common/GetSeasonalDealPageById",
+				type: "GET",
+				data: { id: selectedValue },
+				dataType: "json",
+				success: function (data) {
+					if (data != null) {
+						document.getElementById("PageTitle").value = data.data.title || '';
+						document.getElementById("PageSlug").value = data.data.slug || '';
+						document.getElementById("PageThumbnailAlt").value = data.data.pageThumbnailAlt || '';
+						document.getElementById("AppPageThumbnailAlt").value = data.data.appPageThumbnailAlt || '';
+						document.getElementById("CountryEnum").value = data.data.countryEnum || "";
+						document.getElementById("Module").value = data.data.module || "";
+						$('#IsCommingSoon').prop('checked', data.data.isCommingSoon === true || data.data.isCommingSoon === 'true');
+						$.uniform.update('#IsCommingSoon');
+
+						$('#IsExpire').prop('checked', data.data.isExpire === true || data.data.isExpire === 'true');
+						$.uniform.update('#IsExpire');
+
+						document.getElementById("oldPageThumbnal").href = 'https://blueberrydatastorage.blob.core.windows.net/' + (data.data.pageThumbnal || '');
+						document.getElementById("oldAppPageThumbnal").href = 'https://blueberrydatastorage.blob.core.windows.net/' + (data.data.appPageThumbnal || '');
+					} else {
+						resetPageUI();
+					}
+				},
+				error: function (error) {
+					console.log("Error fetching Banner data:", error);
+					resetPageUI();
+				}
+			});
+
+			document.getElementById("save").innerText = "Edit Page";
+			$("#dataTable").css("display", "block");
+
+			// 🔄 Reset AngularJS model state
+			resetAngularModel();
+		}
+		else {
+			$("#dataTable").css("display", "none");
+			resetPageUI();
+			resetAngularModel();
+		}
+	}
+	function resetPageUI() {
+		$('#IsCommingSoon').prop('checked', false);
+		$.uniform.update('#IsCommingSoon');
+		$('#IsExpire').prop('checked', false);
+		$.uniform.update('#IsExpire');
+
+		$('#PageTitle').val('');
+		$('#PageSlug').val('');
+
+		$('#oldPageThumbnal').attr('href', '');
+		$('#oldAppPageThumbnal').attr('href', '');
+	}
+	function resetAngularModel() {
+		var scope = angular.element(document.querySelector('[ng-controller="CommonController"]')).scope();
+		scope.$apply(function () {
+			scope.selectedModuleType = '';
+			scope.selectedModules = [];
+			scope.modules = [];
+			scope.moduleSearch = '';
+			scope.filteredModules = [];
+		});
+
+		selectedpackage = "";
+
+		// Reset module type dropdown
+		document.getElementById("selectedModuleType").value = '';
+	}
+	function Save() {
+		var selectedValue = document.getElementById("PageID").value;
+
+		var PageName = ($("#PageTitle").val() || "").trim();
+		var PageSlug = ($("#PageSlug").val() || "").trim();
+		var PageThumbnailAlt = ($("#PageThumbnailAlt").val() || "").trim();
+		var AppPageThumbnailAlt = ($("#AppPageThumbnailAlt").val() || "").trim();
+		var IsComingSoon = $("#IsCommingSoon").is(":checked");
+		var IsExpired = $("#IsExpire").is(":checked");
+		var ThumbnailFile = $("#PageThumbnal")[0].files[0];
+		var AppThumbnailFile = $("#AppPageThumbnal")[0].files[0];
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		var Module= $("#Module").val();
+		if (CountryEnum == "0"|| CountryEnum == "") {
+			alert('Select Origin');
+			return;
+		}
+		if (PageName === '') {
+			alert('Page name cannot be empty!');
+			return;
+		}
+		if (PageSlug === '') {
+			alert('Slug cannot be empty!');
+			return;
+		}
+		if (PageThumbnailAlt === '') {
+			alert('Page Thumbnail Alt cannot be empty!');
+			return;
+		}
+		if (AppPageThumbnailAlt === '') {
+			alert('App Page Thumbnail Alt cannot be empty!');
+			return;
+		}
+		
+		var formData = new FormData();
+		if (selectedValue !== "0") {
+			formData.append("Id", selectedValue);
+		}
+		formData.append("Title", PageName);
+		formData.append("Slug", PageSlug);
+		formData.append("IsCommingSoon", IsComingSoon);
+		formData.append("IsExpire", IsExpired);
+		formData.append("PageThumbnailAlt", PageThumbnailAlt);
+		formData.append("AppPageThumbnailAlt", AppPageThumbnailAlt);
+		formData.append("CountryEnum", CountryEnum);
+		formData.append("Module", Module);
+
+		if (ThumbnailFile) {
+			formData.append("Thumbnail", ThumbnailFile); // name should match backend param
+		}
+		if (AppThumbnailFile) {
+			formData.append("AppThumbnailFile", AppThumbnailFile); // name should match backend param
+		}
+		$.ajax({
+			url: "/Common/SaveSeasonalDealPage",
+			type: "POST",
+			data: formData,
+			contentType: false,
+			processData: false,
+			success: function (response) {
+				if (response.status === "success")
+				{
+					alert(response.message);
+					// resetForm();
+					window.location.reload();
+				}
+				else
+				{
+					alert(response.message);
+				}
+			}
+		});
+	}
+
+	function openBannerModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$.ajax({
+			url: "/Common/GetSeasonalDealPageBanner",
+			type: "GET",
+			data: { PageId: PageId},
+			dataType: "json",
+			success: function (data) {
+				debugger;
+				if(data!=null){
+				document.getElementById("BannerId").value = data.id;
+				document.getElementById("Title").value = data.title;
+				document.getElementById("BackgroundImageAlt").value = data.backgroundImageAlt;
+				document.getElementById("SubtitleRemark").value = data.subtitleRemark;
+				document.getElementById("Subtitle").value = data.subtitle;
+				 document.getElementById("oldBackgroundImage").href = data.backgroundImage;
+				}
+				else
+				{
+					$('#BannerId').val('');
+					$("#BannerForm")[0].reset();
+				}
+				$('#BannerModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Banner data:", error);
+			}
+		});
+	}
+	function openFAQModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		// $.ajax({
+		// 	url: "/common/GetSeasonalDealPageFAQ",
+		// 	type: "GET",
+		// 	data: { PageId: PageId },
+		// 	dataType: "json",
+		// 	success: function (data) {
+		// 		debugger;
+		// 		if(data!=null){
+		// 		document.getElementById("FAQId").value = data.id;
+		// 		document.getElementById("Question").value = data.question;
+		// 		$('#Answor').summernote('code', data.answor);
+		// 		}
+		// 		else
+		// 		{
+		// 			$('#Answor').summernote('code', '');
+		// 			$('#FAQId').val('');
+		// 			$("#FAQForm")[0].reset();
+		// 		}
+		// 		$('#FAQModal').modal('show');
+		// 	},
+		// 	error: function (error) {
+		// 		console.log("Error fetching FAQ data:", error);
+		// 	}
+		// });
+		$('#FAQModal').modal('show');
+		test();
+	}
+	function openHeadingModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		$.ajax({
+			url: "/common/GetSeasonalDealPageHeading",
+			type: "GET",
+			data: { PageId: PageId },
+			dataType: "json",
+			success: function (data) {
+				if(data!=null){
+				document.getElementById("HeadingId").value = data.id;
+				$('#Description').summernote('code', data.description);
+				document.getElementById("HeadingTitle").value = data.title;
+				}
+				else
+				{
+					$('#Description').summernote('code', '');
+					$('#HeadingId').val('');
+					$("#HeadingForm")[0].reset();
+				}
+				$('#HeadingModal').modal('show');
+
+			},
+			error: function (error) {
+				console.log("Error fetching Heading data:", error);
+			}
+		});
+
+	}
+	function openPackageModal() {
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		// $.ajax({
+		// 	url: "/Activities/GetCountryCityPagePackage",
+		// 	type: "GET",
+		// 	data: { PageId: PageId },
+		// 	dataType: "json",
+		// 	success: function (data) {
+		// 		// ✅ Get AngularJS scope from the controller element
+		// 		var scope = angular.element(document.querySelector('[ng-controller="CommonController"]')).scope();
+		// 		if(data!=null && data!==undefined){
+		// 			document.getElementById("PackageId").value = data.id;
+		// 			selectedpackage = data.data || "";
+		// 			// ✅ Wrap updates in $apply to notify Angular
+		// 			scope.$apply(function () {
+		// 				var selectedModuleIds = selectedpackage.split(',');
+		// 				scope.selectedModules = []; // Clear previous selection
+
+		// 				selectedModuleIds.forEach(function (moduleId) {
+		// 					const module = scope.modules.find(m => m.id == moduleId);
+		// 					if (module) {
+		// 						scope.selectModule(module);
+		// 					}
+		// 				});
+
+		// 				document.getElementById("PackageTitle").value = data.title;
+		// 			});
+		// 		}
+		// 		else
+		// 		{
+		// 			selectedpackage = "";
+		// 			$('#PackageId').val('');
+		// 			$("#PackageForm")[0].reset();
+		// 			// ✅ Wrap updates in $apply to notify Angular
+		// 			scope.$apply(function () {
+		// 				var selectedModuleIds = selectedpackage.split(',');
+		// 				scope.selectedModules = []; // Clear previous selection
+		// 			});
+		// 		}
+		// 		$('#PackageModal').modal('show');
+		// 	},
+		// 	error: function (error) {
+		// 		console.log("Error fetching Heading data:", error);
+		// 	}
+		// });
+		$('#PackageModal').modal('show');
+	}
+	function openPackageModalByModule() {
+		 // Check if the module is selected
+		var module = document.getElementById("selectedModuleType").value;
+		if (module == "0") {
+			alert('Select Module Type.');
+			return;
+		}
+
+		// Check if a page is selected or created
+		var PageId = document.getElementById("PageID").value;
+		if (PageId == "0") {
+			alert('Select/Create Page.');
+			return;
+		}
+		 // Perform an AJAX call to fetch the package data based on the PageId
+		$.ajax({
+			url: "GetSeasonalDealPagePackage",  // Your API endpoint
+			type: "GET",
+			data: { PageId: PageId,type: module },  // Sending PageId as parameter
+			dataType: "json",
+			success: function (data) {
+				debugger
+				// Get the AngularJS scope to update the model
+				var scope = angular.element(document.querySelector('[ng-controller="CommonController"]')).scope();
+
+				// If data is returned, populate the modal with it
+				if (data !== null && data !== undefined) {
+					debugger;
+					// Update the hidden fields in the modal
+					document.getElementById("PackageId").value = data.id;
+						selectedpackage = (data.data || "")
+						.split(',')
+						.filter(x => x.trim() !== '') // remove empty or whitespace
+						.join(',') + ',';
+
+					// Use $apply to update the AngularJS scope
+					scope.$apply(function () {
+						debugger
+						var selectedModuleIds = selectedpackage.split(',');
+						scope.selectedModules = [];  // Clear the previous selection
+
+						// Find the modules based on selected ids and add them to selectedModules
+						selectedModuleIds.forEach(function (moduleId) {
+							const module = scope.modules.find(m => m.id == moduleId);
+							if (module) {
+								scope.selectModule(module);  // Add the module to selectedModules
+							}
+						});
+
+						// Update the modal title
+						document.getElementById("PackageTitle").value = data.title;
+					});
+				} else {
+					// If no data, reset everything
+					selectedpackage = "";
+					$('#PackageId').val('');
+					$('#PackageTitle').val('');
+					// $("#PackageForm")[0].reset();  // Reset the form in the modal
+
+					// Use $apply to clear the selected modules
+					scope.$apply(function () {
+						scope.selectedModules = [];
+					});
+				}
+
+				// Show the modal
+				// $('#PackageModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Package data:", error);
+			}
+		});
+		// $('#PackageModal').modal('show');
+	}
+	function SaveBanner() {
+		debugger
+		var PageId = document.getElementById("PageID").value;
+		var BannerId = ($("#BannerId").val() || "").trim();
+		var Title = ($("#Title").val() || "").trim();
+		var BackgroundImage = $("#BackgroundImage")[0].files[0];
+		var BackgroundImageAlt = ($("#BackgroundImageAlt").val() ||"");
+		var Subtitle = ($("#Subtitle").val() ||"");
+		var SubtitleRemark = ($("#SubtitleRemark").val() ||"");
+		var oldBackgroundImage = $("#oldBackgroundImage").attr("href");
+
+		if (PageId == '') {
+			alert('Select Page.');
+			return;
+		}
+		if (Title == '' || BackgroundImage == '' || Subtitle == '') {
+			alert('All fields are required.');
+			return;
+		}
+		if(oldBackgroundImage == undefined || oldBackgroundImage == '')
+		{
+			if (imageFile == undefined) {
+				alert('Choose Image file.');
+				return;
+			}
+		}
+		var formData = new FormData();
+		formData.append("Id", BannerId);
+		formData.append("PageId", PageId);
+		formData.append("Title", Title);
+		formData.append("Subtitle", Subtitle);
+		formData.append("SubtitleRemark", SubtitleRemark);
+		formData.append("BackgroundImage", BackgroundImage);
+		formData.append("BackgroundImageAlt", BackgroundImageAlt);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/SeasonalDealPageBannerImages",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#BannerForm")[0].reset();
+					$("#BannerModal").modal("hide");
+					window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	// function SaveFAQ() {
+
+	// 	var PageId = document.getElementById("PageID").value;
+	// 	var FAQId = ($("#FAQId").val() || "").trim();
+	// 	var Question = ($("#Question").val() || "").trim();
+	// 	var Answor = ($("#Answor").val() ||"");
+
+	// 	if (Question == '' || Answor == '') {
+	// 		alert('All fields are required.');
+	// 		return;
+	// 	}
+
+	// 	var formData = new FormData();
+	// 	formData.append("Id", FAQId);
+	// 	formData.append("PageId", PageId);
+	// 	formData.append("Question", Question);
+	// 	formData.append("Answor", Answor);
+	// 	formData.append("statusflag", true);
+	// 		$.ajax({
+	// 		url: "/common/SeasonalDealPageFAQ",
+	// 		type: "POST",
+	// 		data: formData,
+	// 		processData: false,
+	// 		contentType: false,
+	// 		success: function (response) {
+	// 			if (response.status === "success") {
+	// 				alert(response.message);
+	// 				$("#FAQForm")[0].reset();
+	// 				$("#FAQModal").modal("hide");
+	// 				window.location.reload();
+	// 			} else {
+	// 				alert(response.message);
+	// 			}
+	// 		}
+	// 	});
+	// }
+	function SaveHeading() {
+
+		var PageId = document.getElementById("PageID").value;
+		var HeadingTitle = ($("#HeadingTitle").val() || "").trim();
+		var Description = ($("#Description").val() ||"");
+		var headingId =document.getElementById("HeadingId").value;
+		if (HeadingTitle == '' || Description == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", headingId);
+		formData.append("PageId", PageId);
+		formData.append("Title", HeadingTitle);
+		formData.append("Description", Description);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/SeasonalDealPageHeading",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#HeadingForm")[0].reset();
+					$("#HeadingModal").modal("hide");
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SavePackage() {
+		debugger
+		var PageId = document.getElementById("PageID").value;
+		var PackageTitle = ($("#PackageTitle").val() || "").trim();
+		var Data = selectedpackage;
+		var PackageId =document.getElementById("PackageId").value;
+		var selectedModuleType = document.getElementById("selectedModuleType").value;
+		if (selectedModuleType == "0") {
+			alert('Select module type.');
+			return;
+		}
+		if (PackageTitle == '' || Data == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", PackageId);
+		formData.append("PageId", PageId);
+		formData.append("Title", PackageTitle);
+		formData.append("Type", selectedModuleType);
+		formData.append("Data", Data);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/common/SeasonalDealPagePackage",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#PackageForm")[0].reset();
+					$("#PackageModal").modal("hide");
+					window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+</script>

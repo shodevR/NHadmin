@@ -1,0 +1,214 @@
+﻿@using NHBackendMigration.Models
+@model IEnumerable<SmartActivityExperience>
+
+@{
+    ViewData["Title"] = "Smart Search - Experience";
+}
+
+<style>
+    .smart-nav a {
+        padding: 10px 20px;
+        display: inline-block;
+        font-weight: 600;
+        border: 1px solid #ccc;
+        margin-right: 4px;
+        background: #f0f0f0;
+        text-decoration: none;
+        color: #000;
+    }
+
+        .smart-nav a.active {
+            background: #007bff;
+            color: #fff;
+        }
+
+    #expPopup {
+        display: none;
+        position: fixed;
+        top: 5%;
+       
+        width: 40%;
+        background: #fff;
+        padding: 20px;
+        border: 2px solid #000;
+        z-index: 9999;
+    }
+
+    #overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 9998;
+    }
+    .popup-modal {
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: #fff;
+    border-radius: 10px;
+    animation: fadeIn 0.2s ease-in-out;
+    display: none;
+    box-shadow: 0 0 20px rgba(0,0,0,.25);
+}
+
+.popup-modal.popup-small {
+    width: 350px;
+    max-width: 95%;
+}
+
+#overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,.6);
+    z-index: 9990;
+    display: none;
+}
+
+@@keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+</style>
+
+
+<div class="smart-nav mb-3">
+    <a href="/Activities/Type">Types</a>
+    <a href="/Activities/Group">Groups</a>
+    <a href="/Activities/Experience" class="active">Experience</a>
+    <a href="/Activities/AddOns">AddOns</a>
+</div>
+
+
+<button class="btn btn-primary" onclick="openExpPopup(0)">+ Add Experience</button>
+
+<table class="table table-bordered table-striped" border="1" cellpadding="8" width="100%">
+    <thead>
+        <tr>
+            <th width="40">ID</th>
+            <th>Name</th>
+            <th width="80">Status</th>
+            <th width="200">Actions</th>
+        </tr>
+    </thead>
+    <tbody id="expTable">
+        @foreach (var x in Model)
+        {
+            <tr data-id="@x.Id">
+                <td>@x.Id</td>
+                <td>@x.Name</td>
+               
+                <td>
+                    <span class="status">@((x.IsActive) ? "Active" : "Inactive")</span>
+                </td>
+                <td>
+                    <button class="btn btn-warning btn-sm editBtn" onclick="openExpPopup(@x.Id)">Edit</button>
+                    <button class="btn btn-sm @(x.IsActive ? "btn-success" : "btn-secondary")" onclick="toggleExp(@x.Id)">@(x.IsActive ? "Active" : "Inactive")</button>
+                    <button class="btn btn-danger btn-sm deleteBtn" onclick="deleteExp(@x.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<div id="overlay"></div>
+
+<div id="expPopup" class="popup-modal popup-small card shadow">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="m-0">Add/Edit Experience</h5>
+        <button type="button" class="btn-close" onclick="closeExpPopup()"></button>
+    </div>
+
+    <div class="card-body">
+        <input type="hidden" id="Exp_Id" />
+
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" id="Exp_Name" class="form-control" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" id="Exp_IsActive" class="form-check-input" checked />
+            <label class="form-check-label">Active</label>
+        </div>
+    </div>
+
+    <div class="card-footer text-end">
+        <button class="btn btn-danger me-2" onclick="closeExpPopup()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveExperience()">Save</button>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+
+    function openExpPopup(id) {
+        resetExpForm();
+
+        if (id > 0) {
+            $.get("/Activities/GetExperienceById?id=" + id, function (res) {
+                $("#Exp_Id").val(res.id);
+                $("#Exp_Name").val(res.name);
+                $("#Exp_IsActive").prop("checked", res.isActive);
+            });
+        }
+
+        $("#overlay").show();
+        $("#expPopup").show();
+    }
+
+    function closeExpPopup() {
+        $("#overlay").hide();
+        $("#expPopup").hide();
+    }
+
+    function resetExpForm() {
+        $("#Exp_Id").val(0);
+        $("#Exp_Name").val("");
+        $("#Exp_IsActive").prop("checked", true);
+    }
+
+    function saveExperience() {
+        let form = {
+            Id: $("#Exp_Id").val(),
+            Name: $("#Exp_Name").val(),
+            IsActive: $("#Exp_IsActive").is(":checked")
+        };
+
+        $.post("/Activities/SaveExperience", form, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            } else alert(res.message);
+        });
+    }
+
+    function toggleExp(id) {
+        $.post("/Activities/Toggle", { id: id, mode: "exp" }, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            }
+        });
+    }
+
+    function deleteExp(id) {
+        if (!confirm("Delete this Experience?")) return;
+
+        $.post("/Activities/Delete", { id: id, mode: "exp" }, function (res) {
+            if (res.status.includes("Success")) {
+                location.reload();
+            }
+        });
+    }
+
+</script>

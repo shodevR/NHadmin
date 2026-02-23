@@ -1,0 +1,408 @@
+﻿@{
+    ViewBag.Title = "City Master";
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 5px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="page-title">
+    <div class="btnAndTitle">
+        <h3 class="breadcrumb-header">Staycation City Master</h3>
+        <button class="btn btn-primary" id="stateListMaster" onclick="window.open('/Package/StateMaster', '_blank')">State Master List</button>
+    </div>
+
+</div>
+<div id="main-wrapper">
+    <div class="row">
+        <div class="col-md-3">
+            <label for="StaycationTypeName">Country Name</label>
+            <select class="form-control" onchange="GetCities()" id="CountryId">
+                <option label="Select Country" value="0" selected="selected">Select Country</option>
+                @foreach (var country in ViewBag.CountryList)
+                {
+                    <option value="@country.ID">@country.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-9" id="inputField">
+
+            <div class="col-md-3" id="StateSection">
+                <label for="StaycationTypeName">State Name</label>
+                <select class="form-control" id="StateId" onchange="GetCitiesByState()">
+                    <option label="Select State" value="0" selected="selected">Select State</option>
+
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="StaycationTypeName">City Name</label>
+                <input class="form-control" id="CityName" placeholder="City Name" autocomplete="off" required />
+                <input type="hidden" id="CityId" value="0" />
+            </div>
+            <div class="col-md-2">
+                <label for="StaycationTypeName">City Type</label>
+                <input class="form-control" id="CityType" placeholder="City Type" autocomplete="off" required />
+            </div>
+          @*   <div class="col-md-2">
+                <label for="StaycationTypeName">Slug for Staycation</label>
+                <input class="form-control" id="SlugStaycation" placeholder="Slug for Staycation" autocomplete="off" required />
+            </div> *@
+            <div class="col-md-4">
+                <label for="ImageURL">Upload Image</label>
+                @* <input class="form-control" id="ImageURL" placeholder="Enter Image URL" autocomplete="off" required /> *@
+                <input type="file" id="ImageName" class="form-control">
+            </div>
+
+            <div class="col-md-4" style="margin-top: 4px;">
+                <br />
+                <button class="btn btn-primary" id="save" onclick="Save()">Create+</button>
+                <button type="reset" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 1%;">Reset</button>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <div class="panel panel-white">
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table" id="tableBodyData">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>City Name</th>
+                                    <th>City Slug</th>
+                                    <th>City Type</th>
+                                   @*  <th class="w20">Slug Staycation</th> *@
+                                    <th>Image URL</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">Plese select Country...</td></tr>
+                            </tbody>
+                        </table>
+                        @* <div class="scroll_this">
+                            <table class="table" id="tableBodyData">
+                                <tbody>
+                                    <tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">Plese select Country...</td></tr>
+                                </tbody>
+                            </table>
+                        </div> *@
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- Row -->
+</div>
+
+@section scripts {
+    <script>
+
+        $(document).ready(function() {
+            $("#inputField").hide();
+            $("#stateListMaster").hide();
+        });
+
+        function GetCities()
+        {
+            var countryId = parseInt($("#CountryId").val(), 10) || 0;
+
+            var stateDropdown = $("#StateId");
+            stateDropdown.empty();
+            stateDropdown.append('<option value="0" selected="selected">Select State</option>');
+
+            resetForm();
+
+            if (countryId != 0)
+            {
+                // if (countryId == 101)
+                // {
+                    $("#stateListMaster").show();
+                    getStateList(countryId);
+                    $("#StateSection").css("display", "block");
+                    var tbody = $("#tableBodyData tbody");
+                    tbody.empty(); // Clear existing rows
+                    tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">Please select state...</td></tr>`);
+                // }
+                // else
+                // {
+                //     $("#inputField").hide();
+                //     $.ajax({
+                //         url: "/Staycation/GetCitiesByCountryId",
+                //         type: "GET",
+                //         data: {
+                //             countryId: countryId
+                //         },
+                //         dataType: "json",
+                //         success: function (data) {
+                //             var tbody = $("#tableBodyData tbody");
+                //             tbody.empty(); // Clear existing rows
+
+                //             if (data.length > 0) {
+                //                 $.each(data, function (index, city) {
+                //                     var row = `<tr>
+                //                                     <td>${index + 1}</td>
+                //                                     <td>${city.cityName}</td>
+                //                                     <td>${city.slug}</td>
+                //                                     <td>${city.type}</td>
+                //                                     <td><img width="50px" Height="50px" src="https://blueberrydatastorage.blob.core.windows.net/adminpanel/${city.imageURL}" /></td>
+                //                                     <td>
+                //                                         <button class="btn btn-sm btn-warning"
+                //                                         onclick="editCity(${city.cityId}, '${city.cityName}', '${city.type}', '${city.slugStaycation}')">
+                //                                         Edit
+                //                                     </button>
+                //                             </td>
+                //                         </tr>`;
+                //                     tbody.append(row);
+                //                 });
+                //             }
+                //             else
+                //             {
+                //                 tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No cities found...</td></tr>`);
+                //             }
+                //         },
+                //         error: function (error) {
+                //             console.log("Error fetching cities:", error);
+                //         }
+                //     });
+
+                //     $("#StateSection").css("display", "none");
+                // }
+                $("#inputField").show();
+            }
+            else
+            {
+                $("#inputField").css("display", "none");
+            }
+        }
+
+
+        function GetCitiesByState() {
+             if($("#CityId").val()!="0")
+            {
+                return;
+            }
+            resetForm();
+            var countryId = parseInt($("#CountryId").val(), 10) || 0;
+            var stateId = parseInt($("#StateId").val(), 10) || 0;
+
+            if (stateId != 0) {
+                $.ajax({
+                    url: "/Staycation/GetCitiesByCountryId",
+                    type: "GET",
+                    data: {
+                        countryId: countryId,
+                        stateId: stateId
+                    },
+                    dataType: "json",
+                    success: function (data)
+                    {
+                        var tbody = $("#tableBodyData tbody");
+                        tbody.empty(); // Clear existing rows
+
+                        if (data.length > 0) {
+                             var imagepath="";
+                            $.each(data, function (index, city) {
+                                if(city.imageURL==null|| city.imageURL=="")
+                                       {imagepath="No Image";
+                                       }
+                                     else
+                                        {imagepath=`<img width="50px" Height="50px" src="https://blueberrydatastorage.blob.core.windows.net/adminpanel/${city.imageURL}" />`;
+                                        }
+                                var row = `<tr>
+                                            <td>${index + 1}</td>
+                                            <td>${city.cityName}</td>
+                                            <td>${city.slug}</td>
+                                            <td>${city.type}</td>
+                                            <td>${imagepath}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning"
+                                                onclick="editCity(${city.cityId}, '${city.cityName}', '${city.type}', '${city.slugStaycation}', '${city.imageURL}')">
+                                                Edit
+                                            </button>
+                                            <button class="btn btn-danger" onclick="deleteCity(${city.cityId})">Delete</button>
+                                            </td>
+                                          
+                                </tr>`;
+                                tbody.append(row);
+                            });
+                        }
+                        else
+                        {
+                            tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">No cities found...</td></tr>`);
+                        }
+                    },
+                    error: function (error) {
+                        console.log("Error fetching cities:", error);
+                    }
+                });
+            }
+            else{
+                var tbody = $("#tableBodyData tbody");
+                tbody.empty(); // Clear existing rows
+                tbody.append(`<tr><td colspan="5" style="font-size: 18px;font-weight: 800;" class="text-center">Please select state...</td></tr>`);
+            }
+        }
+
+
+        function getStateList(countryId)
+        {
+            resetForm();
+            $.ajax({
+                url: "/Package/GetPackageStateList?CountryId=" + countryId,
+                type: "GET",
+                success: function(data)
+                {
+                    var stateDropdown = $("#StateId");
+                    stateDropdown.empty();
+                    stateDropdown.append('<option value="0" selected="selected">Select State</option>');
+
+                    $.each(data, function(index, state) {
+                        stateDropdown.append('<option value="' + state.id + '">' + state.name + '</option>');
+                    });
+                },
+                error: function(xhr, status, error) {
+                    console.error("Error fetching states:", error);
+                }
+            });
+        }
+        let isSubmitting = false;
+        function Save() {
+            // Prevent multiple submissions
+                if (isSubmitting) {
+                    return;
+                }
+            var countryId = parseInt($("#CountryId").val()) || 0;
+            var stateId = parseInt($("#StateId").val()) || 0;
+            var stateName = $("#StateId option:selected").text();
+            var cityId = parseInt($("#CityId").val()) || 0;
+            var cityName = ($("#CityName").val() || "").trim();
+            var cityType = ($("#CityType").val() || "").trim();
+            var SlugStaycation = ($("#SlugStaycation").val() || "");
+            var ImageURL = ($("#ImageURL").val() || "").trim();  // New field
+            var slug = "";
+
+            if (cityName == '')
+            {
+                alert('city name can not empty!...');
+                return;
+            }
+            if (cityType == '') {
+                alert('city Type can not empty!...');
+                return;
+            }
+
+            if (countryId == 101 && stateId==0){
+                alert('Please select state!...');
+                return;
+            }
+            // if (countryId!=101)
+            // {
+            //     cityId = 0;
+            // }
+             let file;
+                let $fileInput = $('#ImageName');
+                let files = $fileInput[0].files;
+                    if (files.length > 0) {
+                     file = files[0];
+                    }
+             let formData = new FormData();
+                formData.append('CityId',cityId || 0);
+                formData.append('CityName',cityName);
+                formData.append('Slug', slug);
+                formData.append('CountryId',countryId);
+                formData.append('StateId', stateId);
+                formData.append('StateName', stateName);
+                formData.append('Type', cityType);
+                formData.append('SlugStaycation', SlugStaycation);
+                formData.append('ImageName',file);
+                // Lock submission
+                isSubmitting = true;
+            $.ajax({
+                url: "/Staycation/SaveStaycationCityMaster",
+                type: "POST",
+                async:false,
+                data: formData,
+                processData: false,
+                contentType: false,
+               // data: { CityId: cityId, CityName: cityName, Slug: slug, CountryId: countryId, StateId: stateId,StateName:stateName, Type: cityType, SlugStaycation: SlugStaycation, ImageURL: ImageURL },
+                success: function (response) {
+                    if (response.status === "success")
+                    {
+                        alert(response.message);
+                        resetForm();
+                        stateId === 0 ? GetCities() : GetCitiesByState();
+                        isSubmitting = false;
+                    }
+                    else
+                    {
+                        alert(response.message);
+                        isSubmitting = false;
+                    }
+                }
+            });
+        }
+
+        function editCity(cityId, cityName, type, slugStaycation, imageURL) {
+            $("#CityId").val(cityId);
+            $("#CityName").val(cityName.trim());
+            $("#CityType").val(type.trim());
+            $("#SlugStaycation").val(slugStaycation);
+            $("#ImageURL").val(imageURL);
+            $("#save").text("Update");
+
+            // Scroll to top smoothly
+            $("html, body").animate({ scrollTop: 0 }, "slow");
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#CityName").val("");
+            $("#CityType").val("");
+            $("#CityId").val("0");
+            $("#ImageURL").val("");
+            $("#SlugStaycation").val("");
+            $("#save").text("Create+");
+            $("#ImageName").val("");
+        }
+
+         function deleteCity(cityId) {
+            debugger;
+            if (!confirm('Are you sure you want to delete this City?')) return;
+
+            $.ajax({
+                url: '/Staycation/DeleteCityMaster',
+                type: 'POST',
+                data: { CityId: cityId},
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") GetCities();
+                    // if (response.status.toLowerCase() === "error")
+                    // {alert(response);}
+                },
+                error: function () {
+                    alert('An error occurred while deleting the image.');
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,109 @@
+﻿@{
+    ViewBag.Title = "Coupon Statement";
+    var statement = ViewBag.CouponStatement;
+}
+
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        padding: 5px 40px 18px 30px;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+    }
+</style>
+
+<div id="main-wrapper">
+    <div>
+
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Coupon Statement</p>
+        </div>
+
+        <div class="row">
+
+            <input type="hidden" id="Id" value="@statement.Id" />
+
+            <div class="col-md-12">
+                <label>Title</label>
+                <input class="form-control" id="Title" value="@statement.Title" placeholder="Enter title" />
+            </div>
+
+            <div class="col-md-12" style="margin-top: 10px;">
+                <label>Description</label>
+                <textarea class="form-control" id="DescriptionEditor">@statement.Description</textarea>
+            </div>
+
+            <div class="col-md-3">
+                <br />
+                <button class="btn btn-primary" id="submitButton" onclick="saveStatement()">Save</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            $('#DescriptionEditor').summernote({
+                height: 300,
+                placeholder: "Enter statement description..."
+            });
+        });
+
+        function saveStatement() {
+            let id = $("#Id").val();
+            let title = $("#Title").val().trim();
+            let description = $("#DescriptionEditor").summernote("code").trim();
+
+            if (title === "" || description === "") {
+                alert("Please enter both title and description.");
+                return;
+            }
+
+            let data = {
+                Id: parseInt(id),
+                Title: title,
+                Description: description
+            };
+
+            $("#submitButton").prop("disabled", true).text("Saving...");
+            debugger;
+            $.ajax({
+                url: '/Coupon/SaveCouponStatement',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function (res) {
+                    alert(res.message);
+                    if (res.status === "success") {
+                        location.reload();
+                    }
+                },
+                error: function () {
+                    alert("Error saving statement.");
+                },
+                complete: function () {
+                    $("#submitButton").prop("disabled", false).text("Save");
+                }
+            });
+        }
+    </script>
+}

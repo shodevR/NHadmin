@@ -1,0 +1,126 @@
+﻿@model BannerImage
+
+@{
+    ViewData["Title"] = Model.BannerImageId == 0 ? "Add Banner Image" : "Edit Banner Image";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="AddBannerImage" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="BannerImageId" />
+
+    <div class="form-group">
+        <label asp-for="BannerImageFile" class="control-label">Banner Image</label>
+        <input type="file" asp-for="BannerImageFile" class="form-control" id="bannerImageInput" />
+        <span asp-validation-for="BannerImageFile" class="text-danger"></span>
+
+        @if (!string.IsNullOrEmpty(Model.BannerImageURL))
+        {
+            <img src="@Model.BannerImageURL" alt="Current Banner" style="width: 100px; height: auto; margin-top: 10px;" />
+        }
+    </div>
+
+    <div class="form-group">
+        <label asp-for="BannerMobileImageFile" class="control-label">Mobile Banner Image</label>
+        <input type="file" asp-for="BannerMobileImageFile" class="form-control" id="bannerMobileImageInput" />
+        <span asp-validation-for="BannerMobileImageFile" class="text-danger"></span>
+
+        @if (!string.IsNullOrEmpty(Model.BannerMobileImageURL))
+        {
+            <img src="@Model.BannerMobileImageURL" alt="Current mobile Banner" style="width: 100px; height: auto; margin-top: 10px;" />
+        }
+    </div>
+
+    <div class="form-group">
+        <label asp-for="CountryEnum" class="control-label">Country Origin</label>
+        <select asp-for="CountryEnum" class="form-control" id="CountryEnum" asp-items="ViewBag.CountryEnum"></select>
+        <span asp-validation-for="CountryEnum" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="BannerType" class="control-label">Banner Type</label>
+        <select asp-for="BannerType" class="form-control" id="BannerType" asp-items="ViewBag.BannerTypes"></select>
+        <span asp-validation-for="BannerType" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="RedirectionURL" class="control-label">Redirection URL</label>
+        <input asp-for="RedirectionURL" class="form-control" id="RedirectionURL" />
+        <span asp-validation-for="RedirectionURL" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="IsActive" class="control-label">Status</label>
+        <select asp-for="IsActive" class="form-control" id="IsActive">
+            <option value="">-- Select Status --</option>
+            <option value="true" selected="@(Model.IsActive ? "selected" : null)">Active</option>
+            <option value="false" selected="@(!Model.IsActive ? "selected" : null)">Inactive</option>
+        </select>
+        <span asp-validation-for="IsActive" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-success" id="saveBtn">Save</button>
+        <a asp-action="GetBannerImages" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        $(document).ready(function () {
+            $('#saveBtn').on('click', function (e) {
+                e.preventDefault();
+
+                var isNew = $('#BannerImageId').val() == 0;
+                var fileInput = $('#bannerImageInput').val();
+                var fileMobileInput = $('#bannerMobileImageInput').val();
+                var country = $('#CountryEnum').val();
+                var bannerType = $('#BannerType').val();
+                var redirectionURL = $('#RedirectionURL').val();
+                var isActive = $('#IsActive').val();
+
+                if (isNew && fileInput === '') {
+                    alert("Banner Image is required.");
+                    return;
+                }
+                if (isNew && fileMobileInput === '') {
+                    alert("Mobile Banner Image is required.");
+                    return;
+                }
+
+                if (!country) {x
+                    alert("Please select a country.");
+                    return;
+                }
+
+                if (!bannerType) {
+                    alert("Please select a banner type.");
+                    return;
+                }
+
+                // if (redirectionURL.trim() === '') {
+                //     alert("Redirection URL is required.");
+                //     return;
+                // }
+
+                // var urlPattern = /^(https?:\/\/)/i;
+                // if (!urlPattern.test(redirectionURL)) {
+                //     alert("Please enter a valid URL (must start with http:// or https://).");
+                //     return;
+                // }
+
+                if (isActive === '' || isActive === null) {
+                    alert("Please select active status.");
+                    return;
+                }
+
+                if (confirm("Are you sure you want to save this banner image?")) {
+                    $(this).prop('disabled', true);
+                    $(this).closest('form').submit();
+                }
+            });
+        });
+    </script>
+}

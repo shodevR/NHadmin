@@ -1,0 +1,371 @@
+﻿@using NHBackendMigration.ViewModel
+@using Newtonsoft.Json
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Responsive Admin Dashboard Template">
+    <meta name="keywords" content="admin,dashboard">
+    <meta name="author" content="stacks">
+
+    <title>CRM - @ViewBag.Title</title>
+    <link href="https://fonts.googleapis.com/css?family=Ubuntu" rel="stylesheet">
+    <link href="/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="~/NhadminLogo.ico">
+    @* <link rel="icon" type="image/png" href="https://blueberry.azureedge.net/ExtraImages/gsl5swxg.u3c.ico"> *@
+    
+    @if (ViewBag.FontAwesome != "1")
+    {
+        <link href="/assets/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet">
+    }
+    <link href="/assets/plugins/icomoon/style.css" rel="stylesheet">
+    <link href="/assets/plugins/uniform/css/default.css" rel="stylesheet" />
+    <link href="/assets/plugins/switchery/switchery.min.css" rel="stylesheet" />
+    <link href="/assets/css/space.min.css" rel="stylesheet">
+    <link href="/assets/css/custom.css?@DateTime.Now.ToString()" rel="stylesheet">
+    <link href="~/Content/summernote.min.css" rel="stylesheet" />
+    <link href="~/css/style.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="page-container">
+        <div class="page-sidebar">
+            <a class="logo-box" href="">
+                <span>CRM-@HttpContextAccessor.HttpContext.Session.GetString("AccessName").ToString()</span>
+                @*  <i class="icon-radio_button_unchecked" id="fixed-sidebar-toggle-button"></i>
+				<i class="icon-close" id="sidebar-toggle-button-close"></i> *@
+
+            </a>
+            <div class="page-sidebar-inner">
+                <div class="page-sidebar-menu">
+                    <ul class="accordion-menu">
+                        @if (!string.IsNullOrEmpty(HttpContextAccessor.HttpContext.Session.GetString("AccessMenu")))
+                        {
+                            var accesslist = JsonConvert.DeserializeObject<List<AccessMenuVM>>(HttpContextAccessor.HttpContext.Session.GetString("AccessMenu"));
+                            foreach (var parent in accesslist)
+                            {
+                                <li>
+                                    <a href='@(parent.Children.Count > 0 ? "javascript:void(0);" : parent.MenuLink)'>
+                                        <i class="menu-icon @parent.MenuIconClass"></i><span>@parent.AccessName</span>
+                                        @if (parent.Children.Count > 0)
+                                        {
+                                            <i class="accordion-icon fa fa-angle-left"></i>
+                                        }
+                                    </a>
+                                    @if (parent.Children.Count > 0)
+                                    {
+                                        <ul class="sub-menu">
+                                            @foreach (var child in parent.Children)
+                                            {
+                                                <li><a href="@child.MenuLink">@child.AccessName</a></li>
+                                            }
+                                        </ul>
+                                    }
+                                </li>
+
+                            }
+                        }
+                        else if (!string.IsNullOrEmpty(HttpContextAccessor.HttpContext.Session.GetString("AccessName")) &&
+                        HttpContextAccessor.HttpContext.Session.GetString("AccessName").ToUpper() == "ADMIN")
+                        {
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-home"></i><span>SEO & Sitemap</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+
+                                <ul class="sub-menu">
+                                    <li><a href="/Home/SEOTitles">SEO Title</a></li>
+                                    <li><a href="/Home/Editor">Sitemap Editor</a></li>
+                                </ul>
+                            </li>
+
+
+
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-globe"></i><span>Packages</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+
+                                <ul class="sub-menu">
+                                    <li><a href="/Package/PackageType">Package Type</a></li>
+                                    <li><a href="/Package/PackageFeature">Package Feature</a></li>
+                                    <li><a href="/Package">Package List</a></li>
+                                    <li><a href="/Package/Create">Create+</a></li>
+                                    <li><a href="/Package/CityMaster">City Master</a></li>
+                                    <li><a href="/Package/CancellationPolicy">Cancellation Policy</a></li>
+                                    <li><a href="/Package/AccommodationTypes">Accommodation Types</a></li>
+                                    <li><a href="/Package/TransferTypes">Transfer Types</a></li>
+                                    <li><a href="/Package/PackageMeals">Meals Types</a></li>
+                                    @* <li><a href="/Package/CountryCityPage">Country City Pages</a></li> *@
+                                    <li><a href="/Package/HolidayMaster">CityBreak Master</a></li>
+                                    <li><a href="/Package/ManagePackageCountryImages">Manage Package Country Images</a></li>
+                                    <li><a href="/Package/BestTimeToVisitMst">Best Time To Visit Master</a></li>
+
+                                    <li><a href="/Package/SmartHolidayExperience">Smart Experience</a></li>
+                                    <li><a href="/Package/SmartHolidayInterest">Smart Interest</a></li>
+                                    <li><a href="/Package/SmartHolidayTripType">Trip Type</a></li>
+
+                                </ul>
+                            </li>
+
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-binoculars"></i><span>Activities</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+
+                                <ul class="sub-menu">
+                                    <li><a href="/Activities">Activity List</a></li>
+                                    <li><a href="/Activities/ActivityCreate">Create Activity</a></li>
+                                    @* <li><a href="/Activities/CountryCityPage">Country City Pages</a></li> *@
+                                    <li><a href="/Activities/MasterActivityType">Master Activity Type</a></li>
+                                    <li><a href="/Activities/MasterCancellationPolicy">Master Cancellation Policy</a></li>
+                                    <li><a href="/Activities/MasterIncludes">Master Includes</a></li>
+                                    <li><a href="/Activities/MasterTransfer">Master Transfer</a></li>
+                                    <li><a href="/Activities/MasterState">Master State</a></li>
+                                    <li><a href="/Activities/MasterCity">Master City</a></li>
+                                    <li><a href="/Activities/FeaturedActivities">Featured Activities</a></li>
+                                    <li><a href="/Activities/ThingsToDoActivity">ThingsToDo for Activity</a></li>
+                                    <li><a href="/Activities/Type">Smart Type</a></li>
+                                    <li><a href="/Activities/Group">Smart Group</a></li>
+                                    <li><a href="/Activities/Experience">Smart Experience</a></li>
+                                    <li><a href="/Activities/AddOns">Smart AddOns</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-umbrella"></i><span>Staycations</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+
+                                <ul class="sub-menu">
+                                    <li><a href="/Staycation/StaycationType">Staycation Type</a></li>
+                                    <li><a href="/Staycation/RoomMaster">Room Master</a></li>
+                                    <li><a href="/Staycation/StaycationFacilities">Facilities Master</a></li>
+                                    <li><a href="/Staycation/StaycationFeature">Feature Master</a></li>
+                                    <li><a href="/Staycation/RoomFacilities">Room Facilities Master</a></li>
+                                    <li><a href="/Staycation/StaycationFacilities">Staycation Facilities</a></li>
+                                    <li><a href="/Staycation/StaycationFeature">Staycation Feature</a></li>
+                                    <li><a href="/Staycation/RoomFacilities">Room Facilities</a></li>
+                                    <li><a href="/Staycation/CityMaster">City Master</a></li>
+                                    <li><a href="/Staycation">List</a></li>
+                                    <li><a href="/Staycation/Create">Create</a></li>
+                                    @* <li><a href="/Staycation/BannerImage">Banner Upload</a></li> *@
+                                    @* <li><a href="/Staycation/CountryCityPage">Country City Pages</a></li> *@
+
+                                    <li><a href="/Staycation/SmartStaycationExperience">Smart Experience</a></li>
+                                    <li><a href="/Staycation/SmartStaycationInclusion">Smart Inclusion</a></li>
+                                    <li><a href="/Staycation/SmartStaycationPrefferedHotel">Smart Preferred Hotel</a></li>
+                                    <li><a href="/Staycation/SmartStaycationGroup">Smart Group</a></li>
+
+                                </ul>
+                            </li>
+
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-globe"></i><span>Visa</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+                                <ul class="sub-menu">
+                                    @*  <li><a href="/Common/GetBannerImages">Banner List</a></li>
+								<li><a href="/Common/ReviewList">Review List</a></li>
+								<li><a href="/Common/MissionstatementtList">Mission Statement</a></li> *@
+                                    <li><a href="/Visa/VisaFacilities" target="_blank">Visa Facilities</a></li>
+                                    <li><a href="/Visa/Visalist" target="_blank">Visa List</a></li>
+                                    <li><a href="/Visa/Create" target="_blank">Create</a></li>
+                                    <li><a href="/Visa/ManageVisaCountryImages" target="_blank">Country Image</a></li>
+                                    <li><a href="/Visa/VisaBanners" target="_blank">Visa Banners</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-hotel"></i><span>Hotel</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+                                <ul class="sub-menu">
+                                    <li><a href="/Hotel/Index">Hotels List</a></li>
+                                    <li><a href="/Hotel/CountryManage">Discovered Countries</a></li>
+                                    <li><a href="/Hotel/TopCityManage">Top Cities</a></li>
+                                    <li><a href="/Hotel/HotelReviewList">Create Hotel Review</a></li>
+                                    <li><a href="/Hotel/List">City Based on Country - Type</a></li>
+                                    <li><a href="/Hotel/AddCityIso">Add ISO</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-globe"></i><span>Other</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+                                <ul class="sub-menu">
+                                    <li><a href="/Common/GetBannerImages">Banner List</a></li>
+                                    <li><a href="/Common/ReviewList">Review List</a></li>
+                                    <li><a href="/Common/MissionstatementtList">Mission Statement</a></li>
+
+                                    @* <li><a href="/Package/DynamicPage">Dynamic Page</a></li> *@
+                                    <li><a href="/Common/UserList">User List</a></li>
+                                    @* <li><a href="/Common/SeasonalDealPage">Seasonal Deals</a></li> *@
+                                    <li><a href="/Common/SeasonalDealPagePart2">Seasonal Deals Category</a></li>
+                                    <li><a href="/Common/SeasonalDealPagePart2Data">Seasonal Deals Sub Category</a></li>
+                                    <li><a href="/Home/HomePage">Home Page</a></li>
+                                    <li><a href="/Common/ThingsToDoPage">Things To Do Page</a></li>
+                                    <li><a href="/Common/EnquiryList">Enquiry List</a></li>
+                                    <li><a href="/Common/BirthdayReminders">Birthday Reminders</a></li>
+                                    <li><a href="/Common/CartReminders">Cart Reminders</a></li>
+                                    <li><a href="/Package/DiscoverOptions">Discover More</a></li>
+                                    <li><a href="/Common/AddEditRole">Role Master</a></li>
+                                    <li><a href="/Common/AccessRoleMapping">Role Access</a></li>
+                                    <li><a href="/Common/AddEditEmployee">Employee Master</a></li>
+                                    <li><a href="/Common/FooterHeadings">Footer Links</a></li>
+                                    <li><a href="/Common/ExitPageEnquiryList">Exit Page Enquiry</a></li>
+                                    <li><a href="/Common/CountryCityPage">Country City Pages</a></li>
+                                    <li><a href="/Common/CountryCityPageNew">Country City Pages New</a></li>
+                                    <li><a href="/Common/EngageList">Engage List</a></li>
+
+
+
+
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon icon-share"></i><span>Refer And Earn</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+
+                                <ul class="sub-menu">
+                                    <li><a href="/Common/ReferalTop">Referal Top</a></li>
+
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon icon-camera"></i><span>Testimonials</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+
+                                <ul class="sub-menu">
+                                    <li><a href="/Common/CaptureMomentsList">Capture Moments List</a></li>
+                                    <li><a href="/Common/CustomerExperienceList">Customer Experience List</a></li>
+
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon icon-blog"></i><span>Blog</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+
+                                <ul class="sub-menu">
+                                    <li><a href="/Blog/CategoryMaster">Category Master</a></li>
+                                    <li><a href="/Blog/RegionMaster">Tag Master</a></li>
+                                    <li><a href="/Blog/Index">Blog List</a></li>
+                                    <li><a href="/Blog/BlogComment">Blog Comments</a></li>
+                                    <li><a href="/Blog/TravelGuideIndex">Travel Guide</a></li>
+                                    <li><a href="/Blog/AuthorProfile">Author Profile Master</a></li>
+
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-gift"></i><span>Coupon</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+
+                                <ul class="sub-menu">
+                                    <li><a href="/Coupon">Coupon List</a></li>
+                                    <li><a href="/Coupon/Create">Creat Coupon</a></li>
+                                    <li><a href="/Coupon/CategoryMaster">Category Master</a></li>
+                                    <li><a href="/Coupon/CouponStatement">Coupon Statement</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-tag"></i><span>Deals</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+                                <ul class="sub-menu">
+                                    <li><a href="/Common/Deals">Deals Module</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="javascript:void(0);">
+                                    <i class="menu-icon fa fa-mobile"></i><span>Mobile App</span><i class="accordion-icon fa fa-angle-left"></i>
+                                </a>
+                                <ul class="sub-menu">
+                                    <li><a href="/Common/GetBannerImagesApp">Banner Images</a></li>
+                                </ul>
+                            </li>
+                            <li>
+                                <a href="/Common/UserDetails">
+                                    <i class="menu-icon fa fa-user"></i><span>User Details</span>
+                                    @* <i class="accordion-icon fa fa-angle-left"></i> *@
+                                </a>
+                            </li>
+                            <li>
+                                <a href="/Home/BookingList">
+                                    <i class="menu-icon fa fa-ticket"></i><span>Booking</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="/Common/AppDevloper">
+
+                                    <i class="menu-icon fa fa-cogs"></i><span>App Devloper</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="page-content">
+            <div class="page-header">
+                <nav class="navbar navbar-default">
+                    <div class="container-fluid">
+                        <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+                            <ul class="nav navbar-nav">
+                                <li><a href="javascript:void(0)" id="collapsed-sidebar-toggle-button"><i class="fa fa-bars"></i></a></li>
+                                <li><a href="/Login/SignOut" style="color:white"><i class="fa fa-sign-out"></i></a></li>
+                            </ul>
+
+                        </div>
+                    </div>
+                </nav>
+            </div>
+            <div class="page-inner">
+                <div id="main-wrapper">
+                    <div class="row">
+                        @RenderBody()
+                    </div>
+                </div>
+                <div class="page-footer">
+                    <p>Made with <i class="fa fa-heart"></i> by techbinary</p>
+                </div>
+            </div>
+            <div class="page-right-sidebar" id="main-right-sidebar">
+                <div class="page-right-sidebar-inner">
+                    <div class="right-sidebar-top">
+                        <div class="right-sidebar-tabs">
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li role="presentation" class="active" id="chat-tab"><a href="#chat" aria-controls="chat" role="tab" data-toggle="tab">chat</a></li>
+                                <li role="presentation" id="settings-tab"><a href="#settings" aria-controls="settings" role="tab" data-toggle="tab">settings</a></li>
+                            </ul>
+                        </div>
+                        <a href="javascript:void(0)" class="right-sidebar-toggle right-sidebar-close" data-sidebar-id="main-right-sidebar"><i class="icon-close"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (ViewBag.SkipJQueryLoad == null || ViewBag.SkipJQueryLoad == false)
+    {
+        <script src="/assets/plugins/jquery/jquery-3.1.0.min.js"></script>
+    }
+
+    <script src="/assets/plugins/bootstrap/js/bootstrap.min.js"></script>
+    <script src="/assets/plugins/jquery-slimscroll/jquery.slimscroll.min.js"></script>
+    <script src="/assets/plugins/uniform/js/jquery.uniform.standalone.js"></script>
+    <script src="/assets/plugins/switchery/switchery.min.js"></script>
+    <script src="/assets/js/space.min.js"></script>
+    <script src="~/Scripts/JsCommonAjaxCall.js"></script>
+    <script src="~/Scripts/angular.min.js"></script>
+    <script src="~/Scripts/summernote.min.js"></script>
+    <script src="~/Scripts/JScriptValidation.js"></script>
+    @RenderSection("scripts", required: false)
+
+
+</body>
+</html>                                                                                                                                                                                                                                                                                                                  

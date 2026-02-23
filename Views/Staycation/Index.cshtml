@@ -1,0 +1,1097 @@
+﻿@using NHBackendMigration.ViewModel
+@model NHBackendMigration.ViewModel.StaycationListResponse
+
+@{
+    ViewBag.Title = "Staycation List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var CountryList = ViewBag.CountryList;
+    List<Staycation_TypeEnt> StaycationTypes = ViewBag.StaycationType;
+
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+    }
+
+    .scroll_this {
+        height: 365px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+    .table {
+        table-layout: fixed; /* Ensures column width consistency */
+        width: 100%;
+    }
+
+    .mar_left {
+        margin-left: 15px;
+    }
+    .L_color_r {
+        color: red;
+    }
+
+    .L_color_y {
+        color: #ffa200;
+    }
+
+    .L_color_i {
+        color: #5bc0de !important;
+    }
+</style>
+<div id="main-wrapper">
+    <div class="">
+
+        <div class="page-title">
+            
+        </div>
+
+        <div class="page-title btnAndTitle">
+			<div class="col-md-9">
+                <h3 class="breadcrumb-header">Staycation List</h3>
+			</div>
+			<div class="col-md-2">
+                <p id="lblTotalStaycations">Total Staycations Count: 0</p>
+			</div>
+			
+		</div>
+
+
+
+        <div class="row">
+            <div class="col-md-3">
+                <label>Search Text (Name/Slug)</label>
+                <input type="text" class="form-control" name="SearchText" id="search_text" autocomplete="off" />
+            </div>
+            <div class="col-md-3">
+                <label>Country</label>
+               @*  <select class="form-control" id="CountryId" asp-items="@(new SelectList(country,"ID","Name"))" onchange=" GetCityList()"></select> *@
+                <select class="form-control" id="countryId" name="CountryId">
+                    <option value="0">Select Country</option>
+                    @foreach (var country in ViewBag.CountryList)
+                    {
+                        <option value="@country.ID">@country.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3" id="StateOption">
+                <label>State</label>
+                <select class="form-control" id="StateId" name="State" onchange="GetCitiesByState()">
+                    <option value="0">Select State</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>City</label>
+                <select class="form-control" id="city" name="CityId">
+                    <option value="0">Select City</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Staycation Type</label>
+                @* <select class="form-control" id="StaycationType" name="StaycationType" asp-items="@(new SelectList(StaycationTypes,"StaycationTypeId","StaycationTypeName"))"></select> *@
+                <select class="form-control" id="StaycationType" name="StaycationType">
+                    <option value="0">Select Staycation Type</option>
+                    @if (ViewBag.staycationtype != null)
+                    {
+                        foreach (var staycationType in ViewBag.staycationtype)
+                        {
+                            <option value="@staycationType.StaycationTypeId">
+                                @staycationType.StaycationTypeName
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Staycation Status</label>
+                <select class="form-control" id="staycationStatus" name="staycationStatus">
+                    <option value="0">All Staycation</option>
+                    <option value="1">Only Active</option>
+                    <option value="2">Only In-Active</option>
+                    <option value="3">Active But Expire</option>
+                    <option value="4">Active But Expire Within 30 Days</option>
+                    <option value="5">City Not Added</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <br />
+                <button class="btn btn-primary" style="margin-top: 4px;" onclick="Search()" type="submit">
+                    Search
+                </button>
+            </div>
+           @*  <div class="col-md-1">
+                <br />
+                <button class="btn btn-primary" ng-click="Search(1)">Search</button>
+            </div> *@
+            <div class="col-md-1">
+                <br />
+                <button class="btn btn-primary" style="margin-top: 4px;" onclick="window.location.href='/Staycation/Create'">
+                    Create+
+                </button>
+                @* <a class="btn btn-primary" target="_blank" href="/Staycation/Create">Create+</a> *@
+            </div>
+            <div class="col-md-1">
+                <br />
+                <button class="btn btn-primary" style="margin-top: 4px;" onclick="ExportStaycation()">
+                    Export
+                </button>
+            </div>
+            
+            @* <div class="col-md-1">
+                <br />
+                <button class="btn btn-danger" style="margin-top: 4px;" type="button" onclick="InActiveExpStaycation()">Mark InActiveExpStaycation</button>
+            </div> *@
+            
+        </div>
+
+        <div class="row" style="margin-top: 10px;">
+            <div class="col-md-12">
+                <!-- Table Header -->
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">S.NO</th>
+                            <th style="width: 10%;">Staycation Id</th>
+                            <th style="width: 20%;">Staycation Name</th>
+                            <th style="width: 15%;">Slug</th>
+                            <th style="width: 10%;">Country</th>
+                            <th style="width: 15%;">City</th>
+                            <th style="width: 15%;">Staycation Type</th>
+                            <th style="width: 10%;">Status</th>
+                            <th style="width: 10%;">Edit</th>
+                        </tr>
+                    </thead>
+                </table>
+
+                <!-- Scrollable Table Body -->
+                <div class="scroll_this">
+                    <table class="table table-striped table-bordered">
+                        <tbody id="StaycationListContainer">
+                            <tr>
+                                <td colspan="9" class="text-center" style="font-size: 18px; font-weight: 800;">
+                                    Staycation Not Found...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table Footer -->
+                <table class="table table-striped table-bordered">
+                    <tfoot>
+                        <tr>
+                            <td colspan="9">
+                                Page Size:
+                                <select name="PageSize" id="pageSize">
+                                    <option value="10">10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="300">300</option>
+                                    <option value="500">500</option>
+                                </select>
+                                Page:
+                                <select name="PageId" id="pageNo">
+                                    <option value="1">1</option>
+                                </select>
+
+                                <button class="btn btn-primary mar_left" id="pagePre" onclick="goBack()" type="submit">&lt; Back</button>
+                                <button class="btn btn-primary mar_left btn-primary-next" id="pageNext" onclick="goNext()" type="submit">Next &gt;</button>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+
+        @* <div class="row">
+            <div class="col-md-12">
+                <table class="table table-striped table-bordered" id="StaycationListContainer">
+                    <thead>
+                        <tr>
+                            <th>S.NO</th>
+                            <th>Staycation Id</th>
+                            <th>Staycation Name</th>
+                            <th>Slug</th>
+                            <th>Country</th>
+                            <th>City</th>
+                            <th>Staycation Type</th>
+                            <th>Status</th>
+                            <th>Edit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                     
+                    </tbody>
+                </table>
+                <!-- Table Footer -->
+                <table class="table table-striped table-bordered">
+                    <tfoot>
+                        <tr>
+                            <td colspan="8">
+                                Page Size:
+                                <select name="PageSize" id="pageSize">
+                                    <option value="10">10</option>
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="200">200</option>
+                                    <option value="400">400</option>
+                                </select>
+                                Page:
+                                <select name="PageId" id="pageNo">
+                                    <option value="1">1</option>
+                                </select>
+
+
+                                <button class="btn btn-primary mar_left" id="pagePre" onclick="goBack()" type="submit"> &lt; Back </button>
+                                <button class="btn btn-primary mar_left btn-primary-next" id="pageNext" onclick="goNext()" type="submit">Next &gt;</button>
+
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+        </div> *@
+    </div>
+</div>
+@section Scripts {
+    <script>
+        var totlePage = 0;
+        var selectedPageSize = 10;
+        var selectedPageNo = 1;
+        var searchText = "";
+        var selectedCountry = 0;
+        var selectdCity = 0;
+        var selectdState = 0;
+        var selectedPackageType = 0;
+        var selectedPackageStatus = 0;
+
+         /* get data on page load */
+        getStaycation().then(result => {
+
+            generateStaycationList(result.staycations,result.index);
+            totlePage = result.totalPage;
+            // $("#lblTotalStaycations").text(result.totalStaycations);
+            generatePageOptions(result.totalPage);
+
+            if(selectedPageNo==totlePage)
+            {
+                togglePageButtons(true, false);
+            }
+            if(selectedPageNo==1 && selectedPageNo !=totlePage)
+            {
+                togglePageButtons(false, true);
+            }
+            if(selectedPageNo==1 && selectedPageNo ==totlePage)
+            {
+                togglePageButtons(false, false);
+            }
+
+        });
+         // $(document).ready(function () {
+         //    debugger;
+         //   BindStaycations();
+         // });
+        function GetCityList(id) {
+            var CountryId = { countryId: $("#CountryId").val() };
+            $.ajax({
+                type: "GET",
+               // url: '@Url.Action("GetCityList", "Home")',
+                url: "/Staycation/GetCitiesByCountryId",
+                dataType: "json",
+                data: CountryId,
+                cache: false,
+                success: function (data) {
+                    debugger;
+
+                    var s = '<option value="-1">Please Select a City</option>';
+                    for (var i = 0; i < data.length; i++) {
+                        s += '<option value="' + data[i].cityId + '">' + data[i].cityName + '</option>';
+                    }
+                    $("#CityId").html(s);
+                }
+            });
+        }
+
+
+        function InActiveExpStaycation() {
+               $.ajax({
+                   url: "/Staycation/InActiveExpStaycation",
+                   type: "GET",
+                   success: function (data)
+                   {
+                      alert(data.message);
+                   },
+                   error: function (xhr, status, error) {
+                       console.error("Error fetching states:", error);
+                   }
+               });
+           }
+
+
+
+        //  function BindStaycations() {
+        //      let requestData = {
+        //                          SearchText:"",
+        //                          CountryId:"",
+        //                          CityId:"",
+        //                          StaycationType:"",
+        //                          PageSize:"",
+        //                          PageId:""
+        //                        };
+        //     $.ajax({
+        //         url: "/Staycation/GetStaycationList",
+        //         type: "GET",
+        //         data: requestData,
+        //         success: function (data) 
+        //         {
+        //             console.log(data);
+        //             var rows = "";
+        //             debugger;
+        //             $.each(data, function (index, item) {
+        //                 rows += `<tr>
+        //                             <td>${index + 1}</td>
+        //                             <td>${item.staycationId}</td>
+        //                             <td>${item.staycationName}</td>
+                                   
+        //                             <td>${item.countryName}</td>
+        //                              <td>${item.cityName}</td>
+        //                              <td>${item.staycationTypeName}</td>
+        //                              <td id="cBtn${item.staycationId}" style="width: 10%;">
+        //                                 <button class="${item.status === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}"
+        //                                 onclick="changeStatus(${item.staycationId}, '${item.status}')">
+        //                                 ${item.status}
+        //                                 </button>
+        //                             </td>
+        //                             <td>
+        //                                 <a class="btn btn-sm btn-warning" href="/Staycation/Create?StaycationId=${item.staycationId}">Edit</a>
+        //                             </td>
+        //                         </tr>`;
+        //             });
+        //             $("#StaycationListContainer tbody").html(rows);
+        //         }
+        //     });
+        // }
+
+        function changeStatus(staycationId, currentStatus) {
+            // Convert string status to boolean
+            const newStatus = currentStatus === "Active" ? false : true;
+            const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this Staycation?`;
+
+            if (!confirm(msg)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Staycation/UpdateStaycationStatus',
+                type: 'POST',
+                data: { StaycationId: staycationId, NewStatus: newStatus },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") {
+                        updateStatusInDOM(staycationId, newStatus);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating the staycation status.');
+                }
+            });
+        }
+
+        function updateStatusInDOM(staycationId, newStatus) {
+            const statusElement = document.getElementById(`cBtn${staycationId}`);
+            const newStatusText = newStatus ? 'Active' : 'In-Active';
+
+            // Determine only the button class (leave row and other elements untouched)
+            const buttonClass = newStatusText === 'In-Active' ? 'btn btn-danger' : 'btn btn-default';
+
+            // Update only the button
+            statusElement.innerHTML = `
+                <button class="${buttonClass}" onclick="changeStatus(${staycationId}, '${newStatusText}')">
+                    ${newStatusText}
+                </button>
+            `;
+        }
+
+        function GetCitiesByState()
+        {
+            var countryId = parseInt($("#countryId").val(), 10) || 0;
+            var stateId = parseInt($("#StateId").val(), 10) || 0;
+
+            if (stateId !== 0)
+            {
+                $.ajax({
+                    url: "/Package/GetCitiesByCountryId",
+                    type: "GET",
+                    data: {
+                        countryId: countryId,
+                        stateId: stateId
+                    },
+                    dataType: "json",
+                    success: function (data)
+                    {
+                        var cityDropdown = $("#city");
+                        cityDropdown.empty();
+
+                        if (data.length > 0)
+                        {
+                            cityDropdown.append('<option value="0">Select City</option>');
+
+                            $.each(data, function (index, city)
+                            {
+                                cityDropdown.append('<option value="' + city.cityId + '">' + city.cityName + '</option>');
+                            });
+                        }
+                        else
+                        {
+                            cityDropdown.append('<option value="0">No cities available</option>');
+                        }
+                    },
+                    error: function (error) {
+                        console.log("Error fetching cities:", error);
+                    }
+                });
+            }
+            else
+            {
+                $("#city").empty().append('<option value="0">Select City</option>'); // Reset city dropdown
+            }
+        }
+        function Search()
+        {
+            //get daat feom database
+            getStaycation().then(result => {
+                 generateStaycationList(result.staycations, result.index);
+
+
+                totlePage = result.totalPage;
+                 // $("#lblTotalStaycations").text(result.totalStaycations);
+                generatePageOptions(result.totalPage);
+
+                selectedPageNo = parseInt($('#pageNo').val());
+
+                if(selectedPageNo==totlePage)
+                {
+                    togglePageButtons(true, false);
+                }
+                if(selectedPageNo==1 && selectedPageNo !=totlePage)
+                {
+                    togglePageButtons(false, true);
+                }
+                if(selectedPageNo==1 && selectedPageNo ==totlePage)
+                {
+                    togglePageButtons(false, false);
+                }
+                if(selectedPageNo > 1 && selectedPageNo < totlePage)
+                {
+                    togglePageButtons(true, true);
+                }
+
+            });
+
+        }
+
+         function showLoading() {
+            let $container = $('#StaycationListContainer');
+            $container.html(`
+                <tr>
+                    <td colspan="8">
+                        <div class="loading-wrapper">
+                            <div class="loading-spinner"></div>
+                            <p class="loading-text">Loading Staycations...</p>
+                        </div>
+                    </td>
+                </tr>
+            `);
+        }
+
+        // function generateStaycationList(StaycationList) {
+        //     let $container = $('#StaycationListContainer tbody');
+        //     console.log(StaycationList);
+        //     // Clear existing content
+        //     $container.empty();
+
+        //     if (StaycationList.length === 0) {
+        //         // Show "Staycation Not Found" message if no data
+        //         $container.append(`
+        //             <tr>
+        //                 <td colspan="8" class="text-center" style="font-size: 18px; font-weight: 800;">Staycation Not Found...</td>
+        //             </tr>
+        //         `);
+        //         return;
+        //     }
+        //        const startIndex = (selectedPageNo - 1) * selectedPageSize;
+        //     $.each(StaycationList, function (index, item) {
+        //          let srNo = startIndex + index + 1;
+        //         let row = `<tr>
+        //                             <td>${index + 1}</td>
+        //                             <td>${item.staycationId}</td>
+        //                             <td>${item.staycationName}</td>
+        //                             <td>${item.slug}</td>
+        //                             <td>${item.countryName}</td>
+        //                              <td>${item.cityName}</td>
+        //                              <td>${item.staycationTypeName}</td>
+        //                              <td id="cBtn${item.staycationId}" style="width: 10%;">
+        //                                 <button class="${item.status === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}"
+        //                                 onclick="changeStatus(${item.staycationId}, '${item.status}')">
+        //                                 ${item.status}
+        //                                 </button>
+        //                             </td>
+        //                             <td>
+        //                                 <a class="btn btn-sm btn-warning" href="/Staycation/Create?StaycationId=${item.staycationId}">Edit</a>
+        //                             </td>
+        //                         </tr>`;
+
+        //         $container.append(row);
+
+        //     });
+        // }
+
+        // function generateStaycationList(StaycationList) {
+        //     let $container = $('#StaycationListContainer tbody');
+        //     $container.empty();
+
+        //     if (StaycationList.length === 0) {
+        //         $container.append(`
+        //             <tr>
+        //                 <td colspan="9" class="text-center" style="font-size: 18px; font-weight: 800;">Staycation Not Found...</td>
+        //             </tr>
+        //         `);
+        //         return;
+        //     }
+
+        //     const startIndex = (selectedPageNo - 1) * selectedPageSize;
+
+        //     $.each(StaycationList, function (index, item) {
+        //         let srNo = startIndex + index + 1;
+
+        //         // Determine class based on isExpire
+        //         let statusClass = "";
+        //         if (item.status !== "In-Active") {
+        //             if (item.isExpire === 1) statusClass = "L_color_r";
+        //             else if (item.isExpire === 2) statusClass = "L_color_y";
+        //             else if (item.isExpire === 3) statusClass = "L_color_i";
+        //         }
+
+        //         let row = `
+        //             <tr class="${statusClass}">
+        //                 <td>${srNo}</td>
+        //                 <td>${item.staycationId}</td>
+        //                 <td>${item.staycationName}</td>
+        //                 <td>${item.slug}</td>
+        //                 <td>${item.countryName}</td>
+        //                 <td>${item.cityName}</td>
+        //                 <td>${item.staycationTypeName}</td>
+        //                 <td id="cBtn${item.staycationId}">
+        //                     <button class="btn ${item.status === 'In-Active' ? 'btn-danger' : 'btn-default'} ${statusClass}"
+        //                         onclick="changeStatus(${item.staycationId}, '${item.status}')">
+        //                         ${item.status}
+        //                     </button>
+        //                 </td>
+        //                 <td>
+        //                     <a target="_blank" href="/Staycation/Create?StaycationId=${item.staycationId}" class="${statusClass}">
+        //                         <i class="fa fa-edit editBtn btn btn-sm btn-warning"></i>
+        //                     </a>
+        //                 </td>
+        //             </tr>
+        //         `;
+
+        //         $container.append(row);
+        //     });
+        // }
+
+                function generateStaycationList(StaycationList) {
+            let $container = $('#StaycationListContainer');
+            $container.empty();
+
+            if (StaycationList.length === 0) {
+                $container.append(`
+                    <tr>
+                        <td colspan="9" class="text-center" style="font-size: 18px; font-weight: 800;">Staycation Not Found...</td>
+                    </tr>
+                `);
+                return;
+            }
+
+            const startIndex = (selectedPageNo - 1) * selectedPageSize;
+
+            $.each(StaycationList, function (index, item) {
+                let srNo = startIndex + index + 1;
+
+                // Determine row highlight class based on IsExpire and status
+                let statusClass = "";
+                if (item.status !== "In-Active") {
+                    if (item.isExpire === 1) statusClass = "L_color_r";
+                    else if (item.isExpire === 2) statusClass = "L_color_y";
+                    else if (item.isExpire === 3) statusClass = "L_color_i";
+                }
+
+                let row = `
+                    <tr class="${statusClass}">
+                        <td style="width: 5%;">${srNo}</td>
+                        <td style="width: 10%;">${item.staycationId}</td>
+                        <td style="width: 20%;">${item.staycationName}</td>
+                        <td style="width: 15%;">${item.slug}</td>
+                        <td style="width: 10%;">${item.countryName}</td>
+                        <td style="width: 15%;">${item.cityName}</td>
+                        <td style="width: 15%;">${item.staycationTypeName}</td>
+                        <td id="cBtn${item.staycationId}" style="width: 10%;">
+                            <button class="btn ${item.status === 'In-Active' ? 'btn-danger' : 'btn-default'} ${statusClass}"
+                                onclick="changeStatus(${item.staycationId}, '${item.status}')">
+                                ${item.status}
+                            </button>
+                        </td>
+                        <td style="width: 10%;">
+                            <a target="_blank" href="/Staycation/Create?StaycationId=${item.staycationId}" class="${statusClass}">
+                                <i class="fa fa-edit editBtn btn btn-sm btn-warning"></i>
+                            </a>
+                        </td>
+                    </tr>
+                `;
+
+                $container.append(row);
+            });
+        }
+
+
+        /* Function to Get page Size */
+        const pageSize = $('#pageSize');
+
+        pageSize.on('change', function () {
+            selectedPageSize = parseInt($(this).val());
+
+            if (selectedPageSize > totlePage) {
+                $('#pageNo').val(1);
+            }
+
+            // Get data from database
+            getStaycation().then(result => {
+                generateStaycationList(result.staycations,result.index );
+                totlePage = result.totalPage;
+                 // $("#lblTotalStaycations").text(result.totalStaycations);
+                generatePageOptions(result.totalPage);
+
+                selectedPageNo = parseInt($('#pageNo').val());
+
+                if (selectedPageNo == totlePage) {
+                    togglePageButtons(true, false);
+                }
+                if (selectedPageNo == 1 && selectedPageNo != totlePage) {
+                    togglePageButtons(false, true);
+                }
+                if (selectedPageNo == 1 && selectedPageNo == totlePage) {
+                    togglePageButtons(false, false);
+                }
+                if (selectedPageNo > 1 && selectedPageNo < totlePage) {
+                    togglePageButtons(true, true);
+                }
+            });
+        });
+
+        /* Function to show or hide page navigation buttons */
+        function togglePageButtons(showPrev, showNext) {
+            $('#pageNext').css('display', showNext ? 'inline-block' : 'none');
+            $('#pagePre').css('display', showPrev ? 'inline-block' : 'none');
+        }
+
+        /* Function to generate page number options and get pagenumber */
+        function generatePageOptions(totalPage)
+        {
+            const $pageNoSelect = $('#pageNo');
+            $pageNoSelect.empty(); // Clear existing options
+
+            for (let i = 1; i <= totalPage; i++)
+            {
+                $pageNoSelect.append(`<option value="${i}">${i}</option>`);
+            }
+
+            $pageNoSelect.off('change').on('change', function () {
+                // Get data from database
+                getStaycation().then(result => {
+                    generateStaycationList(result.staycations,result.index );
+                    totlePage = result.totalPage;
+                     // $("#lblTotalStaycations").text(result.totalStaycations);
+                    selectedPageNo = parseInt($('#pageNo').val());
+
+                    if (selectedPageNo == totlePage) {
+                        togglePageButtons(true, false);
+                    }
+                    if (selectedPageNo == 1 && selectedPageNo != totlePage) {
+                        togglePageButtons(false, true);
+                    }
+                    if (selectedPageNo == 1 && selectedPageNo == totlePage) {
+                        togglePageButtons(false, false);
+                    }
+                    if (selectedPageNo > 1 && selectedPageNo < totlePage) {
+                        togglePageButtons(true, true);
+                    }
+                });
+            });
+        }
+
+
+        /* Function to get Staycation list */
+        async function getStaycation()
+        {
+           // showLoading();
+            let searchText = $('#search_text').val().trim();
+            let selectedCountry = parseInt($('#countryId').val());
+            let selectedCity = parseInt($('#city').val());
+            let selectedStaycationType = parseInt($('#StaycationType').val());
+            selectedPageSize = parseInt($('#pageSize').val());
+            selectedPageNo = parseInt($('#pageNo').val());
+            let selectedState = parseInt($('#StateId').val());
+            let selectedStaycationStatus = parseInt($('#staycationStatus').val());
+
+            const data = {
+                SearchText: searchText,
+                CountryId: selectedCountry,
+                CityId: selectedCity,
+                StaycationType: selectedStaycationType,
+                PageSize: selectedPageSize,
+                PageId: selectedPageNo,
+                StateId: selectedState,
+                StaycationStatus: selectedStaycationStatus
+            };
+
+            // console.log(data);
+
+            try
+            {
+                const response = await fetch('/Staycation/GetStaycationList', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const result = await response.json();
+                
+                // Handle empty response
+
+                if (!result.staycations || result.staycations.length === 0) 
+                {
+                    $('#lblTotalStaycations').text('Total Staycations Count: ' + 0);
+                    return { staycations: [], totalPage: 1 };
+                }
+                $('#lblTotalStaycations').text('Total Staycations Count: ' + result.totalStaycations);
+                 
+                // console.log('Staycations:', result.staycations);
+                // console.log('Total Page:', result.totalPage);
+                // console.log('Total Staycations:', result.totalStaycations);
+                return result;
+            }
+            catch (error) {
+                console.error('Error fetching Staycation list:', error);
+                return { staycations: [], totalPage: 0 }; // Return empty list to prevent crashes
+            }
+        }
+
+        function ExportStaycation()
+        {
+           // showLoading();
+            let searchText = $('#search_text').val().trim();
+            let selectedCountry = parseInt($('#countryId').val());
+            let selectedCity = parseInt($('#city').val());
+            let selectedStaycationType = parseInt($('#StaycationType').val());
+            selectedPageSize = 0;
+            selectedPageNo = 0;
+            let selectedState = parseInt($('#StateId').val());
+            let selectedStaycationStatus = parseInt($('#staycationStatus').val());
+
+            const data = {
+                SearchText: searchText,
+                CountryId: selectedCountry,
+                CityId: selectedCity,
+                StaycationType: selectedStaycationType,
+                // PageSize: selectedPageSize,
+                // PageId: selectedPageNo,
+                StateId: selectedState,
+                StaycationStatus: selectedStaycationStatus
+            };
+
+            // console.log(data);
+
+            try
+            {
+                $.ajax({
+                    url: '/Staycation/ExportStaycation',
+                    type: 'POST',
+                    data: data,
+                    xhrFields: {
+                        responseType: 'blob'
+                    },
+                    success: function (data, status, xhr) {
+                        debugger
+                        var blob = new Blob([data], {
+                            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        });
+
+                        var downloadUrl = URL.createObjectURL(blob);
+                        var a = document.createElement("a");
+                        a.href = downloadUrl;
+
+                        var filename = "StaycationList.xlsx";
+                        var disposition = xhr.getResponseHeader('Content-Disposition');
+                        // if (disposition && disposition.indexOf('filename=') !== -1) {
+                        // 	filename = disposition.split('filename=')[1].replace(/['"]/g, "");
+                        // }
+
+                        a.download = filename;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+
+                        // ✅ Hide modal after download starts
+                        //$('#ExportBookings').modal('hide');
+                    },
+                    error: function () {
+                        alert("Failed to export. Please try again.");
+                    }
+                });
+
+                // if (!response.ok) {
+                //     throw new Error('Network response was not ok');
+                // }
+
+                // const result = await response.json();
+
+                // // Handle empty response
+                // if (!result.staycations || result.staycations.length === 0) {
+
+                //     return { staycations: [], totalPage: 1 };
+                // }
+
+                // // console.log('Staycations:', result.Staycations);
+                // // console.log('Total Page:', result.totalPage);
+                // return result;
+            }
+            catch (error) {
+                console.error('Error fetching Staycation list:', error);
+                return { staycations: [], totalPage: 0 }; // Return empty list to prevent crashes
+            }
+        }
+
+
+
+         /* Function to get city on chnage country */
+        $('#countryId').change(async function ()
+        {
+             $('#city').empty().append($('<option>', {
+                    value: '0',
+                    text: 'Select City'
+                }));
+                $('#StateId').empty().append($('<option>', {
+                    value: '0',
+                    text: 'Select State'
+                }));
+            var countryId = parseInt($("#countryId").val(), 10) || 0;
+            // if (countryId != 0 && countryId!=101)
+            // {
+            //     $('#StateOption').hide();
+            //     $('#StateId').val('0');
+            //     fetchCities(countryId);
+            // }
+            // else if (countryId==101)
+            // {
+                $('#StateOption').show();
+                getStateList(countryId);
+            // }
+            // else
+            // {
+            //     $('#StateOption').hide();
+            //     // Clear city options when country is not selected
+            //     $('#city').empty().append($('<option>', {
+            //         value: '0',
+            //         text: 'Select City'
+            //     }));
+            // }
+        });
+
+
+        function getStateList(countryId)
+        {
+            $.ajax({
+                url: "/Package/GetPackageStateList?CountryId=" + countryId,
+                type: "GET",
+                success: function (data)
+                {
+                    var stateDropdown = $("#StateId");
+                    stateDropdown.empty();
+                    stateDropdown.append('<option value="0" selected="selected">Select State</option>');
+
+                    $.each(data, function (index, state) {
+                        stateDropdown.append('<option value="' + state.id + '">' + state.name + '</option>');
+                    });
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error fetching states:", error);
+                }
+            });
+        }
+
+        function GetCitiesByState()
+        {
+            var countryId = parseInt($("#countryId").val(), 10) || 0;
+            var stateId = parseInt($("#StateId").val(), 10) || 0;
+
+            if (stateId !== 0)
+            {
+                $.ajax({
+                    url: "/Staycation/GetCitiesByCountryId",
+                    type: "GET",
+                    data: {
+                        countryId: countryId,
+                        stateId: stateId
+                    },
+                    dataType: "json",
+                    success: function (data)
+                    {
+                        var cityDropdown = $("#city");
+                        cityDropdown.empty();
+
+                        if (data.length > 0)
+                        {
+                            cityDropdown.append('<option value="0">Select City</option>');
+
+                            $.each(data, function (index, city)
+                            {
+                                cityDropdown.append('<option value="' + city.cityId + '">' + city.cityName + '</option>');
+                            });
+                        }
+                        else
+                        {
+                            cityDropdown.append('<option value="0">No cities available</option>');
+                        }
+                    },
+                    error: function (error) {
+                        console.log("Error fetching cities:", error);
+                    }
+                });
+            }
+            else
+            {
+                $("#city").empty().append('<option value="0">Select City</option>'); // Reset city dropdown
+            }
+        }
+
+
+
+        function fetchCities(countryId)
+        {
+            $.ajax({
+                url: "/Staycation/GetCitiesByCountryId",
+                type: "GET",
+                data: {
+                    countryId: countryId
+                },
+                dataType: "json",
+                success: function (data)
+                {
+                    var cityDropdown = $("#city");
+                    cityDropdown.empty();
+
+                    if (data.length > 0) {
+                        cityDropdown.append('<option value="0">Select City</option>');
+
+                        $.each(data, function (index, city) {
+                            cityDropdown.append('<option value="' + city.cityId + '">' + city.cityName + '</option>');
+                        });
+                    }
+                    else
+                    {
+                        cityDropdown.append('<option value="0">No cities available</option>');
+                    }
+                },
+                error: function (error) {
+                    console.log("Error fetching cities:", error);
+                }
+            });
+        }
+
+        function goNext()
+        {
+            selectedPageNo = selectedPageNo + 1;
+            $('#pageNo').val(selectedPageNo);
+
+            if(selectedPageNo==totlePage)
+            {
+                togglePageButtons(true, false);
+            }
+            if(selectedPageNo==1 && selectedPageNo !=totlePage)
+            {
+                togglePageButtons(false, true);
+            }
+            if(selectedPageNo==1 && selectedPageNo ==totlePage)
+            {
+                togglePageButtons(false, false);
+            }
+            if(selectedPageNo > 1 && selectedPageNo < totlePage)
+            {
+                togglePageButtons(true, true);
+            }
+            //get daat feom database
+            getStaycation().then(result => {
+
+                generateStaycationList(result.staycations, result.index);
+                totlePage = result.totalPage;
+                // $("#lblTotalStaycations").text(result.totalStaycations);
+            });
+
+        }
+        function goBack() {
+            selectedPageNo = selectedPageNo - 1;
+            $('#pageNo').val(selectedPageNo);
+
+            if (selectedPageNo == totlePage) {
+                togglePageButtons(true, false);
+            }
+            if (selectedPageNo == 1 && selectedPageNo != totlePage) {
+                togglePageButtons(false, true);
+            }
+            if (selectedPageNo == 1 && selectedPageNo == totlePage) {
+                togglePageButtons(false, false);
+            }
+            if (selectedPageNo > 1 && selectedPageNo < totlePage) {
+                togglePageButtons(true, true);
+            }
+
+            // Get data from the database
+            getStaycation().then(result => {
+                generateStaycationList(result.staycations, result.index);
+                totlePage = result.totalPage;
+                // $("#lblTotalStaycations").text(result.totalStaycations);
+            });
+        }
+    </script>
+}

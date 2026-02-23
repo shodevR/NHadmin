@@ -1,0 +1,870 @@
+﻿@using NHBackendMigration.ViewModel
+@{
+    var activityId = ViewBag.activityId;
+    ViewBag.Title = "Activity Create / Update Options";
+    var Options = ViewBag.ActivityOptions;
+}
+<style>
+    #myModal1, #myModal2{
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    body.modal-open {
+        overflow: hidden;
+    }
+
+    .modal-content {
+        border: 1px solid #626262 !important;
+        margin-top: 20%;
+    }
+
+    #myModal1 .modal-dialog {
+        width: 750px;
+        margin: 30px auto;
+    }
+    #myModal2 .modal-dialog {
+        width: 950px;
+        margin: 30px auto;
+    }
+
+
+    #myModal2 .modal-content {
+        margin-top: 10%;
+    }
+
+    #myModal2 .modal-body
+    {
+        max-height: 350px;
+        overflow-y: scroll;
+    }
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .table-responsive {
+        margin-top: 10px;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: center;
+    }
+
+    th {
+        background-color: #f4f4f4;
+        font-weight: bold;
+    }
+
+    input, select {
+        width: 95%;
+        padding: 6px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+    }
+
+    .btn {
+        cursor: pointer;
+        padding: 7px 12px;
+        border-radius: 3px;
+        font-size: 14px;
+        font-weight: bold;
+        margin: 2px;
+    }
+
+    .add-btn {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .remove-btn {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .add {
+        background: #4CAF50;
+        color: white;
+    }
+
+    .closed {
+        margin-left: 10px;
+    }
+    textarea{
+        width: 100%;
+    }
+
+    .modal-footer, .modal-header {
+        padding: 15px;
+        border: none;
+    }
+</style>
+<div id="main-wrapper">
+    <div class="">
+        @if (Options[0].ActivityId != null && activityId != 0)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Optionstabl">
+                        <li role="presentation" class=""><a href="/Activities/ActivityCreate?activityId=@activityId">Basic Details</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityDescription?ActivityId=@activityId">Description</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityIncludes?ActivityId=@activityId">Includes</a></li>
+                        <li role="presentation" class="active"><a href="/Activities/ActivityOptions?ActivityId=@activityId">Options</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityTransfers?ActivityId=@activityId">Transfer</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityImages?ActivityId=@activityId">Images</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityInclusionExclusion?ActivityId=@activityId">Inclusion/Exclusion</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityBuyingPrice?ActivityId=@activityId">Buying Price</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivitySellingPrice?ActivityId=@activityId">Selling Price</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Create / Update Options</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <table id="activityTable">
+                                <thead>
+                                    <tr>
+                                        <th>Option Name*</th>
+                                        <th>Description</th>
+                                        <th>Time Slot</th>
+                                        <th>Time*</th>
+                                        <th>Operating hours*</th>
+                                        <th>Duration*</th>
+                                        <th>Options Type</th>
+                                        <th>Add/Remove</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="TableBody">
+                                    @for (int i = 0; i < Options.Count; i++)
+                                    {
+                                        var option = Options[i];
+                                        <tr data-index="@i">
+                                            <td class="col-md-2">
+                                                <input type="hidden" id="OptionId_@i" name="Options[@i].OptionId" value="@option.OptionId" />
+                                                <input type="text" id="OptionName_@i" name="Options[@i].OptionName" value="@option.OptionName" placeholder="Enter Option Name" required autocomplete="off" />
+                                            </td>
+                                            <td class="col-md-2">
+                                                <textarea id="OptionDescription_@i" name="Options[@i].OptionDescription" autocomplete="off" placeholder="Enter Option Description">@option.OptionDescription</textarea>
+                                            </td>
+                                            <td class="col-md-1">
+                                                <select id="IsMultipleTimeSlot_@i" name="Options[@i].IsMultipleTimeSlot" class="isMultipleTimeSlot">
+                                                    <option value="false" selected="@(option.IsMultipleTimeSlot == false ? "selected" : null)">Single</option>
+                                                    <option value="true" selected="@(option.IsMultipleTimeSlot == true ? "selected" : null)">Multiple</option>
+                                                </select>
+                                            </td>
+                                            <td class="startCloseTimeSection col-md-2" style="display:@(option.IsMultipleTimeSlot ? "none" : "table-cell")">
+                                                <div class="col-md-12">
+                                                    <input type="time" id="StartTime_@i" name="Options[@i].StartTime" value="@option.StartTime" />
+                                                </div>
+
+                                            </td>
+                                            <td class="addSlotSection col-md-2" style="display:@(option.IsMultipleTimeSlot ? "table-cell" : "none")">
+                                                <div class="col-md-12">
+                                                    <button type="button" class="btn add" onclick="OpenOptionTimeSlots(@option.ActivityId,@option.OptionId,'@option.OptionName')">Set Timeslot</button>
+                                                </div>
+
+                                            </td>
+                                            <td class="col-md-1">
+                                                <div>
+                                                    <button type="button" class="btn btn-primary" onclick="AddOperatingHours(@option.ActivityId,@option.OptionId, '@option.OptionName')">Add Operating hours</button>
+                                                </div>
+
+                                            </td>
+
+                                            <td class="col-md-1">
+                                                <input type="text" id="Duration_@i" name="Options[@i].Duration" value="@option.Duration" placeholder="Enter Duration" autocomplete="off" />
+                                            </td>
+                                            <td class="col-md-1">
+                                                <select id="OptionsTypeId_@i" name="Options[@i].OptionsTypeId">
+                                                    <option value="1" selected="@(option.OptionsTypeId == 1 ? "selected" : null)">Standard</option>
+                                                    <option value="2" selected="@(option.OptionsTypeId == 2 ? "selected" : null)">Combo Deals</option>
+                                                </select>
+                                            </td>
+                                            <td class="col-md-2">
+                                                <button type="button" class="btn remove-btn" onclick="removeOption(this)">Remove-</button>
+                                                <button type="button" class="btn add-btn" onclick="addOption()">Add+</button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <input type="hidden" id="ActivityIdHidden" value="@ViewBag.ActivityId" />
+        <div class="col-md-4">
+            <button class="btn btn-primary" onclick="SaveAllOptionsData()" id="submitButton">Save Options</button>
+        </div>
+    </div>
+</div>
+
+
+
+@* model for Operating hours slot *@
+<div class="row">
+    <div id="myModal1" class="" role="dialog">
+        <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" onclick="CloseOperatingHours()">&times;</button>
+                    <h4 id="OperatingHoursTitle" class="modal-title">Create / Update Activity Operating hours:-</h4>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Open Time*</th>
+                                <th>Close Time*</th>
+                                <th>IsClosed</th>
+                            </tr>
+                        </thead>
+                        <tbody id="OperatingHours-body">
+                            <tr>
+                                <td colspan="4">Please wait...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <input type="hidden" value="0" id="optionIdOperatingHours" />
+                    <button class="btn btn-success" id="saveOperatingHours" onclick="saveOperatingHours()">Save</button>
+                    <button class="btn btn-default" id="CloseOperatingHours" onclick="CloseOperatingHours()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* model for ActivitiesTime slot *@
+<div class="row">
+    <div id="myModal2" class="" role="dialog">
+        <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" onclick="CloseTimeslot()">&times;</button>
+                    <h4 id="ActivitiesTimeSlotTitle" class="modal-title">Create / Update Activity Time Slot</h4>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time*</th>
+                                <th>Sunday</th>
+                                <th>Monday</th>
+                                <th>Tuesday</th>
+                                <th>Wednesday</th>
+                                <th>Thursday</th>
+                                <th>Friday</th>
+                                <th>Saturday</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="Timeslot-body">
+                            <tr>
+                                <td colspan="9">Please wait...</td>
+                            </tr>
+                            
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <input type="hidden" value="0" id="optionIdTimeSlot" />
+                    <button class="btn btn-success" id="saveTimeslot" onclick="saveTimeslot()">Save</button>
+                    <button class="btn btn-default" id="CloseTimeslot" onclick="CloseTimeslot()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+    <script>
+        function OpenOptionTimeSlots(activityId, optionId,OptionName='')
+        {
+            activityId = parseInt(activityId) || 0;
+            optionId = parseInt(optionId) || 0;
+            if (optionId === 0) {
+                alert('Please save option before adding Time slot.');
+                return;
+            }
+            $('#ActivitiesTimeSlotTitle').text('Create / Update Activity Time Slot:- '+OptionName);
+
+            $('#optionIdTimeSlot').val(optionId);
+            $('#myModal2').show();
+            $('body').addClass('modal-open');
+            $.ajax({
+                url: "/Activities/GetOptionTimeSlots?ActivityId=" + activityId + "&OptionId=" + optionId,
+                type: "GET",
+                dataType: "json",
+                success: function (response) 
+                {
+                    const tableBody = $("#Timeslot-body");
+                    tableBody.empty();
+                    if (response && response.length > 0) {
+                        response.forEach((item, index) => {
+                            const isLast = index === response.length - 1;
+
+                            // If only one item, show only Add button
+                            const isOnlyRow = response.length === 1;
+
+                            const row = generateTimeRow(
+                                item,
+                                isOnlyRow || isLast, // showAddButton: only one row or last row in multi
+                                !isOnlyRow           // showRemoveButton: only if multiple rows
+                            );
+                            tableBody.append(row);
+                        });
+                    }
+                    else 
+                    {
+                        const row = generateTimeRow({}, true); // default dummy row
+                        tableBody.append(row);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $("#Timeslot-body").html(`<tr><td colspan="9">Something went wrong. Try again...</td></tr>`);
+                    console.error("Error:", error);
+                }
+            });
+        }
+        function generateTimeRow(data, showAddButton = false, showRemoveButton = false) 
+        {
+            const startTime = data.startTime || "09:00";
+            const timeslotId = data.timeslotId || 0;
+            const optionId = data.optionId || 0;
+            const activityId = data.activityId || 0;
+            const isDataEmpty = Object.keys(data).length === 0;
+            const checked = (val) => isDataEmpty || val ? "checked" : "";
+
+            return`
+                <tr>
+                    <td class="col-md-2">
+                        <input type="time" name="StartTime" value="${startTime}">
+                        <input type="hidden" name="TimeslotId" value="${timeslotId}">
+                        <input type="hidden" name="OptionId" value="${optionId}">
+                        <input type="hidden" name="ActivityId" value="${activityId}">
+                    </td>
+                    <td class="col-md-1"><input type="checkbox" name="Sunday" ${checked(data.sunday)}></td>
+                    <td class="col-md-1"><input type="checkbox" name="Monday" ${checked(data.monday)}></td>
+                    <td class="col-md-1"><input type="checkbox" name="Tuesday" ${checked(data.tuesday)}></td>
+                    <td class="col-md-1"><input type="checkbox" name="Wednesday" ${checked(data.wednesday)}></td>
+                    <td class="col-md-1"><input type="checkbox" name="Thursday" ${checked(data.thursday)}></td>
+                    <td class="col-md-1"><input type="checkbox" name="Friday" ${checked(data.friday)}></td>
+                    <td class="col-md-1"><input type="checkbox" name="Saturday" ${checked(data.saturday)}></td>
+                    <td class="col-md-3">
+                        ${showRemoveButton ? `<button type="button" class="btn remove-btn" onclick="removeTime(this)">Remove-</button>` : ""}
+                        ${showAddButton ? `<button type="button" class="btn add-btn" onclick="addTime()">Add+</button>` : ""}
+                    </td>
+                </tr>
+            `;
+        }
+
+        function addTime() {
+            const tableBody = $('#Timeslot-body');
+            const rows = tableBody.find('tr');
+
+            // Update all existing rows: remove Add+ from all, keep/remove Remove- as needed
+            rows.each(function (index) {
+                const btnCell = $(this).find('td').last();
+                btnCell.html(`<button type="button" class="btn remove-btn" onclick="removeTime(this)">Remove-</button>`);
+            });
+            // Append new row with both Add+ and Remove-
+            const newRow = $(generateTimeRow({}, true, true));
+            tableBody.append(newRow);
+        }
+
+        function removeTime(btn) {
+            const row = $(btn).closest('tr');
+            const tableBody = $('#Timeslot-body');
+            row.remove();
+            const rows = tableBody.find('tr');
+            const rowCount = rows.length;
+            if (rowCount === 0) 
+            {
+                // Show alert and add default row if all are removed
+                alert("At least one time slot is required.");
+                tableBody.append(generateTimeRow({}, true, false));
+                return;
+            }
+            // Update buttons on remaining rows
+            rows.each(function (index) 
+            {
+                const btnCell = $(this).find('td').last();
+                if (rowCount === 1) 
+                {
+                    // Only one row left: Add+ only
+                    btnCell.html(`<button type="button" class="btn add-btn" onclick="addTime()">Add+</button>`);
+                } 
+                else if (index === rowCount - 1) 
+                {
+                    // Last row: Add+ and Remove-
+                    btnCell.html(`
+                        <button type="button" class="btn remove-btn" onclick="removeTime(this)">Remove-</button>
+                        <button type="button" class="btn add-btn" onclick="addTime()">Add+</button>
+                    `);
+                } 
+                else 
+                {
+                    // Middle rows: Remove- only
+                    btnCell.html(`<button type="button" class="btn remove-btn" onclick="removeTime(this)">Remove-</button>`);
+                }
+            });
+        }
+
+        function saveTimeslot() 
+        {
+            const timeslotData = [];
+            let isValid = false;
+            $("#saveTimeslot").prop("disabled", true);
+            $("#CloseTimeslot").prop("disabled", true);
+            $('#Timeslot-body tr').each(function (index) {
+                const row = $(this);
+                const startTime = row.find('input[name="StartTime"]').val();
+
+                if (!startTime) {
+                    alert(`Start Time is required in row ${index + 1}.`);
+                    isValid = true;
+                    return false; // Break .each loop
+                }
+
+                const obj = {
+                    startTime: startTime,
+                    timeslotId: parseInt(row.find('input[name="TimeslotId"]').val()) || 0,
+                    optionId: parseInt(row.find('input[name="OptionId"]').val()) || 0,
+                    activityId: parseInt(row.find('input[name="ActivityId"]').val()) || 0,
+                    sunday: row.find('input[name="Sunday"]').is(':checked'),
+                    monday: row.find('input[name="Monday"]').is(':checked'),
+                    tuesday: row.find('input[name="Tuesday"]').is(':checked'),
+                    wednesday: row.find('input[name="Wednesday"]').is(':checked'),
+                    thursday: row.find('input[name="Thursday"]').is(':checked'),
+                    friday: row.find('input[name="Friday"]').is(':checked'),
+                    saturday: row.find('input[name="Saturday"]').is(':checked'),
+                    statusFlag: true
+                };
+
+                timeslotData.push(obj);
+            });
+
+            if (isValid) 
+            {
+                $("#saveTimeslot").prop("disabled", false);
+                $("#CloseTimeslot").prop("disabled", false);
+                return;
+            }
+
+            $.ajax({
+                url: "/Activities/SaveOptionTimeSlots",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(timeslotData),
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status === 'success') {
+                        window.location.href = "/Activities/ActivityOptions?ActivityId=" + response.data;
+                    }
+                    $("#saveTimeslot").prop("disabled", false);
+                    $("#CloseTimeslot").prop("disabled", false);
+                },
+                error: function (xhr) {
+                    console.error("Error:", xhr.responseText);
+                    $("#saveTimeslot").prop("disabled", false);
+                    $("#CloseTimeslot").prop("disabled", false);
+                }
+            });
+        }
+
+        function CloseTimeslot() {
+            var tableBody = $("#Timeslot-body");
+            tableBody.empty();
+            const row = `<tr>
+                            <td colspan="9">Please wait...</td>
+                         </tr>`;
+            tableBody.append(row);
+            $('#ActivitiesTimeSlotTitle').text('Create / Update Activity Time Slot:-');
+
+            $('#optionIdTimeSlot').val('0');
+            $('#myModal2').hide();
+            $('body').removeClass('modal-open');
+        }
+
+        let rowIndex = @Options.Count;
+        $(document).ready(function () {
+
+            // Handle timeslot switch
+            $('#TableBody').on('change', '.isMultipleTimeSlot', function () {
+                const $row = $(this).closest('tr');
+                const isMultiple = $(this).val() === "true";
+                $row.find('.startCloseTimeSection').toggle(!isMultiple);
+                $row.find('.addSlotSection').toggle(isMultiple);
+            });
+
+            // Add new Option with unique IDs
+            let rowIndex1 = $('#TableBody tr').length;
+
+            window.addOption = function () {
+                let newRow = $('#TableBody tr:first').clone(false);
+                let newId = rowIndex1++;
+                const activityId = $('#ActivityIdHidden').val() || 0;
+
+                // Update input/select/textarea IDs and names
+                newRow.find('input, select, textarea').each(function () {
+                    const $el = $(this);
+                    const tag = $el.prop("tagName").toLowerCase();
+                    const type = $el.attr('type');
+
+                    const oldId = $el.attr('id');
+                    if (oldId) {
+                        const field = oldId.split('_')[0];
+                        const newFieldId = `${field}_${newId}`;
+                        const newFieldName = `Options[${newId}].${field}`;
+
+                        $el.attr('id', newFieldId);
+                        $el.attr('name', newFieldName);
+                    }
+
+                    // Reset value
+                    if (tag === 'select') 
+                    {
+                        $el.prop('selectedIndex', 0);
+                    } else if (type === 'checkbox' || type === 'radio') 
+                    {
+                        $el.prop('checked', false);
+                    } 
+                    else 
+                    {
+                        if ($el.attr('name')?.includes("StartTime")) {
+                            $el.val('09:00');
+                        } 
+                        else
+                        {
+                            $el.val('');
+                        }
+                    }
+                });
+
+                // Fix dropdown show/hide logic based on TimeSlot
+                const isMultipleSelect = newRow.find('.isMultipleTimeSlot');
+                isMultipleSelect.val('false'); // default to Single
+                newRow.find('.startCloseTimeSection').show();
+                newRow.find('.addSlotSection').hide();
+
+                // Update buttons for TimeSlot & Operating Hours
+                newRow.find('button').each(function () {
+                    const $btn = $(this);
+                    const onclick = $btn.attr('onclick');
+
+                    if (onclick?.includes('OpenOptionTimeSlots')) {
+                        $btn.attr('onclick', `OpenOptionTimeSlots(${activityId}, 0)`);
+                    }
+
+                    if (onclick?.includes('AddOperatingHours')) {
+                        $btn.attr('onclick', `AddOperatingHours(${activityId}, 0)`);
+                    }
+                });
+
+                newRow.attr('data-index', newId);
+                $('#TableBody').append(newRow);
+            };
+
+
+            // Remove Option
+            window.removeOption = function (button) {
+                const rowCount = $('#TableBody tr').length;
+                if (rowCount > 1) {
+                    $(button).closest('tr').remove();
+                } else {
+                    alert("At least one option is required.");
+                }
+            };
+        });
+
+        function SaveAllOptionsData() 
+        {
+            $("#submitButton").prop("disabled", true);
+            const options = [];
+            let isValid = true;
+            $('#TableBody tr').each(function (index, row) {
+                const $row = $(row);
+                const dataIndex = $row.data('index');
+
+                const optionName = $row.find(`#OptionName_${dataIndex}`).val()?.trim();
+                const optionDescription = $row.find(`#OptionDescription_${dataIndex}`).val()?.trim();
+                const duration = $row.find(`#Duration_${dataIndex}`).val()?.trim();
+                const isMultiple = $row.find(`#IsMultipleTimeSlot_${dataIndex}`).val() === "true";
+                let startTime = $row.find(`#StartTime_${dataIndex}`).val();
+                let closeTime = $row.find(`#CloseTime_${dataIndex}`).val();
+
+                // Validation
+                if (!optionName) {
+                    alert(`Please fill Option Name for row ${dataIndex + 1}.`);
+                    isValid = false;
+                    return false;
+                }
+                
+                if (!duration) {
+                    alert(`Please fill Duration for row ${dataIndex + 1}.`);
+                    isValid = false;
+                    return false;
+                }
+
+                if (!isMultiple) 
+                {
+                    if (!startTime) 
+                    {
+                        alert(`Please select Start time for row ${dataIndex + 1}.`);
+                        isValid = false;
+                        return false;
+                    }
+                } 
+                else 
+                {
+                    startTime = "08:00:00";
+                }
+
+                const option = {
+                    OptionId: parseInt($row.find(`#OptionId_${dataIndex}`).val()) || 0,
+                    OptionName: optionName,
+                    OptionDescription: optionDescription,
+                    IsMultipleTimeSlot: isMultiple,
+                    StartTime: startTime,
+                    Duration: duration,
+                    OptionsTypeId: parseInt($row.find(`#OptionsTypeId_${dataIndex}`).val()) || 0,
+                    ActivityId: parseInt($('#ActivityIdHidden').val()) || 0
+                };
+
+                options.push(option);
+
+            });
+            if (!isValid) 
+            {
+                $("#submitButton").prop("disabled", false);
+                return;
+            }
+
+            $.ajax({
+                url: "/Activities/AddUpdateOptions",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(options),
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status === 'success') {
+                        window.location.href = "/Activities/ActivityOptions?ActivityId=" + response.data;
+                    }
+                    $("#submitButton").prop("disabled", false);
+                },
+                error: function (xhr) {
+                    console.error("Error:", xhr.responseText);
+                    $("#submitButton").prop("disabled", false);
+                }
+            });
+        }
+
+        function AddOperatingHours(activityId, optionId,OptionName='')
+        {
+            activityId = parseInt(activityId) || 0;
+            optionId = parseInt(optionId) || 0;
+
+            if (optionId==0)
+            {
+                alert('Please save option before adding Operating Hours.');
+                return;
+            }
+            $('#optionIdOperatingHours').val(optionId);
+
+            $('#OperatingHoursTitle').text('Create / Update Activity Operating hours:- ' + OptionName);
+
+            $('#myModal1').show();
+            $('body').addClass('modal-open');
+
+            $.ajax({
+                url: "/Activities/GetOptionOperatingHours?ActivityId=" + activityId + "&OptionId=" + optionId,
+                type: "GET",
+                dataType: "json",
+                contentType: "application/json",
+                success: function (response) 
+                {
+                    debugger;
+                    var tableBody = $("#OperatingHours-body");
+                    tableBody.empty();
+                    response.forEach(function (slot, index) 
+                    {
+                        const row = `
+                            <tr data-day-id="${slot.dayId}">
+                                <td>
+                                    ${slot.dayName}
+                                    <input type="hidden" id="operatingHoursId-${slot.dayId}" value="${slot.operatingHoursId}">
+                                    <input type="hidden" id="dayId-${slot.dayId}" value="${slot.dayId}">
+                                </td>
+                                <td>
+                                    <input type="time" id="openTime-${slot.dayId}" class="open-time form-control" value="${slot.openTime}">
+                                </td>
+                                <td>
+                                    <input type="time" id="closeTime-${slot.dayId}" class="close-time form-control" value="${slot.closeTime}">
+                                </td>
+                                <td>
+                                    <input type="checkbox" id="isClosed-${slot.dayId}" class="closed" ${slot.isClosed ? 'checked' : ''} onchange="IsClosed(${slot.dayId})">
+                                </td>
+                            </tr>
+                        `;
+                        tableBody.append(row);
+                    });
+                },
+                error: function (xhr, status, error) 
+                {
+                    var tableBody = $("#OperatingHours-body");
+                    tableBody.empty();
+                    const row = `<tr>
+                                        <td colspan="4">something went wrong Try again...</td>
+                                    </tr>`;
+                    tableBody.append(row);
+                    console.log("Error:", error);
+                }
+            });
+        }
+
+        function CloseOperatingHours() 
+        {
+            var tableBody = $("#OperatingHours-body");
+            tableBody.empty();
+            const row = `<tr>
+                                <td colspan="4">Please wait...</td>
+                            </tr>`;
+            tableBody.append(row);
+
+            $('#optionIdOperatingHours').val('0');
+            $('#OperatingHoursTitle').text('Create / Update Activity Operating hours:-');
+            $('#myModal1').hide();
+            $('body').removeClass('modal-open');
+        }
+
+        function IsClosed(dayId) 
+        {
+            var isChecked = $(`#isClosed-${dayId}`).is(":checked");
+
+            $(`#openTime-${dayId}`).prop("disabled", isChecked);
+            $(`#closeTime-${dayId}`).prop("disabled", isChecked);
+        }
+
+        function saveOperatingHours() 
+        {
+            $("#saveOperatingHours").prop("disabled", true);
+            $("#CloseOperatingHours").prop("disabled", true);
+            let activitiesOperatingHours = [];
+            let isValid = true;
+
+            $("#OperatingHours-body tr").each(function () 
+            {
+                var dayId = $(this).data("day-id");
+                var dayName = $(this).find("td:first").text().trim();
+                var isClosed = $(`#isClosed-${dayId}`).is(":checked");
+                var openTime = $(`#openTime-${dayId}`).val();
+                var closeTime = $(`#closeTime-${dayId}`).val();
+
+                if (!isClosed) {
+                    if (!openTime || !closeTime) 
+                    {
+                        alert("Please fill both Open Time and Close Time for " + dayName);
+                        isValid = false;
+                        return false;
+                    }
+                }
+                else 
+                {
+                    openTime = "08:00:00";
+                    closeTime = "20:00:00";
+                }
+
+                activitiesOperatingHours.push({
+                    OperatingHoursId: parseInt($(`#operatingHoursId-${dayId}`).val()),
+                    OptionId: parseInt($('#optionIdOperatingHours').val()),
+                    ActivityId: parseInt($('#ActivityIdHidden').val()),
+                    DayName: dayName,
+                    DayId: parseInt(dayId),
+                    OpenTime: openTime,
+                    CloseTime: closeTime,
+                    IsClosed: isClosed
+                });
+            });
+
+            if (!isValid)
+            {
+                $("#saveOperatingHours").prop("disabled", false);
+                $("#CloseOperatingHours").prop("disabled", false);
+                return;
+            }
+
+            // console.log("To Save:", activitiesOperatingHours);
+
+            $.ajax({
+                url: "/Activities/SaveOptionOperatingHours",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(activitiesOperatingHours),
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status === 'success') 
+                    {
+                        window.location.href = "/Activities/ActivityOptions?ActivityId=" + response.data;
+                    }
+                    $("#saveOperatingHours").prop("disabled", false);
+                    $("#CloseOperatingHours").prop("disabled", false);
+                },
+                error: function (xhr) {
+                    console.error("Error:", xhr.responseText);
+                    $("#saveOperatingHours").prop("disabled", false);
+                    $("#CloseOperatingHours").prop("disabled", false);
+                }
+            });
+        }
+
+
+    </script>
+}

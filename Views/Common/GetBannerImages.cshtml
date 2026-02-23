@@ -1,0 +1,99 @@
+﻿@model IEnumerable<BannerImage>
+
+<style>
+    .table-container {
+        max-height: 450px;
+        overflow-y: auto;
+        border: 1px solid #ccc;
+    }
+
+    .table-sticky {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .table-sticky thead th {
+            position: sticky;
+            top: 0;
+            background: #090b53;
+            z-index: 10;
+            text-align: center;
+            color: white;
+        }
+
+        .table-sticky tbody td {
+            text-align: center;
+        }
+
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Banner Images</h2>
+    <a asp-action="AddBannerImage" class="btn btn-primary">
+        <i class="fa fa-plus"></i> Create New Image
+    </a>
+</div>
+<br />
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-container">
+        <table class="table table-sticky">
+            <thead>
+                <tr>
+                    <th style="color:white;">ID</th>
+                    <th style="color:white;">Banner Image</th>
+                    <th style="color:white;">Mobile Banner Image</th>
+                    <th style="color:white;">Banner Type</th>
+                    <th style="color:white;">Redirection URL</th>
+                    <th style="color:white;">Creation Date</th>
+                    <th style="color:white;">Status</th>
+                    <th style="color:white;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.BannerImageId</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.BannerImageURL))
+                            {
+                                <img src="@item.BannerImageURL" alt="Banner" class="img-thumbnail" style="width:100px; height:auto;" />
+                            }
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.BannerMobileImageURL))
+                            {
+                                <img src="@item.BannerMobileImageURL" alt="Banner" class="img-thumbnail" style="width:100px; height:auto;" />
+                            }
+                        </td>
+                        <td>@item.BannerType</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.RedirectionURL))
+                            {
+                                <a href="@item.RedirectionURL" target="_blank">@item.RedirectionURL</a>
+                            }
+                        </td>
+                        <td>@item.CreationDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <span class="badge @(item.IsActive ? "bg-success text-white" : "bg-danger text-white")">
+                                @(item.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+
+                        <td>
+                            <a asp-controller="Common" asp-action="AddBannerImage" asp-route-id="@item.BannerImageId" class="btn btn-warning btn-sm">
+                                <i class="fa fa-edit"></i> Edit
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-muted text-center">No banner images found.</p>
+}

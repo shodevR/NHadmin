@@ -1,0 +1,251 @@
+﻿@{
+    ViewBag.Title = "Travel Guide Description List Items";
+    var descriptionId = ViewBag.DescriptionId;
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 10px;
+    }
+
+    .twobtn_dis {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+        .twobtn_dis button {
+            margin-left: 5%;
+        }
+</style>
+<div class="page-title btnAndTitle">
+    <p class="breadcrumb-header">@ViewBag.Title</p>
+</div>
+<div id="main-wrapper">
+    <div class="">
+       
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Edit List Items for @ViewBag.DescriptionTitle</p>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <div class="scroll_this">
+                                <input type="hidden" id="descriptionId" value="@descriptionId" name="DescriptionId" />
+                                <table class="table">
+                                    <tbody id="descriptions-container">
+                                    </tbody>
+                                </table>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="col-md-4">
+            <button type="button" class="btn btn-primary" onclick="addEmptyDescriptionsField()">Add List Item</button>
+            <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveDescriptions()">Save</button>
+
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+
+    <script>
+        $(document).ready(function () {
+            var data = [];
+            var descriptionsCount = 1;
+
+            var descriptionId = '@ViewBag.DescriptionId';
+            GetTravelGuideDescLists(descriptionId);
+
+            function GetTravelGuideDescLists(descriptionId) {
+                $.ajax({
+                    url: '/Blog/GetTravelGuideDescList?descriptionId=' + descriptionId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (response) {
+                        //  data = response.data;
+                        // console.log(response);
+                        generateDescriptionsField(response);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            }
+
+            window.addEmptyDescriptionsField = function () {
+                var newRow =
+                    $(`
+                                            <tr id="descriptions_${descriptionsCount}">
+                                                <td>
+                                                    <div class="w100 twobtn_dis">
+                                                        <input type="hidden" name="DescriptionId" value="0" id="DescriptionId_${descriptionsCount}" />
+                                                     
+                                    <input type="file" class="form-control" id="Image_${descriptionsCount}" name="Image" />
+                                                        <button class="btn btn-danger remove-description w15" data-id="${descriptionsCount}">Remove</button>
+                                                    </div>
+                                                                                                             <div class="w100 twobtn_dis">
+
+                                                               <input type="text" class="form-control w30" id="ImageAltText_${descriptionsCount}" name="ImageAltText" placeholder="Type Image Alt Text" autocomplete="off" />
+         </div>
+                                                    <textarea class="summernote" style="height: 200px; width: 100%;" autocomplete="off" name="Description" id="Description_${descriptionsCount}"></textarea>
+                                                </td>
+
+
+                                            </tr>
+                                        `);
+                $('#descriptions-container').append(newRow);
+                initializeSummernote(`#Description_${descriptionsCount}`);
+                descriptionsCount++;
+            };
+
+
+
+
+            function generateDescriptionsField(data) {
+                $('#descriptions-container').empty();
+
+                if (data && data.length === 0) {
+                    addEmptyDescriptionsField();
+                }
+                else {
+                    descriptionsCount = 1;
+                    $.each(data, function (index, item) {
+                        var newRow = $(`
+                                                    <tr id="descriptions_${descriptionsCount}">
+                                                        <td>
+                                                        <div class="w100 twobtn_dis">
+                                                                    <input type="hidden" name="DescriptionId" value="${item.listId}" id="DescriptionId_${descriptionsCount}" />
+                                                                                                      <input type="file" class="form-control" id="Image_${descriptionsCount}" name="Image" />
+                                       
+
+                                                            <button class="btn btn-danger remove-description w15" data-id="${descriptionsCount}">Remove</button>
+                                                                          </div>
+        <div class="w100 twobtn_dis">
+                                                         <input type="text" class="form-control w30" id="ImageAltText_${descriptionsCount}" name="ImageAltText"  value="${item.imageAltText}" placeholder="Type Image Alt Text" autocomplete="off" />
+                                                           
+
+                                                         </div>
+                                                                     <div class="w100 twobtn_dis">
+                                                                         
+                                                <img src="${item.imagePath}" alt="" width="100" height="100" />
+
+                                                      
+
+                                                                 </div>
+                                                                    <textarea class="summernote" style="height: 200px; width: 100%;" name="Description" autocomplete="off" id="Description_${descriptionsCount}">${item.listDetail}</textarea>
+                                                        </td>
+                                                    </tr>
+                                                `);
+                        $('#descriptions-container').append(newRow);
+                        initializeSummernote(`#Description_${descriptionsCount}`);
+                        descriptionsCount++;
+                    });
+                }
+            }
+
+
+
+            function initializeSummernote(selector) {
+                $(selector).summernote({
+                    height: 200,
+                    placeholder: 'Type Description Here...',
+                    tabsize: 2
+                });
+            }
+
+            $(document).on('click', '.remove-description', function () {
+                var id = $(this).data('id');
+                $("#descriptions_" + id).remove();
+            });
+
+            window.SaveDescriptions = function () {
+                var data = [];
+                var formData = new FormData();
+
+                for (var i = 1; i < descriptionsCount; i++) {
+                    var element = $("#descriptions_" + i);
+                    if (element.length) {
+                        var listDescriptionId = parseInt($("#DescriptionId_" + i).val()) || 0;
+                        var $descriptionImage = $("#Image_" + i)[0]; // Get input element
+                        var description = $("#Description_" + i).val().trim();
+                        var imageAltText = $("#ImageAltText_" + i).val().trim();
+
+
+                        if (description !== '') {
+                            formData.append(`Descriptions[${i}].listId`, listDescriptionId);
+                            formData.append(`Descriptions[${i}].listDetail`, description);
+                            formData.append(`Descriptions[${i}].imageAltText`, imageAltText);
+                            formData.append(`Descriptions[${i}].descriptionId`, parseInt('@ViewBag.DescriptionId'));
+
+                            if ($descriptionImage && $descriptionImage.files.length > 0) {
+                                formData.append(`Descriptions[${i}].Image`, $descriptionImage.files[0]);
+                            }
+                        }
+                    }
+                }
+
+                var pId = parseInt('@ViewBag.DescriptionId');
+                formData.append("DescriptionId", pId);
+                
+                $.ajax({
+                    type: "POST",
+                    url: "/Blog/SaveTravelGuideDescList",
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        alert(response.message);
+                        if (response.status === "success") 
+                        {
+                            window.location.reload();
+                        }
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.error("Error occurred while saving data.");
+                        console.log("Status:", textStatus);
+                        console.log("Error:", errorThrown);
+                    }
+                });
+            };
+        });
+
+    </script>
+}
+

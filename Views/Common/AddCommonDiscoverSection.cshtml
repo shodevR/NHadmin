@@ -1,0 +1,112 @@
+﻿@model CommonDiscoverSection
+
+@{
+    ViewData["Title"] = "Add Common Discover Section";
+}
+
+<h2>Add Common Discover Section</h2>
+
+<form asp-action="AddCommonDiscoverSection" method="post" enctype="multipart/form-data">
+    <!-- Module Dropdown -->
+    <div class="form-group">
+        <label asp-for="ModuleId" class="control-label"></label>
+        <select asp-for="ModuleId" class="form-control" id="ModuleId">
+            <option value="">Select Module</option>
+            @foreach (var type in ViewBag.Modules)
+            {
+                <option value="@type.Value">@type.Text</option>
+            }
+        </select>
+        <span asp-validation-for="ModuleId" class="text-danger"></span>
+    </div>
+
+    <!-- Country Dropdown -->
+    <div class="form-group">
+        <label asp-for="CountryId" class="control-label"></label>
+        <select asp-for="CountryId" class="form-control" id="CountryId">
+            <option value="">Select Country</option>
+        </select>
+        <span asp-validation-for="CountryId" class="text-danger"></span>
+    </div>
+
+    <!-- City ID -->
+    <div class="form-group">
+        <label asp-for="CityId" class="control-label"></label>
+        <input asp-for="CityId" class="form-control" />
+        <span asp-validation-for="CityId" class="text-danger"></span>
+    </div>
+
+    <!-- Type ID -->
+    <div class="form-group">
+        <label asp-for="TypeId" class="control-label"></label>
+        <input asp-for="TypeId" class="form-control" />
+        <span asp-validation-for="TypeId" class="text-danger"></span>
+    </div>
+
+    <!-- Slug -->
+    <div class="form-group">
+        <label asp-for="Slug" class="control-label"></label>
+        <input asp-for="Slug" class="form-control" />
+        <span asp-validation-for="Slug" class="text-danger"></span>
+    </div>
+
+    <!-- Image File -->
+    <div class="form-group">
+        <label asp-for="ImageFile" class="control-label"></label>
+        <input type="file" asp-for="ImageFile" class="form-control" />
+        <span asp-validation-for="ImageFile" class="text-danger"></span>
+    </div>
+
+    <!-- Status -->
+    <div class="form-group">
+        <label asp-for="IsActive" class="control-label"></label>
+        <select asp-for="IsActive" class="form-control">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+        </select>
+        <span asp-validation-for="IsActive" class="text-danger"></span>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-success">Save</button>
+        <a asp-action="GetAllCommonDiscoverSections" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+<!-- jQuery AJAX to Load Country List Based on Module -->
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // When Module is changed, update the Country list
+            $('#ModuleId').change(function () {
+                var moduleId = $(this).val();
+
+                if (moduleId) {
+                    $.ajax({
+                        url: '@Url.Action("GetCountriesByModule", "Common")',
+                        type: 'GET',
+                        data: { moduleId: moduleId },
+                        success: function (data) {
+                            console.log(data); // Debugging to check received data
+
+                            var countryDropdown = $('#CountryId');
+                            countryDropdown.empty();
+                            countryDropdown.append('<option value="">Select Country</option>');
+
+                            $.each(data, function (index, item) {
+                                countryDropdown.append('<option value="' + item.id + '">' + item.name + '</option>');
+                            });
+                        },
+                        error: function () {
+                            alert("Failed to load countries.");
+                        }
+                    });
+                } else {
+                    $('#CountryId').empty().append('<option value="">Select Country</option>');
+                }
+            });
+        });
+    </script>
+
+}

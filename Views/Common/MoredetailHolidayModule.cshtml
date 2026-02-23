@@ -1,0 +1,61 @@
+﻿@{
+    var cart = ViewBag.CartDetail;
+    var package = ViewBag.PackageDetail;
+    var images = (ViewBag.Images as IEnumerable<dynamic>)?.ToList();
+}
+
+<div class="row">
+    <div class="col-md-2 text-start">
+        <button onclick="window.location.href='/Common/UserDetails'" type="button" class="btn btn-primary">Back To User Details</button>
+    </div>
+    <div class="col-md-3 text-end">
+        <h2>HolidayCart Detail</h2>
+    </div>
+</div>
+<br />
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th><strong>Cart</strong></th>
+            <th><strong>Package</strong></th>
+            <th><strong>Option</strong></th>
+            <th><strong>Adult</strong></th>
+            <th><strong>child</strong></th>
+            <th><strong>Infant</strong></th>
+            <th><strong>Package Name</strong></th>
+            <th><strong>Slug</strong></th>
+            <th><strong>Images</strong></th>
+
+
+
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>@cart?.CartId</td>
+            <td>@cart?.PackageId</td>
+            <td>@cart?.OptionId</td>
+            <td>@cart?.Adult</td>
+            <td>@cart?.Child</td>
+            <td>@cart?.Infant</td>
+            <td>@package?.PackageName</td>
+            <td>@package?.Slug</td>
+
+            <td>
+                @if (images != null && images.Any())
+                {
+                    foreach (var img in images)
+                    {
+                        <img src="@($"https://blueberry.azureedge.net/{img.ImagePath}")" alt="Activity Image" style="width: 100px; margin: 5px;" />
+
+
+                    }
+                }
+                else
+                {
+                    <span>No images</span>
+                }
+            </td>
+        </tr>
+    </tbody>
+</table>

@@ -1,0 +1,228 @@
+﻿@using NHBackendMigration.Constant
+@using NHBackendMigration.ViewModel
+@{
+	ViewBag.Title = (ViewBag.id == 0) ? "Role Add" : "Role Edit";
+	var Data = ViewBag.masterData;
+}
+<style>
+	.panel {
+		padding: 12px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 12px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+		padding: 8px;
+	}
+
+	.table-responsive {
+		margin-top: 10px;
+	}
+
+	.is-invalid {
+		border: 1px solid red;
+	}
+</style>
+
+<div class="page-title">
+	<h3 class="breadcrumb-header" id="packageTitle">Create Role</h3>
+</div>
+<div id="main-wrapper">
+	<div class="">
+		<div class="row">
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<form id="masterForm">
+							<input type="hidden" name="RoleId" value="@Data.RoleId" />
+							<div class="table-responsive">
+								<div class="col-md-3 m-b-lg">
+									<label>Role Name</label>
+									<input class="form-control" id="RoleName" name="RoleName" value="@Data.RoleName" placeholder="Role Name" autocomplete="off" required />
+								</div>
+							</div>
+							<div class="col-md-4">
+								@if (Data.RoleId > 0)
+								{
+									<button class="btn btn-primary" id="submitButton">Update</button>
+								}
+								else
+								{
+									<button class="btn btn-primary" id="submitButton">Save</button>
+								}
+								<button class="btn btn-secondary" type="button" onclick="window.location.href='/common/AddEditRole'">Reset</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<div class="table-responsive">
+							<table class="table">
+								<thead>
+									<tr>
+										<th class="w10">S.NO</th>
+										<th class="w30">Role Name</th>
+										<th class="w10">Status</th>
+										<th class="w10">Actions</th>
+									</tr>
+								</thead>
+							</table>
+							<div class="scroll_this">
+								<table class="table" id="tableBodyData">
+									<tbody>
+										<tr><td colspan="4" style="font-size: 18px;font-weight: 800;" class="text-center">No role found...</td></tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+
+@section scripts {
+	<script>
+		$(function() {
+			loadRoleMaster();
+		});
+		$("#masterForm").on("submit", function (e) {
+				e.preventDefault();
+
+				// Client-side validation
+				let isValid = true;
+				$('#masterForm [required]').each(function () {
+					if (!$(this).val() || $(this).val() === "0") {
+						isValid = false;
+						$(this).addClass("is-invalid");
+					} else {
+						$(this).removeClass("is-invalid");
+					}
+				});
+
+				if (!isValid) {
+					alert("Please fill all required fields.");
+					return;
+				}
+
+				var formData = new FormData(this);
+
+				$.ajax({
+					url: "/Common/SaveRoleMasterData", // 🔁 Update with your actual controller action
+					type: "POST",
+					data: formData,
+					processData: false,
+					contentType: false,
+					success: function (response) {
+						// alert("Saved successfully!");
+						if (response.status === "success") {
+							alert(response.message);
+							window.location.reload();
+						} else {
+							alert(response.message);
+						}
+						// Redirect or reset form as needed
+					},
+					error: function (error) {
+						console.log("Error:", error);
+						alert("Something went wrong while saving.");
+					}
+				});
+			});
+
+		function loadRoleMaster() {
+			$.ajax({
+				url: "/Common/GetRoleMasterData",
+				type: "GET",
+				success: function (data) {
+					debugger
+					var tbody = $("#tableBodyData tbody");
+					tbody.empty(); // Clear existing rows
+
+					if (data.length > 0)
+					{
+						$.each(data, function (index, item) {
+							var row = `<tr>
+							<td class="w10">${index + 1}</td>
+							<td class="w30">${item.roleName}</td>
+							<td id="cBtn${item.roleId}" class="w10">
+										<button class="${!item.isActive ? 'btn btn-danger' : 'btn btn-success'}"
+										onclick="changeStatus(${item.roleId}, '${item.isActive ? 'Active' : 'In-Active'}')">
+										${item.isActive ? 'Active' : 'In-Active'}
+										</button>
+							</td>
+							<td class="w10">
+								<button class="btn btn-sm btn-warning" onclick="window.location.href='/common/AddEditRole/${item.roleId}'">Edit</button>
+							</td>
+							</tr>`;
+							tbody.append(row);
+						});
+					}
+					else
+					{
+						tbody.append(`<tr><td colspan="4" style="font-size: 18px;font-weight: 800;" class="text-center">No role found...</td></tr>`);
+					}
+				}
+			});
+		}
+
+		 function changeStatus(Id, currentStatus) {
+			const newStatus = currentStatus === "Active" ? false : true;
+			const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this role?`;
+
+			if (!confirm(msg)) {
+				return;
+			}
+
+			$.ajax({
+				url: '/Common/UpdateRoleMasterStatus',
+				type: 'POST',
+				data: { Id: Id, NewStatus: newStatus },
+				success: function (response)
+				{
+					alert(response.message);
+					if (response.status.toLowerCase() === "success") {
+						updateStatusInDOM(Id, newStatus);
+					}
+				},
+				error: function () {
+					alert('An error occurred while updating the Package Type status.');
+				}
+			});
+		}
+		function updateStatusInDOM(Id, newStatus)
+		{
+			const statusElement = document.getElementById(`cBtn${Id}`);
+			const newStatusText = newStatus ? 'Active' : 'In-Active';
+
+			statusElement.innerHTML = `<button class="${newStatusText === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${Id}, '${newStatusText}')">${newStatusText}</button>`;
+		}
+
+	</script>
+}
+
+

@@ -1,0 +1,243 @@
+﻿@{
+    ViewBag.Title = "Inclusion/Exclusion";
+    var packageId = ViewBag.PackageId;
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 10px;
+    }
+
+    .form-control {
+        width: 100%;
+    }
+</style>
+
+<div id="main-wrapper">
+
+    @if (packageId != 0)
+    {
+        <div class="row" ng-if="isshowtabs">
+            <div class="col-md-12">
+                <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                    <li role="presentation"><a href="/Package/Create?PackageId=@packageId">Basic Details</a></li>
+                    @* <li role="presentation"><a href="/Package/Description?PackageId=@packageId">Description</a></li> *@
+                    <li role="presentation"><a href="/Package/CityMap?PackageId=@packageId">City Map</a></li>
+                    <li role="presentation"><a href="/Package/Itinerary?PackageId=@packageId">Itinerary</a></li>
+                    <li role="presentation"><a href="/Package/HotelsMap?PackageId=@packageId">Hotels Map</a></li>
+                    @* <li role="presentation"><a href="/Package/TransfersMap?PackageId=@packageId">Transfers Map</a></li>
+                    <li role="presentation"><a href="/Package/SightseeingMap?PackageId=@packageId">Sightseeing Map</a></li> *@
+                    <li role="presentation" class="active"><a href="/Package/InclusionExclusion?PackageId=@packageId">Inclusion/Exclusion</a></li>
+                    <li role="presentation"><a href="/Package/Price?PackageId=@packageId">Price</a></li>
+                    <li role="presentation"><a href="/Package/Images?PackageId=@packageId">Images</a></li>
+                </ul>
+            </div>
+        </div>
+    }
+
+    <div class="page-title btnAndTitle">
+        <p class="breadcrumb-header">Edit Inclusion/Exclusion</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="panel panel-white">
+                <div class="panel-body">
+                    <div class="table-responsive scroll_this">
+                        <input type="hidden" id="packageId" value="@packageId" name="PackageId" />
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th><strong>S.No.</strong></th>
+                                    <th><strong>Inclusion</strong></th>
+                                    <th><strong>Exclusion</strong></th>
+                                    <th><strong>Action</strong></th>
+                                </tr>
+                            </thead>
+                            <tbody id="inclusions-container"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <button type="button" class="btn btn-primary" onclick="addEmptyInclusionExclusionField()">Add Inclusion/Exclusion +</button>
+        <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveInclusionExclusions()">Save</button>
+    </div>
+
+</div>
+
+@section scripts {
+    <script>
+        let inclusionCount = 1;
+        const packageId = '@ViewBag.PackageId';
+
+        $(document).ready(function () {
+            GetPackageInclusionExclusions(packageId);
+
+                           $(document).on('click', '.remove-inclusion', function () {
+            const rowId = $(this).data('id'); 
+            const inclusionId = parseInt($(this).attr('id').replace('remove_', ''));
+
+           
+            if (inclusionId > 0) {
+                if (!confirm("Are you sure you want to delete?")) return;
+
+                $.ajax({
+                    type: "POST",
+                    url: "/Package/DeleteInclusionById?id=" + inclusionId, 
+                    success: function (response) {
+                        console.log("DeleteInclusionByIdresponse",response);
+                        if (response.status === "success") {
+                            alert(response.message);
+                            $(`#inclusion_${rowId}`).remove();
+                            updateSerialNumbers();
+                        } else {
+                            alert(response.message || "Failed to delete.");
+                        }
+                    },
+                    error: function () {
+                        alert("Error occurred while deleting.");
+                    }
+                });
+            } else {
+               
+                $(`#inclusion_${rowId}`).remove();
+                updateSerialNumbers();
+            }
+        });
+
+
+        });
+
+        function GetPackageInclusionExclusions(packageId) {
+            $.ajax({
+                url: '/Package/GetPackageInclusion?packageId=' + packageId,
+                type: 'GET',
+                dataType: 'json',
+                success: function (response) {
+                    generateInclusionExclusionField(response.data);
+                },
+                error: function (xhr, status, error) {
+                    console.error(error);
+                }
+            });
+        }
+
+        function addEmptyInclusionExclusionField(item = {}) {
+            const rowId = inclusionCount;
+            console.log("item",item);
+            const newRow = $(`
+                <tr id="inclusion_${rowId}">
+                    <td class="sno">${rowId}</td>
+                    <td>
+                        <input type="hidden" name="InclusionId" value="${item.inclusionId || 0}" id="InclusionId_${rowId}" />
+                        <input type="text" class="form-control" id="InclusionName_${rowId}" name="InclusionName" value="${item.inclusionName || ''}" placeholder="Type Inclusion" autocomplete="off" />
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" id="ExclusionName_${rowId}" name="ExclusionName" value="${item.exclusionName || ''}" placeholder="Type Exclusion" autocomplete="off" />
+                    </td>
+                    <td>
+                       <button class="btn btn-danger remove-inclusion" id="remove_${item.inclusionId}" data-id="${inclusionCount}">Remove</button>
+
+
+                    </td>
+                </tr>
+            `);
+
+            $('#inclusions-container').append(newRow);
+            inclusionCount++;
+            updateSerialNumbers();
+        }
+
+        function generateInclusionExclusionField(data) {
+            $('#inclusions-container').empty();
+            inclusionCount = 1;
+            if (!data || data.length === 0) {
+                addEmptyInclusionExclusionField();
+            } else {
+                data.forEach(item => addEmptyInclusionExclusionField(item));
+            }
+        }
+
+        function updateSerialNumbers() {
+            $('#inclusions-container tr').each(function (index) {
+                $(this).find('.sno').text(index + 1);
+            });
+        }
+
+        function SaveInclusionExclusions() {
+            const $btn = $("#submitButton");
+            $btn.prop("disabled", true).text("Saving...");
+
+            const data = [];
+
+            $('#inclusions-container tr').each(function () {
+                const rowId = $(this).attr('id').split('_')[1];
+                const inclusionId = parseInt($("#InclusionId_" + rowId).val()) || 0;
+                const inclusionName = $("#InclusionName_" + rowId).val().trim();
+                const exclusionName = $("#ExclusionName_" + rowId).val().trim();
+
+                if (inclusionName || exclusionName) {
+                    data.push({
+                        InclusionId: inclusionId,
+                        InclusionName: inclusionName,
+                        ExclusionName: exclusionName
+                    });
+                }
+            });
+
+            const packageInclusionEnt = {
+                PackageId: parseInt(packageId),
+                Data: data
+            };
+
+            $.ajax({
+                type: "POST",
+                url: "/Package/SavePackageInclusion",
+                data: JSON.stringify(packageInclusionEnt),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    alert(response.message);
+                    if (response.status === "success") {
+                        GetPackageInclusionExclusions(packageId);
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while saving data.");
+                },
+                complete: function () {
+                    // Re-enable the button after save
+                    $btn.prop("disabled", false).text("Save");
+                }
+            });
+        }
+
+    </script>
+}

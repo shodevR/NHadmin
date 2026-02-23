@@ -1,0 +1,36 @@
+﻿@model IEnumerable<ExitPageEnquiry>
+@{
+	int i = 1;
+}
+<h2>Exit Page Enquiry List</h2>
+
+<div class="table-responsive">
+<table class="table">
+	<thead>
+		<tr>
+			<th>S.NO</th>
+			<th>EnquiryId</th>
+			<th>FullName</th>
+			<th>Email</th>
+			<th>Phone</th>
+			<th>Mode</th>
+			<th>Created Date</th>
+		</tr>
+	</thead>
+	<tbody>
+		@foreach (var item in Model)
+		{
+			<tr>
+				<td>@i</td>
+				<td>@item.Id</td>
+				<td>@item.FullName</td>
+				<td>@item.Email</td>
+				<td>@item.MobileCountryCode-@item.MobileNo</td>
+				<td>@item.Mode</td>
+				<td>@item.CreatedDate</td>
+			</tr>
+			i++;
+		}
+	</tbody>
+</table>
+</div>

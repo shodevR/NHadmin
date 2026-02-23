@@ -1,0 +1,1748 @@
+﻿@using NHBackendMigration.Constant
+@model NHBackendMigration.ViewModel.CouponEnt
+@{
+	var CouponId = ViewBag.CouponId;
+	var categories = ViewBag.Categories as List<NHBackendMigration.ViewModel.CategoryEnt>;
+	var ModuleList = ViewBag.ModuleList as List<SelectListItem>;
+	var HolidaysList = ViewBag.HolidaysList as List<SelectListItem>;
+	var ActivityList = ViewBag.ActivityList as List<SelectListItem>;
+	var StaycationsList = ViewBag.StaycationsList as List<SelectListItem>;
+	var VisaList = ViewBag.VisaList as List<SelectListItem>;
+	var UserList = ViewBag.UserList as List<SelectListItem>;
+
+	bool showHolidaySection = !string.IsNullOrEmpty(Model.Module) && Model.Module.Contains("1") && HolidaysList != null;
+	bool showActivitySection = !string.IsNullOrEmpty(Model.Module) && Model.Module.Contains("2") && ActivityList != null;
+	bool showStaycationsSection = !string.IsNullOrEmpty(Model.Module) && Model.Module.Contains("3") && StaycationsList != null;
+	bool showVisaSection = !string.IsNullOrEmpty(Model.Module) && Model.Module.Contains("4") && VisaList != null;
+	
+	bool showUserSection = !string.IsNullOrEmpty(Model.UserIds) && UserList != null;
+
+
+	// var selectedCategory = string.IsNullOrEmpty(Model.DiscountCategory) ? "Normal" : Model.DiscountCategory;
+	ViewBag.Title = (Model.Id == 0) ? "Create" : "Update";
+}
+
+<style>
+	.panel {
+		padding: 12px;
+		padding-top: 0px;
+	}
+
+	.panel-white {
+		margin-top: 10px;
+	}
+
+	.page-inner {
+		margin-top: -25px;
+	}
+
+	.table {
+		margin-bottom: 0;
+	}
+
+	.breadcrumb-header {
+		margin-bottom: 12px;
+	}
+
+	.btnAndTitle {
+		display: flex;
+		justify-content: stretch;
+		align-items: center;
+		padding: 8px;
+	}
+
+	.table-responsive {
+		margin-top: 10px;
+	}
+
+	.checkbox, .radio {
+		position: relative;
+		display: block;
+		margin-top: 0px;
+		margin-bottom: 0px;
+	}
+</style>
+
+<div id="main-wrapper">
+	<div class="">
+		@if (CouponId != 0)
+		{
+			<div class="row">
+				<div class="col-md-12">
+					<ul class="nav nav-pills" role="tablist" id="Packagetabl">
+						<li role="presentation" class="active"><a href="/Coupon/Create?CouponId=@CouponId">Basic Details</a></li>
+						<li role="presentation" class=""><a href="/Coupon/CouponDescription?CouponId=@CouponId">Description</a></li>
+					</ul>
+				</div>
+			</div>
+		}
+		<div class="page-title btnAndTitle">
+			<p class="breadcrumb-header">@((CouponId == 0) ? "Create" : "Update")</p>
+		</div>
+
+		<div class="row">
+			<div class="col-md-12">
+				<div class="panel panel-white">
+					<div class="panel-body">
+						<div class="table-responsive">
+							<div class="scroll_this" style="padding-bottom: 204px">
+
+								<input type="hidden" class="form-control" name="Id" id="Id" value="@Model.Id" />
+								
+								<div class="col-md-3">
+									<label for="CountryEnum">Country Origin </label>
+									<select name="CountryEnum" class="form-control" id="CountryEnum">
+										@foreach (var type in ViewBag.CountryEnum)
+										{
+											<option value="@type.Value" selected="@(type.Value == Model.CountryEnum.ToString() ? "selected" : null)">
+												@type.Text
+											</option>
+										}
+									</select>
+								</div>
+
+								<div class="col-md-3">
+									<label>Category</label>
+									<div class="dropdown">
+										<div class="dropdown-toggle dropdown-heding" id="CategoryDropdown">
+											Click to select Category
+										</div>
+										<input type="hidden" id="CategoryId" name="CategoryId" value="@Model.CategoryId" />
+										<div class="dropdown-content">
+											@foreach (var category in categories)
+											{
+												<div class="checkbox">
+													<label>
+														<input type="checkbox" name="SelectedCategorys" value="@category.Id" />
+														@category.Name
+													</label>
+												</div>
+											}
+										</div>
+									</div>
+								</div>
+
+								<div class="col-md-3">
+									<label>Coupon Name</label>
+									<input class="form-control" name="Name" id="Name" placeholder="Coupon Name" value="@Model.Name" required />
+								</div>
+
+								<div class="col-md-3">
+									<label>Coupon Slug</label>
+									<input class="form-control" name="CouponSlug" id="CouponSlug" placeholder="Coupon Slug" value="@Model.CouponSlug" required />
+								</div>
+
+								<div class="col-md-3">
+									<label>Coupon Code</label>
+									<input class="form-control" name="Code" id="Code" placeholder="Coupon Code" value="@Model.Code" required />
+								</div>
+
+								<div class="col-md-9">
+									<label>Coupon Description</label>
+									<input class="form-control" name="Description" value="@Model.Description" id="Description" placeholder="Description" />
+								</div>
+
+								<div class="col-md-3">
+									<label>Discount Category</label>
+									<select class="form-control" name="DiscountCategory" id="DiscountCategory" onchange="changeDiscountCategory()">
+										<option value="Normal" selected="@(Model.DiscountCategory == "Normal" ? "selected" : null)">
+											Normal
+										</option>
+										<option value="PerPerson" selected="@(Model.DiscountCategory == "PerPerson" ? "selected" : null)">
+											PerPerson
+										</option>
+									</select>
+								</div>
+
+								<div class="col-md-3">
+									<label>Discount Type</label>
+									<select class="form-control" name="DiscountType" id="DiscountType" onchange="changeDiscountType()">
+										<option value="Percentage" selected="@(Model.DiscountType == "Percentage" ? "selected" : null)">Percentage</option>
+										<option value="Amount" selected="@(Model.DiscountType == "Amount" ? "selected" : null)">Amount</option>
+									</select>
+								</div>
+
+								<div class="" id="DiscountCategoryNormal" style="@((Model.DiscountCategory) == "PerPerson" ? "display:none;" : "")">
+
+									<div class="col-md-2">
+										<label id="distypelbl">Percentage</label>
+										<input type="number" class="form-control" value="@Model.Percentage" name="Percentage" id="Percentage" placeholder="Percentage" step="0.01" min="0" required />
+									</div>
+
+									<div class="col-md-2">
+										<label>Max Discount Amount</label>
+										<input type="number" class="form-control" value="@Model.MaxDiscount" name="MaxDiscount" id="MaxDiscount" placeholder="Max Discount" step="0.01" min="0" required />
+									</div>
+									<div class="col-md-2">
+										<label>Min Spend Amount</label>
+										<input type="number" class="form-control" value="@Model.MinSpend" name="MinSpend" id="MinSpend" placeholder="Min Spend" step="0.01" min="0" required />
+									</div>
+									
+								</div>
+
+								<div class="" id="DiscountCategoryPerPersonAdult" style="@((Model.DiscountCategory) == "Normal" ? "display:none;" : "")">
+								
+									<div class="col-md-3">
+										<label id="PerAdultPercentage_AmountLab">@(Model.DiscountType == "Amount" ? "Per Adult Amount" : "Per Adult Percentage")</label>
+										<input type="number" class="form-control" name="PerAdultPercentage_Amount" value="@Model.PerAdultPercentage_Amount" id="PerAdultPercentage_Amount" placeholder="@(Model.DiscountType == "Amount" ? "Per Adult Amount" : "Per Adult Percentage")" step="0.01" min="0" required />
+									</div>
+
+									<div class="col-md-3">
+										<label>Per Adult Max Discount Amount</label>
+										<input type="number" class="form-control" name="PerAdultMaxDiscount" value="@Model.PerAdultMaxDiscount" id="PerAdultMaxDiscount" placeholder="Per Adult Max Discount Amount" step="0.01" min="0" required />
+									</div>
+
+									<div class="col-md-3">
+										<label>Per Adult Min Spend Amount</label>
+										<input type="number" class="form-control" name="PerAdultMinSpend" value="@Model.PerAdultMinSpend" id="PerAdultMinSpend" placeholder="Per Adult Min Spend Amount" step="0.01" min="0" required />
+									</div>
+								</div>
+
+								<div class="" id="DiscountCategoryPerPersonChild" style="@((Model.DiscountCategory) == "Normal" ? "display:none;" : "")">
+
+									<div class="col-md-3">
+										<label id="PerChildPercentage_AmountLab">@(Model.DiscountType == "Amount" ? "Per Child Amount" : "Per Child Percentage")</label>
+										<input type="number" class="form-control" name="PerChildPercentage_Amount" value="@Model.PerChildPercentage_Amount" id="PerChildPercentage_Amount" placeholder="@(Model.DiscountType == "Amount" ? "Per Child Amount" : "Per Child Percentage")" step="0.01" min="0" required />
+									</div>
+
+									<div class="col-md-3">
+										<label>Per Child Max Discount Amount</label>
+										<input type="number" class="form-control" name="PerChildMaxDiscount" value="@Model.PerChildMaxDiscount" id="PerChildMaxDiscount" placeholder="Per Child Max Discount Amount" step="0.01" min="0" required />
+									</div>
+
+									<div class="col-md-3">
+										<label>Per Child Min Spend Amount</label>
+										<input type="number" class="form-control" name="PerChildMinSpend" value="@Model.PerChildMinSpend" id="PerChildMinSpend" placeholder="Per Child Min Spend Amount" step="0.01" min="0" required />
+									</div>
+
+								</div>
+								
+								<div class="col-md-4">
+									<label>Offer Heading</label>
+									<input class="form-control" name="Offer_Heading" id="Offer_Heading" value="@Model.Offer_Heading" placeholder="Offer_Heading" required />
+								</div>
+								<div class="col-md-4">
+									<label>Offer Description</label>
+									<input class="form-control" name="Offer_Description" id="Offer_Description" value="@Model.Offer_Description" placeholder="Offer_Description" required />
+								</div>
+								<div class="col-md-4">
+									<label>Offer Button URL</label>
+									<input class="form-control" name="Offer_Button_URL" id="Offer_Button_URL" value="@Model.Offer_Button_URL" placeholder="Offer_Button_URL" required />
+								</div>
+
+								<div class="col-md-3">
+									<label>Available From</label>
+									<input type="datetime-local" class="form-control" name="AvailableFrom"
+										   id="AvailableFrom" value="@(Model.AvailableFrom.HasValue ? Model.AvailableFrom.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+								</div>
+
+								<div class="col-md-3">
+									<label>Available Till</label>
+									<input type="datetime-local" class="form-control" name="ExpiryDate" 
+										id="ExpiryDate" value="@(Model.ExpiryDate.HasValue ? Model.ExpiryDate.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+								</div>
+
+								<div class="col-md-3">
+									<label style="display: flex; align-items: center; gap: 10px;" >
+										<span>Web Card Image</span>
+										@if (!string.IsNullOrEmpty(Model.ImagePath))
+										{
+											<a href="@Model.ImagePath" target="_blank"
+											   style="font-weight: bold; display: flex; align-items: center; gap: 8px;">
+												<i class="fa fa-eye"></i>
+												See image
+											</a>
+										}
+									</label>
+									<input type="file" class="form-control" name="ImagePathFile" id="ImagePathFile" accept="image/*" />
+								</div>
+
+								<div class="col-md-3">
+									<label style="display: flex; align-items: center; gap: 10px;">
+										<span>Web Banner Image</span>
+										@if (!string.IsNullOrEmpty(Model.BannerImagePath))
+										{
+											<a href="@Model.BannerImagePath" target="_blank"
+											   style="font-weight: bold; display: flex; align-items: center; gap: 8px;">
+												<i class="fa fa-eye"></i>
+												See image
+											</a>
+										}
+									</label>
+									<input type="file" class="form-control" name="BannerImagePathFile" id="BannerImagePathFile" accept="image/*" />
+								</div>
+
+								<div class="col-md-3">
+									<label style="display: flex; align-items: center; gap: 10px;">
+										<span>Mobile Card Image</span>
+										@if (!string.IsNullOrEmpty(Model.MobileImagePath))
+										{
+											<a href="@Model.MobileImagePath" target="_blank"
+											   style="font-weight: bold; display: flex; align-items: center; gap: 8px;">
+												<i class="fa fa-eye"></i>
+												See image
+											</a>
+										}
+									</label>
+
+									<input type="file" class="form-control" name="MobileImagePathFile" id="MobileImagePathFile" accept="image/*" />
+								</div>
+
+								<div class="col-md-3">
+									<label style="display: flex; align-items: center; gap: 10px;">
+										<span>Mobile Banner Image</span>
+										@if (!string.IsNullOrEmpty(Model.MobileBannerImagePath))
+										{
+											<a href="@Model.MobileBannerImagePath" target="_blank"
+											   style="font-weight: bold; display: flex; align-items: center; gap: 8px;">
+												<i class="fa fa-eye"></i>
+												See image
+											</a>
+										}
+									</label>
+									
+									<input type="file" class="form-control" name="MobileBannerImagePathFile" id="MobileBannerImagePathFile" accept="image/*" />
+								</div>
+								
+								<div class="col-md-3">
+									<label>Applicable On</label>
+									<select class="form-control" id="ApplicableOn">
+										<option value="0" selected="@(Model.ApplicableOn == 0 ? "selected" : null)">Both</option>
+										<option value="1" selected="@(Model.ApplicableOn == 1 ? "selected" : null)">Website</option>
+										<option value="2" selected="@(Model.ApplicableOn == 2 ? "selected" : null)">Mobile</option>
+									</select>
+								</div>
+
+								<div class="col-md-3">
+									<label>Show Timer</label>
+									<select class="form-control" name="ShowTimer" id="ShowTimer">
+										<option value="true" selected="@(Model.ShowTimer == true ? "selected" : null)">Yes</option>
+										<option value="false" selected="@(Model.ShowTimer == false ? "selected" : null)">No</option>
+									</select>
+								</div>
+
+								<div class="col-md-3">
+									<label>Hidden</label>
+									<select class="form-control" name="Hidden" id="Hidden">
+										<option value="false" selected="@(Model.Hidden == false ? "selected" : null)">No</option>
+										<option value="true" selected="@(Model.Hidden == true ? "selected" : null)">Yes</option>
+									</select>
+								</div>
+
+
+								<div class="col-md-3">
+									<label>IsAutoApply</label>
+									<select class="form-control" name="IsAutoApply" id="IsAutoApply">
+										<option value="false" selected="@(Model.IsAutoApply == false ? "selected" : null)">No</option>
+										<option value="true" selected="@(Model.IsAutoApply == true ? "selected" : null)">Yes</option>
+									</select>
+								</div>
+
+								<div class="col-md-3">
+									<label>Active</label>
+									<select class="form-control" name="IsActive" id="IsActive">
+										<option value="1" selected="@(Model.IsActive == 1 ? "selected" : null)">Yes</option>
+										<option value="0" selected="@(Model.IsActive == 0 ? "selected" : null)">No</option>
+									</select>
+								</div>
+
+								<div class="col-md-3">
+									<label>Module</label>
+									<div class="dropdown">
+										<div class="dropdown-toggle dropdown-heding">
+											Click to select Module
+										</div>
+										<input type="hidden" id="Module" name="Module" value="@Model.Module" />
+										<div class="dropdown-content dropdown-content1">
+											<input type="text" id="moduleSearch" class="form-control"
+												   placeholder="Search module..." style="margin-bottom:8px;position: sticky;background: white;z-index: 10;top: 0;">
+											<div id="noModuleMessage" style="display:none; padding:8px; color:#888; font-style:italic;">No Module available</div>
+											<div id="ModuleItemsection">
+												@foreach (var module in ModuleList)
+												{
+													// If CountryEnum == 1 → show ONLY "Holiday"
+													if (Model.CountryEnum == 1 && module.Value != "1")
+													{
+														continue; // skip all except Holiday
+													}
+
+													<div class="checkbox module-item module-itemModule">
+														<label>
+															<input type="checkbox" name="SelectedModule" value="@module.Value" />
+															@module.Text
+														</label>
+													</div>
+												}
+											</div>
+
+
+										</div>
+									</div>
+								</div>
+								
+								<div class="col-md-6" id="HolidayListSection" style="@(showHolidaySection ? "" : "display:none")">
+									<label>Holiday List</label>
+									<div class="dropdown">
+										<div class="dropdown-toggle dropdown-heding">
+											Click to select Holiday
+										</div>
+										<input type="hidden" id="HolidayIds" name="HolidayIds" value="@Model.HolidayIds" />
+										<div class="dropdown-content dropdown-contentHolidayIds">
+											<input type="text" id="HolidayIdsSearch" class="form-control" placeholder="Search Holidays..." style="margin-bottom:8px;position: sticky;background: white;z-index: 10;top: 0;">
+											<div id="noHolidayMessage" style="display:none; padding:8px; color:#888; font-style:italic;">No holidays available</div>
+											<div id="Holidayitemsection">
+												@if (showHolidaySection)
+												{
+													@foreach (var holiday in HolidaysList)
+													{
+														<div class="checkbox module-item module-itemHoliday">
+															<label>
+																<input type="checkbox" name="SelectedHolidays" value="@holiday.Value" />
+																@holiday.Text
+															</label>
+														</div>
+													}
+												}
+											</div>
+											
+										</div>
+									</div>
+								</div>
+
+								<div class="col-md-6" id="ActivityListSection" style="@(showActivitySection ? "" : "display:none")">
+									<label>Activity List</label>
+									<div class="dropdown">
+										<div class="dropdown-toggle dropdown-heding">
+											Click to select Activity
+										</div>
+
+										<input type="hidden" id="ActivityIds" name="ActivityIds" value="@Model.ActivityIds" />
+
+										<div class="dropdown-content dropdown-contentActivityIds">
+											<input type="text" id="ActivityIdsSearch" class="form-control" placeholder="Search Activity..." style="margin-bottom:8px;position: sticky;background: white;z-index: 10;top: 0;">
+											<div id="noActivityMessage" style="display:none; padding:8px; color:#888; font-style:italic;">No Activitys available</div>
+											<div id="Activityitemsection">
+												@if (showActivitySection)
+												{
+													@foreach (var activity in ActivityList)
+													{
+														<div class="checkbox module-item module-itemActivity">
+															<label>
+																<input type="checkbox" name="SelectedActivity" value="@activity.Value" />
+																@activity.Text
+															</label>
+														</div>
+													}
+												}
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="col-md-6" id="StaycationListSection" style="@(showStaycationsSection ? "" : "display:none;")">
+									<label>Staycation List</label>
+									<div class="dropdown">
+										<div class="dropdown-toggle dropdown-heding">
+											Click to select Staycation
+										</div>
+										<input type="hidden" id="StaycationIds" name="StaycationIds" value="@Model.StaycationIds" />
+
+										<div class="dropdown-content dropdown-contentStaycationIds">
+											<input type="text" id="StaycationIdsSearch" class="form-control" placeholder="Search Staycation..." style="margin-bottom:8px;position: sticky;background: white;z-index: 10;top: 0;">
+											<div id="noStaycationMessage" style="display:none; padding:8px; color:#888; font-style:italic;">No Staycation available</div>
+											<div id="Staycationitemsection">
+												@if (showStaycationsSection)
+												{
+													@foreach (var staycation in StaycationsList)
+													{
+														<div class="checkbox module-item module-itemStaycation">
+															<label>
+																<input type="checkbox" name="SelectedStaycation" value="@staycation.Value" />
+																@staycation.Text
+															</label>
+														</div>
+													}
+												}
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="col-md-6" id="VisaListSection" style="@(showVisaSection ? "" : "display:none")">
+									<label>Visa List</label>
+									<div class="dropdown">
+										<div class="dropdown-toggle dropdown-heding">
+											Click to select Visa
+										</div>
+										<input type="hidden" id="VisaIds" name="VisaIds" value="@Model.VisaIds" />
+
+										<div class="dropdown-content dropdown-contentVisaIds">
+											<input type="text" id="VisaIdsSearch" class="form-control" placeholder="Search Visa..." style="margin-bottom:8px;position: sticky;background: white;z-index: 10;top: 0;">
+											<div id="noVisaMessage" style="display:none; padding:8px; color:#888; font-style:italic;">No Visa available</div>
+											<div id="VisaItemSection">
+												@if (showVisaSection)
+												{
+													@foreach (var Visa in VisaList)
+													{
+														<div class="checkbox module-item module-ItemVisa">
+															<label>
+																<input type="checkbox" name="SelectedVisa" value="@Visa.Value" />
+																@Visa.Text
+															</label>
+														</div>
+													}
+												}
+											</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="col-md-3">
+									<label>IsSpecialCoupon</label>
+									<select class="form-control" name="IsSpecialCoupon" id="IsSpecialCoupon">
+										<option value="false" selected="@(Model.IsSpecialCoupon == false ? "selected" : null)">No</option>
+										<option value="true" selected="@(Model.IsSpecialCoupon == true ? "selected" : null)">Yes</option>
+									</select>
+								</div>
+
+								<div class="col-md-4" id="userTypeSection" style="@(Model.IsSpecialCoupon ? "display:none;" : "")">
+									<label>Users Type</label>
+									<select class="form-control" name="Users" id="Users">
+										<option value="All" selected="@(string.IsNullOrWhiteSpace(Model.UserIds) ? "selected" : null)">All</option>
+										<option value="Custom" selected="@(string.IsNullOrWhiteSpace(Model.UserIds) ? null : "selected")">Custom</option>
+
+									</select>
+								</div>
+
+								@* <div class="col-md-6" id="UserListSection" style="@(showUserSection ? "" : "display:none;")"> *@
+								<div class="col-md-6" id="UserListSection" style="@(Model.IsSpecialCoupon || !showUserSection ? "display:none;" : "")">
+									<label>User List</label>
+									<div class="dropdown">
+										<div class="dropdown-toggle dropdown-heding">
+											Click to Select User
+										</div>
+
+										<input type="hidden" id="UserIds" name="UserIds" value="@Model.UserIds" />
+
+										<div class="dropdown-content dropdown-contentUserIds">
+
+											<input type="text" id="UserIdsSearch" class="form-control" placeholder="Search User..."
+												   style="margin-bottom:8px;position: sticky;background: white;z-index: 10;top: 0;">
+
+											<div id="noUserMessage" style="display:none; padding:8px; color:#888; font-style:italic;">
+												No User available
+											</div>
+
+											<div id="UserItemSection">
+												@if (showUserSection)
+												{
+													foreach (var user in UserList)
+													{
+														<div class="checkbox module-item module-ItemUser">
+															<label>
+																<input type="checkbox" name="SelectedUser" value="@user.Value" />
+																@user.Text
+															</label>
+														</div>
+													}
+												}
+											</div>
+
+										</div>
+									</div>
+								</div>
+
+								
+
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-md-4">
+			<button class="btn btn-primary" id="submitButton">Save</button>
+		</div>
+
+
+	</div>
+</div>
+@section scripts {
+	<script>
+		// Toggle  dropdown
+		$(document).on("click", ".dropdown-toggle", function (event) {
+			event.stopPropagation();
+			$('.dropdown-content').not($(this).siblings('.dropdown-content')).hide(); // Hide other dropdowns
+			$(this).siblings('.dropdown-content').toggle();
+		});
+
+		// Close dropdown when clicking outside
+		$(document).click(function (event) {
+			if (!$(event.target).closest('.dropdown').length) {
+				$('.dropdown-content').hide();
+			}
+		});
+
+		//For Category
+		$('input[name^="CategoryId"]').each(function () {
+			var selectedCategorys = $(this).val().split(','); // Get stored values
+
+			$("input[name='SelectedCategorys']").each(function () {
+				if (selectedCategorys.includes($(this).val())) {
+					// $(this).prop("checked", true).trigger("change");
+					 $(this).prop("checked", true);
+				}
+			});
+		});
+
+		$(document).on("change", "input[name='SelectedCategorys']", function () {
+
+			let selectedValues = $("input[name='SelectedCategorys']:checked")
+				.map(function () { return $(this).val(); })
+				.get();
+
+			selectedValues = [...new Set(selectedValues)]; // remove duplicates
+
+			$("#CategoryId").val(selectedValues.join(","));
+		});
+
+
+		$("#CountryEnum").change(function () {
+
+			let country = parseInt($(this).val());
+			// Reset Module selections
+			$("input[name='SelectedModule']").prop("checked", false);
+			$("input[name='SelectedModule']").closest(".checker").find("span").removeClass("checked");
+
+			$("#Module").val("");
+
+			// Reset holiday
+			$("#HolidayIds").val("");
+			$("#holidayitemsection").empty();
+			$("#HolidayListSection").hide();
+
+			// Reset activity
+			$("#ActivityIds").val("");
+			$("#Activityitemsection").empty();
+			$("#ActivityListSection").hide();
+
+			// Reset Staycation
+			$("#StaycationIds").val("");
+			$("#Staycationitemsection").empty();
+			$("#StaycationListSection").hide();
+
+			// Reset Visa
+			$("#VisaIds").val("");
+			$("#VisaItemSection").empty();
+			$("#VisaListSection").hide();
+
+			// Populate Module list based on country
+			loadModuleList(country);
+
+		});
+
+
+		$(document).ready(function () {
+			// MODULE
+			if ($(".module-itemModule").length > 0) {
+				applySelectedModules();
+				sortModuleItems();
+			}
+
+			//Holidays
+			if ($(".module-itemHoliday").length > 0) {
+
+				applySelectedHolidays();
+				sortHolidayItems();
+			}
+			//Activity
+			if ($(".module-itemActivity").length > 0) {
+				applySelectedActivities();
+				sortActivityItems();
+			}
+			//Staycation
+
+			if ($(".module-itemStaycation").length > 0) {
+				applySelectedStaycation();
+				sortStaycationItems();
+			}
+			//Visa
+			if ($(".module-ItemVisa").length > 0) {
+				applySelectedVisa();
+				sortVisaItems();
+			}
+
+
+			//User
+			if ($(".module-ItemUser").length > 0)
+			{
+				applySelectedUsers();
+				sortUserItems();
+			}
+
+
+		});
+
+
+		//Module Holiday, Activity, Staycation, Visa
+		function loadModuleList(countryEnum) {
+			var moduleListFromServer = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ModuleList));
+			let container = $("#ModuleItemsection");
+			container.empty();
+			$("#noModuleMessage").hide();
+			let filtered = [];
+			// CountryEnum == 1 => only Holiday (id=1) India
+			if (countryEnum == 1)
+			{
+				filtered = moduleListFromServer.filter(x => x.Value == "1");
+			}
+			else
+			{
+				filtered = moduleListFromServer; // all modules
+			}
+
+			// Append modules dynamically
+			filtered.forEach(item => {
+				container.append(`
+					<div class="checkbox module-item module-itemModule">
+						<label>
+							<input type="checkbox" name="SelectedModule" value="${item.Value}">
+							${item.Text}
+						</label>
+					</div>
+				`);
+			});
+
+			// Reinitialize theme if using Uniform
+			if ($.fn.uniform) {
+				$("input[name='SelectedModule']").uniform();
+			}
+			applySelectedModules();
+			sortModuleItems();
+		}
+
+		$(document).on("keyup", "#moduleSearch", function () {
+			let searchText = $(this).val().toLowerCase();
+			let visibleCount = 0;
+
+			$(".module-itemModule").each(function () {
+				let text = $(this).text().toLowerCase();
+
+				let match = text.includes(searchText);
+				$(this).toggle(match);
+
+				if (match) visibleCount++;
+			});
+
+			// Show "No modules available" if none match
+			if (visibleCount === 0) {
+				$("#noModuleMessage").show();
+			} else {
+				$("#noModuleMessage").hide();
+			}
+		});
+
+		function applySelectedModules() {
+
+			let selectedModules = $("#Module").val()
+				.split(',')
+				.filter(x => x.trim() !== "");
+
+			$("input[name='SelectedModule']").each(function () {
+				if (selectedModules.includes($(this).val())) {
+					$(this).prop("checked", true);
+				}
+			});
+		}
+
+		function sortModuleItems() {
+
+			let container = $("#ModuleItemsection");   // correct container
+			let items = $(".module-itemModule").get();       // all module checkbox items
+
+			items.sort(function (a, b) {
+				let aChecked = $(a).find("input").prop("checked");
+				let bChecked = $(b).find("input").prop("checked");
+
+				return (aChecked === bChecked) ? 0 : (aChecked ? -1 : 1);
+			});
+
+			$(items).appendTo(container);
+		}
+		
+		$(document).on("change", "input[name='SelectedModule']", function () {
+
+			let selectedValues = $("input[name='SelectedModule']:checked")
+				.map(function () { return $(this).val(); })
+				.get();
+
+			selectedValues = [...new Set(selectedValues)];
+
+			$("#Module").val(selectedValues.join(","));
+
+			onModuleSelectionChange(selectedValues);
+		});
+
+		function onModuleSelectionChange(selectedValues) {
+			let selectedModuleV = selectedValues.map(Number);
+
+			//Holiday
+			if (selectedModuleV.includes(1))
+			{
+				loadHolidayList();
+			}
+			else
+			{
+				$("#HolidayIds").val("");                  // clear hidden input
+				$("#Holidayitemsection").empty();          // clear checkboxes
+				$("#HolidayListSection").hide();           // hide section
+			}
+
+			//Activity
+			if (selectedModuleV.includes(2))
+			{
+				loadActivityList();
+			}
+			else
+			{
+				$("#ActivityIds").val("");
+				$("#Activityitemsection").empty();
+				$("#ActivityListSection").hide();
+			}
+			//Staycation
+			if (selectedModuleV.includes(3))
+			{
+				loadStaycationList();
+			}
+			else
+			{
+				$("#StaycationIds").val("");
+				$("#Staycationitemsection").empty();
+				$("#StaycationListSection").hide();
+			}
+			//Visa
+			if (selectedModuleV.includes(4))
+			{
+				loadVisaList();
+			}
+			else
+			{
+				$("#VisaIds").val("");
+				$("#VisaItemSection").empty();
+				$("#VisaListSection").hide();
+			}
+		}
+
+
+		// holiday
+		function loadHolidayList()
+		{
+			let countryEnum = $("#CountryEnum").val();
+			$.ajax({
+				url: '@Url.Action("GetHolidayListAsync", "Coupon")' + '?CountryEnum=' + countryEnum,
+				type: 'GET',
+				success: function (response) {
+					if (response.status === "success")
+					{
+						let data = response.data;
+						console.log("HolidaysList",data);
+						let container = $("#Holidayitemsection");
+						container.empty();
+						$("#noHolidayMessage").hide();
+						$.each(data, function (i, item)
+						{
+							container.append(`
+								<div class="checkbox module-item module-itemHoliday">
+									<label>
+										<input type="checkbox" name="SelectedHolidays" value="${item.value}">
+										${item.text}
+									</label>
+								</div>
+							`);
+						});
+						if ($.fn.uniform) 
+						{
+							$("input[name='SelectedHolidays']").uniform();
+						}
+						// Re-apply checked from DB
+						applySelectedHolidays();
+
+						// Sort selected first
+						sortHolidayItems();
+						// Show section
+						$("#HolidayListSection").show();
+					}
+				},
+				error: function (xhr) {
+					alert("Failed to load holidays");
+				}
+			});
+		}
+
+		$(document).on("keyup", "#HolidayIdsSearch", function () {
+			let searchText = $(this).val().toLowerCase();
+			let visibleCount = 0;
+
+			$(".module-itemHoliday").each(function () {
+				let text = $(this).text().toLowerCase();
+				let match = text.includes(searchText);
+
+				$(this).toggle(match);
+
+				if (match) visibleCount++;
+			});
+
+			// Show "No holidays available" if none match
+			if (visibleCount === 0) {
+				$("#noHolidayMessage").show();
+			} else {
+				$("#noHolidayMessage").hide();
+			}
+		});
+
+		function applySelectedHolidays() {
+
+			let selectedHolidays = $("#HolidayIds").val()
+				.split(',')
+				.filter(x => x.trim() !== "");
+
+			$("input[name='SelectedHolidays']").each(function () {
+				if (selectedHolidays.includes($(this).val())) {
+					$(this).prop("checked", true);
+				}
+			});
+		}
+
+		function sortHolidayItems() {
+			let container = $("#Holidayitemsection");
+			let items = $(".module-itemHoliday").get();
+
+			items.sort(function (a, b) {
+				let aChecked = $(a).find("input").prop("checked");
+				let bChecked = $(b).find("input").prop("checked");
+				return (aChecked === bChecked) ? 0 : (aChecked ? -1 : 1);
+			});
+
+			$(items).appendTo(container);
+		}
+
+		$(document).on("change", "input[name='SelectedHolidays']", function () {
+
+			let selectedValues = $("input[name='SelectedHolidays']:checked")
+				.map(function () { return $(this).val(); })
+				.get();
+
+			selectedValues = [...new Set(selectedValues)]; // remove duplicates
+
+			$("#HolidayIds").val(selectedValues.join(","));
+		});
+
+
+		// Activity
+
+		function loadActivityList() 
+		{
+			var data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ActivityList));
+			let container = $("#Activityitemsection");
+			container.empty();
+			$("#noActivityMessage").hide();
+
+			$.each(data, function (i, item) {
+				container.append(`
+					<div class="checkbox module-item module-itemActivity">
+						<label>
+							<input type="checkbox" name="SelectedActivity" value="${item.Value}">
+							${item.Text}
+						</label>
+					</div>
+				`);
+			});
+
+			if ($.fn.uniform) {
+				$("input[name='SelectedActivity']").uniform();
+			}
+
+			applySelectedActivities();
+			sortActivityItems();
+			$("#ActivityListSection").show();
+
+
+
+
+			// $.ajax({
+			// 	url: '@Url.Action("GetActivityListAsync", "Coupon")',
+			// 	type: 'GET',
+			// 	success: function (response) {
+
+			// 		if (response.status === "success") {
+
+			// 			let data = response.data;
+			// 			console.log("ActivityList",data);
+			// 			let container = $("#Activityitemsection");
+
+			// 			container.empty();
+			// 			$("#noActivityMessage").hide();
+
+			// 			$.each(data, function (i, item) {
+			// 				container.append(`
+			// 					<div class="checkbox module-item module-itemActivity">
+			// 						<label>
+			// 							<input type="checkbox" name="SelectedActivity" value="${item.value}">
+			// 							${item.text}
+			// 						</label>
+			// 					</div>
+			// 				`);
+			// 			});
+
+			// 			if ($.fn.uniform) {
+			// 				$("input[name='SelectedActivity']").uniform();
+			// 			}
+
+			// 			applySelectedActivities();
+			// 			sortActivityItems();
+			// 			$("#ActivityListSection").show();
+			// 		}
+			// 	},
+			// 	error: function () {
+			// 		alert("Failed to load activities");
+			// 	}
+			// });
+		}
+
+		function applySelectedActivities() {
+
+			let selected = $("#ActivityIds").val()
+				.split(',')
+				.filter(x => x.trim() !== "");
+
+			$("input[name='SelectedActivity']").each(function () {
+				if (selected.includes($(this).val())) {
+					$(this).prop("checked", true);
+				}
+			});
+		}
+		
+		function sortActivityItems() {
+			let container = $("#Activityitemsection");
+			let items = $(".module-itemActivity").get();
+
+			items.sort(function (a, b) {
+				let aChecked = $(a).find("input").prop("checked");
+				let bChecked = $(b).find("input").prop("checked");
+				return (aChecked === bChecked) ? 0 : (aChecked ? -1 : 1);
+			});
+
+			$(items).appendTo(container);
+		}
+
+		$(document).on("keyup", "#ActivityIdsSearch", function () {
+			let searchText = $(this).val().toLowerCase();
+			let visibleCount = 0;
+
+			$(".module-itemActivity").each(function () {
+				let text = $(this).text().toLowerCase();
+				let match = text.includes(searchText);
+
+				$(this).toggle(match);
+				if (match) visibleCount++;
+			});
+
+			if (visibleCount === 0) {
+				$("#noActivityMessage").show();
+			} else {
+				$("#noActivityMessage").hide();
+			}
+		});
+
+		$(document).on("change", "input[name='SelectedActivity']", function () {
+
+			let selectedValues = $("input[name='SelectedActivity']:checked")
+				.map(function () { return $(this).val(); })
+				.get();
+
+			selectedValues = [...new Set(selectedValues)];
+
+			$("#ActivityIds").val(selectedValues.join(","));
+		});
+
+
+		//Staycation
+
+		function loadStaycationList()
+		{
+			var data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(StaycationsList));
+			let container = $("#Staycationitemsection");
+			container.empty();
+			$("#noStaycationMessage").hide();
+
+			$.each(data, function (i, item) {
+				container.append(`
+					<div class="checkbox module-item module-itemStaycation">
+						<label>
+							<input type="checkbox" name="SelectedStaycation" value="${item.Value}">
+							${item.Text}
+						</label>
+					</div>
+				`);
+			});
+
+			if ($.fn.uniform) {
+				$("input[name='SelectedStaycation']").uniform();
+			}
+
+			applySelectedStaycation();
+			sortStaycationItems();
+			$("#StaycationListSection").show();
+
+		}
+
+		function applySelectedStaycation() {
+
+			let selected = $("#StaycationIds").val()
+				.split(',')
+				.filter(x => x.trim() !== "");
+
+			$("input[name='SelectedStaycation']").each(function () {
+				if (selected.includes($(this).val())) {
+					$(this).prop("checked", true);
+				}
+			});
+		}
+
+		function sortStaycationItems() {
+			let container = $("#Staycationitemsection");
+			let items = $(".module-itemStaycation").get();
+
+			items.sort(function (a, b) {
+				let aChecked = $(a).find("input").prop("checked");
+				let bChecked = $(b).find("input").prop("checked");
+				return (aChecked === bChecked) ? 0 : (aChecked ? -1 : 1);
+			});
+
+			$(items).appendTo(container);
+		}
+
+		$(document).on("keyup", "#StaycationIdsSearch", function () {
+			let searchText = $(this).val().toLowerCase();
+			let visibleCount = 0;
+
+			$(".module-itemStaycation").each(function () {
+				let text = $(this).text().toLowerCase();
+				let match = text.includes(searchText);
+
+				$(this).toggle(match);
+				if (match) visibleCount++;
+			});
+
+			if (visibleCount === 0) {
+				$("#noStaycationMessage").show();
+			} else {
+				$("#noStaycationMessage").hide();
+			}
+		});
+
+		$(document).on("change", "input[name='SelectedStaycation']", function () {
+
+			let selectedValues = $("input[name='SelectedStaycation']:checked")
+				.map(function () { return $(this).val(); })
+				.get();
+
+			selectedValues = [...new Set(selectedValues)];
+
+			$("#StaycationIds").val(selectedValues.join(","));
+		});
+
+
+		//Visa
+
+		function loadVisaList()
+		{
+			var data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(VisaList));
+			let container = $("#VisaItemSection");
+			container.empty();
+			$("#noVisaMessage").hide();
+
+			$.each(data, function (i, item) {
+				container.append(`
+					<div class="checkbox module-item module-ItemVisa">
+						<label>
+							<input type="checkbox" name="SelectedVisa" value="${item.Value}">
+							${item.Text}
+						</label>
+					</div>
+				`);
+			});
+
+			if ($.fn.uniform) {
+				$("input[name='SelectedVisa']").uniform();
+			}
+
+			applySelectedVisa();
+			sortVisaItems();
+			$("#VisaListSection").show();
+
+		}
+
+		function applySelectedVisa() {
+
+			let selected = $("#VisaIds").val()
+				.split(',')
+				.filter(x => x.trim() !== "");
+
+			$("input[name='SelectedVisa']").each(function () {
+				if (selected.includes($(this).val())) {
+					$(this).prop("checked", true);
+				}
+			});
+		}
+
+		function sortVisaItems() {
+			let container = $("#VisaItemSection");
+			let items = $(".module-ItemVisa").get();
+
+			items.sort(function (a, b) {
+				let aChecked = $(a).find("input").prop("checked");
+				let bChecked = $(b).find("input").prop("checked");
+				return (aChecked === bChecked) ? 0 : (aChecked ? -1 : 1);
+			});
+
+			$(items).appendTo(container);
+		}
+
+		$(document).on("keyup", "#VisaIdsSearch", function () {
+			let searchText = $(this).val().toLowerCase();
+			let visibleCount = 0;
+
+			$(".module-ItemVisa").each(function () {
+				let text = $(this).text().toLowerCase();
+				let match = text.includes(searchText);
+
+				$(this).toggle(match);
+				if (match) visibleCount++;
+			});
+
+			if (visibleCount === 0) {
+				$("#noVisaMessage").show();
+			} else {
+				$("#noVisaMessage").hide();
+			}
+		});
+
+		$(document).on("change", "input[name='SelectedVisa']", function () {
+
+			let selectedValues = $("input[name='SelectedVisa']:checked")
+				.map(function () { return $(this).val(); })
+				.get();
+
+			selectedValues = [...new Set(selectedValues)];
+
+			$("#VisaIds").val(selectedValues.join(","));
+		});
+		// IsSpecialCoupon
+
+		$("#IsSpecialCoupon").change(function () {
+
+			let selected = $(this).val();
+
+			if (selected === "true") 
+			{
+				$("#Users").val("All").trigger("change");
+				$("#UserIds").val("");
+				$("#UserItemSection").empty();
+				$("#UserListSection").hide();
+				$("#userTypeSection").hide();
+			}
+			else 
+			{
+				$("#userTypeSection").show();
+			}
+		});
+
+
+		//User
+
+		$("#Users").change(function () {
+
+			let selected = $(this).val();
+
+			if (selected === "Custom") 
+			{
+				// Load list when switching to Custom
+				loadUserList();
+			} 
+			else 
+			{
+				// Clear all user selection
+				$("#UserIds").val("");
+				$("#UserItemSection").empty();
+				$("#UserListSection").hide();
+			}
+		});
+
+		function loadUserList() {
+
+			var data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(UserList));
+
+			let container = $("#UserItemSection");
+			container.empty();
+			$("#noUserMessage").hide();
+
+			$.each(data, function (i, item) {
+				container.append(`
+					<div class="checkbox module-item module-ItemUser">
+						<label>
+							<input type="checkbox" name="SelectedUser" value="${item.Value}">
+							${item.Text}
+						</label>
+					</div>
+				`);
+			});
+
+			if ($.fn.uniform) {
+				$("input[name='SelectedUser']").uniform();
+			}
+
+			applySelectedUsers();
+			sortUserItems();
+
+			$("#UserListSection").show();
+		}
+
+		function applySelectedUsers() {
+			let selected = $("#UserIds").val()
+				.split(',')
+				.filter(x => x.trim() !== "");
+
+			$("input[name='SelectedUser']").each(function () {
+				if (selected.includes($(this).val())) {
+					$(this).prop("checked", true);
+				}
+			});
+		}
+
+		function sortUserItems() {
+
+			let container = $("#UserItemSection");
+			let items = $(".module-ItemUser").get();
+
+			items.sort(function (a, b) {
+				let aChecked = $(a).find("input").prop("checked");
+				let bChecked = $(b).find("input").prop("checked");
+
+				return (aChecked === bChecked) ? 0 : (aChecked ? -1 : 1);
+			});
+
+			$(items).appendTo(container);
+		}
+
+		$(document).on("keyup", "#UserIdsSearch", function () {
+			let searchText = $(this).val().toLowerCase();
+			let visibleCount = 0;
+
+			$(".module-ItemUser").each(function () {
+				let text = $(this).text().toLowerCase();
+
+				let match = text.includes(searchText);
+				$(this).toggle(match);
+
+				if (match) visibleCount++;
+			});
+
+			if (visibleCount === 0) {
+				$("#noUserMessage").show();
+			} else {
+				$("#noUserMessage").hide();
+			}
+		});
+
+		$(document).on("change", "input[name='SelectedUser']", function () {
+
+			let selectedValues = $("input[name='SelectedUser']:checked")
+				.map(function () { return $(this).val(); })
+				.get();
+
+			selectedValues = [...new Set(selectedValues)];
+
+			$("#UserIds").val(selectedValues.join(","));
+		});
+
+		function changeDiscountCategory() {
+			var value = $("#DiscountCategory").val();
+
+			if (value === "Normal") {
+
+				// Show Normal
+				$("#DiscountCategoryNormal").show();
+
+				// Hide PerPerson
+				$("#DiscountCategoryPerPersonAdult, #DiscountCategoryPerPersonChild").hide();
+
+				// Reset PerPerson fields
+				$("#PerAdultPercentage_Amount").val('');
+				$("#PerAdultMaxDiscount").val('');
+				$("#PerAdultMinSpend").val('');
+
+				$("#PerChildPercentage_Amount").val('');
+				$("#PerChildMaxDiscount").val('');
+				$("#PerChildMinSpend").val('');
+
+			}
+			else
+			{
+
+				// Hide Normal
+				$("#DiscountCategoryNormal").hide();
+
+				// Show PerPerson (Adult + Child)
+				$("#DiscountCategoryPerPersonAdult, #DiscountCategoryPerPersonChild").show();
+
+				// Reset Normal fields
+				$("#Percentage").val('');
+				$("#MaxDiscount").val('');
+				$("#MinSpend").val('');
+			}
+		}
+
+		function changeDiscountType() {
+			var type = $("#DiscountType").val(); // Percentage OR Amount
+
+			if (type === "Percentage") {
+
+				// Update label
+				$("#distypelbl").text("Percentage");
+				$("#PerAdultPercentage_AmountLab").text("Per Adult Percentage");
+				$("#PerChildPercentage_AmountLab").text("Per Child Percentage");
+
+				// Update placeholders
+				$("#Percentage").attr("placeholder", "Percentage");
+				$("#PerAdultPercentage_Amount").attr("placeholder", "Per Adult Percentage");
+				$("#PerChildPercentage_Amount").attr("placeholder", "Per Child Percentage");
+
+			}
+			else
+			{
+
+				// Update label
+				$("#distypelbl").text("Amount");
+				$("#PerAdultPercentage_AmountLab").text("Per Adult Amount");
+				$("#PerChildPercentage_AmountLab").text("Per Child Amount");
+
+
+				// Update placeholders
+				$("#Percentage").attr("placeholder", "Amount");
+				$("#PerAdultPercentage_Amount").attr("placeholder", "Per Adult Amount");
+				$("#PerChildPercentage_Amount").attr("placeholder", "Per Child Amount");
+			}
+		}
+
+
+		// save data in db
+		$("#submitButton").click(function () {
+			
+			// BASIC INFO
+			let couponId       = parseInt($("#Id").val(), 10) || 0;
+			let countryEnum    = parseInt($("#CountryEnum").val(), 10) || 1;
+			let couponName     = ($("#Name").val() || "").trim();
+			let couponSlug     = ($("#CouponSlug").val() || "").trim();
+			let couponCode     = ($("#Code").val() || "").trim();
+			let description    = ($("#Description").val() || "").trim();
+
+			// DISCOUNT SETTINGS
+			let discountCategory  = $("#DiscountCategory").val();
+			let discountType      = $("#DiscountType").val();
+
+			// NORMAL MODE VALUES
+			let percentage   = parseFloat($("#Percentage").val()) || 0;
+			let maxDiscount  = parseFloat($("#MaxDiscount").val()) || 0;
+			let minSpend     = parseFloat($("#MinSpend").val()) || 0;
+
+			// PER PERSON VALUES (ADULT & CHILD)
+			let perAdultPercentage = parseFloat($("#PerAdultPercentage_Amount").val()) || 0;
+			let perAdultMax        = parseFloat($("#PerAdultMaxDiscount").val()) || 0;
+			let perAdultMinSpend   = parseFloat($("#PerAdultMinSpend").val()) || 0;
+
+			let perChildPercentage = parseFloat($("#PerChildPercentage_Amount").val()) || 0;
+			let perChildMax        = parseFloat($("#PerChildMaxDiscount").val()) || 0;
+			let perChildMinSpend   = parseFloat($("#PerChildMinSpend").val()) || 0;
+
+			// OFFER DETAILS
+			let offerHeading      = ($("#Offer_Heading").val() || "").trim();
+			let offerDescription  = ($("#Offer_Description").val() || "").trim();
+			let offerButtonUrl    = ($("#Offer_Button_URL").val() || "").trim();
+
+			// DATE VALUES
+			let availableFrom     = $("#AvailableFrom").val();
+			let expiryDate        = $("#ExpiryDate").val();
+
+			// FLAGS
+			let applicableOn      = $("#ApplicableOn").val();
+			let showTimer         = $("#ShowTimer").val();
+			let hidden            = $("#Hidden").val();
+			let isAutoApply       = $("#IsAutoApply").val();
+			let isSpecialCoupon       = $("#IsSpecialCoupon").val();
+			let isActive          = $("#IsActive").val();
+
+			// MAPPED IDs
+			
+			let categoryId        = ($("#CategoryId").val() || "").trim();
+			let moduleIds         = ($("#Module").val() || "").trim();
+			let holidayIds        = ($("#HolidayIds").val() || "").trim();
+			let activityIds       = ($("#ActivityIds").val() || "").trim();
+			let staycationIds     = ($("#StaycationIds").val() || "").trim();
+			let visaIds           = ($("#VisaIds").val() || "").trim();
+			let hotelIds		  ="";
+
+			let usersSelection    = $("#Users").val();  // All / Custom
+			let userIds           = ($("#UserIds").val() || "").trim();
+
+			// ----------- FILE INPUTS ------------------
+			let webImageFile            = $("#ImagePathFile")[0].files[0] || null;
+			let webBannerImageFile      = $("#BannerImagePathFile")[0].files[0] || null;
+			let mobileImageFile         = $("#MobileImagePathFile")[0].files[0] || null;
+			let mobileBannerImageFile   = $("#MobileBannerImagePathFile")[0].files[0] || null;
+
+			// validation
+
+			if (!couponName)
+			{
+				alert("Please enter a coupon name.");
+				return false;
+			}
+			if (!couponSlug)
+			{
+				alert("Please enter a coupon slug.");
+				return false;
+			}
+			if (!couponCode)
+			{
+				alert("Please enter a valid coupon code.");
+				return false;
+			}
+			if (!description)
+			{
+				alert("Please enter coupon description.");
+				return false;
+			}
+
+
+			let typeLabel = (discountType === "Percentage") ? "Percentage" : "Amount";
+			let perTypeLabel = (discountType === "Percentage") ? "Percentage" : "Amount";
+
+			if(discountCategory === "Normal")
+			{
+				perAdultPercentage = perAdultMax = perAdultMinSpend = 0;
+				perChildPercentage = perChildMax = perChildMinSpend = 0;
+
+				if (percentage <= 0) {
+					alert(`${typeLabel} must be greater than 0 for Normal discount category.`);
+					return false;
+				}
+				if (maxDiscount <= 0) {
+					alert(`Max Discount Amount must be greater than 0 for Normal discount category.`);
+					return false;
+				}
+				if (minSpend <= 0) {
+					alert(`Minimum Spend Amount must be greater than 0 for Normal discount category.`);
+					return false;
+				}
+			}
+			else
+			{
+				percentage = maxDiscount = minSpend = 0;
+
+				if (perAdultPercentage <= 0) {
+					alert(`Per Adult ${perTypeLabel} must be greater than 0 for PerPerson discount.`);
+					return false;
+				}
+				if (perAdultPercentage > 0 && perAdultMax <= 0) {
+					alert(`Per Adult Max Discount must be greater than 0.`);
+					return false;
+				}
+				if (perAdultPercentage > 0 && perAdultMinSpend <= 0) {
+					alert(`Per Adult Minimum Spend must be greater than 0.`);
+					return false;
+				}
+
+				// if (perChildPercentage <= 0) 
+				// {
+				// 	alert(`Per Child ${perTypeLabel} must be greater than 0.`);
+				// 	return false;
+				// }
+
+				if (perChildPercentage > 0 && perChildMax <= 0) {
+					alert(`Per Child Max Discount must be greater than 0.`);
+					return false;
+				}
+				if (perChildPercentage >0 && perChildMinSpend <= 0) {
+					alert(`Per Child Minimum Spend must be greater than 0.`);
+					return false;
+				}
+			}
+
+
+			// Convert to real Date objects
+			let startDate = availableFrom ? new Date(availableFrom) : null;
+			let endDate   = expiryDate ? new Date(expiryDate) : null;
+
+			if (!startDate && !endDate) {
+				alert("Please select both 'Available From' and 'Available Till'.");
+				return false;
+			}
+
+			if (!startDate && endDate) {
+				alert("Please select 'Available From' before selecting 'Available Till'.");
+				return false;
+			}
+
+			if (startDate && !endDate) {
+				alert("'Available Till' is required when 'Available From' is selected.");
+				return false;
+			}
+
+			if (startDate && endDate && endDate <= startDate) {
+				alert("'Available Till' must be greater than 'Available From'.");
+				return false;
+			}
+
+			if (!moduleIds || moduleIds.length === 0) {
+				alert("Please select at least one Module before saving.");
+				return false;
+			}
+
+			let selectedModuleIds = moduleIds.split(',').map(x => x.trim()).filter(x => x !== "").map(Number);
+
+			// Clear dependent values if module not selected
+			if (!selectedModuleIds.includes(1)) {
+				holidayIds = "";
+				$("#HolidayIds").val("");
+			}
+
+			if (!selectedModuleIds.includes(2)) {
+				activityIds = "";
+				$("#ActivityIds").val("");
+			}
+
+			if (!selectedModuleIds.includes(3)) {
+				staycationIds = "";
+				$("#StaycationIds").val("");
+			}
+
+			if (!selectedModuleIds.includes(4)) {
+				visaIds = "";
+				$("#VisaIds").val("");
+			}
+
+			if (usersSelection === "All") 
+			{
+				userIds = "";
+				$("#UserIds").val("");
+			}
+			else if (usersSelection === "Custom")
+			{
+				if (userIds === "") 
+				{
+					alert("Please select at least one user because Users type is set to 'Custom'.");
+					return false;
+				}
+			}
+
+
+
+			let formData = new FormData();
+
+			// BASIC INFO
+			formData.append("Id", couponId);
+			formData.append("CountryEnum", countryEnum);
+			formData.append("CategoryId", categoryId);
+			formData.append("Name", couponName);
+			formData.append("CouponSlug", couponSlug);
+			formData.append("Code", couponCode);
+			formData.append("Description", description);
+
+			// DISCOUNT SETTINGS
+			formData.append("DiscountCategory", discountCategory);
+			formData.append("DiscountType", discountType);
+
+			// Normal Discount Values
+			formData.append("Percentage", percentage);
+			formData.append("MaxDiscount", maxDiscount);
+			formData.append("MinSpend", minSpend);
+
+			// Per-Person Discount Values
+			formData.append("PerAdultPercentage_Amount", perAdultPercentage);
+			formData.append("PerAdultMaxDiscount", perAdultMax);
+			formData.append("PerAdultMinSpend", perAdultMinSpend);
+
+			formData.append("PerChildPercentage_Amount", perChildPercentage);
+			formData.append("PerChildMaxDiscount", perChildMax);
+			formData.append("PerChildMinSpend", perChildMinSpend);
+
+			// Offer Details & Dates
+			formData.append("Offer_Heading", offerHeading);
+			formData.append("Offer_Description", offerDescription);
+			formData.append("Offer_Button_URL", offerButtonUrl);
+			formData.append("AvailableFrom", availableFrom);
+			formData.append("ExpiryDate", expiryDate);
+
+			// Flags
+			formData.append("ApplicableOn", applicableOn);
+			formData.append("ShowTimer", showTimer);
+			formData.append("Hidden", hidden);
+			formData.append("IsAutoApply", isAutoApply);
+			formData.append("IsSpecialCoupon", isSpecialCoupon);
+			formData.append("IsActive", isActive);
+
+			// Module & Mapping IDs
+			formData.append("Module", moduleIds);
+			formData.append("HolidayIds", holidayIds);
+			formData.append("ActivityIds", activityIds);
+			formData.append("StaycationIds", staycationIds);
+			formData.append("VisaIds", visaIds);
+			formData.append("HotelIds", hotelIds);
+			formData.append("UserIds", userIds);
+
+			// File Uploads
+			if (webImageFile) formData.append("ImagePathFile", webImageFile);
+			if (webBannerImageFile) formData.append("BannerImagePathFile", webBannerImageFile);
+			if (mobileImageFile) formData.append("MobileImagePathFile", mobileImageFile);
+			if (mobileBannerImageFile) formData.append("MobileBannerImagePathFile", mobileBannerImageFile);
+
+			
+			// Disable button & update text
+			let btn = $(this);
+			btn.prop("disabled", true).text("Saving...");
+			
+
+			$.ajax({
+				url: "/Coupon/CreateOrUpdateCoupon",
+				type: "POST",
+				data: formData,
+				processData: false,
+				contentType: false,
+				success: function (response) {
+					debugger;
+					if (response.status === "success") {
+						alert(response.message);
+						window.location.href = "/Coupon/Create?CouponId=" + response.data;
+					}
+					else 
+					{
+						alert(response.message);
+					}
+				},
+				error: function (xhr) {
+					console.error(xhr);
+					alert("An error occurred while saving the coupon.");
+				},
+				complete: function () {
+					btn.prop("disabled", false).text("Save");
+				}
+			});
+
+		});
+
+
+
+	</script>
+}

@@ -1,0 +1,255 @@
+﻿@{
+    ViewBag.Title =  "Travel Guide Update";
+    var travelGuideId = ViewBag.TravelGuideId;
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 10px;
+    }
+
+    .twobtn_dis {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+        .twobtn_dis button {
+            margin-left: 5%;
+        }
+</style>
+<div class="page-title btnAndTitle">
+    <p class="breadcrumb-header">@ViewBag.Title</p>
+</div>
+<div id="main-wrapper">
+    <div class="">
+        @if (travelGuideId != 0)
+        {
+            <div class="row" ng-if="isshowtabs">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="TravelGuidetabl">
+                        <li role="presentation"><a href="/Blog/TravelGuideCreate?TravelGuideId=@ViewBag.TravelGuideId">Basic Details</a></li>
+                        <li role="presentation" class="active"><a href="/Blog/TravelGuideDescription?TravelGuideId=@ViewBag.TravelGuideId">Description</a></li>
+                       
+
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">Edit Description</p>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <div class="scroll_this">
+                                <input type="hidden" id="travelGuideId" value="@travelGuideId" name="TravelGuideId" />
+                                <table class="table">
+                                    <tbody id="descriptions-container">
+                                    </tbody>
+                                </table>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="col-md-4">
+            <button type="button" class="btn btn-primary" onclick="addEmptyDescriptionsField()">Add Description+</button>
+            <button type="button" class="btn btn-primary" id="submitButton" onclick="SaveDescriptions()">Save</button>
+
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+
+    <script>
+        $(document).ready(function () {
+            var data = [];
+            var descriptionsCount = 1;
+
+            var travelGuideId = '@ViewBag.TravelGuideId';
+            GetTravelGuideDescriptions(travelGuideId);
+
+            function GetTravelGuideDescriptions(travelGuideId) {
+                $.ajax({
+                    url: '/Blog/GetTravelGuideDescription?travelGuideId=' + travelGuideId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (response) {
+                        //  data = response.data;
+                        // console.log(response);
+                        generateDescriptionsField(response);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(error);
+                    }
+                });
+            }
+
+            window.addEmptyDescriptionsField = function () {
+                var newRow =
+                    $(`
+                                    <tr id="descriptions_${descriptionsCount}">
+                                        <td>
+                                            <div class="w100 twobtn_dis">
+                                                <input type="hidden" name="DescriptionId" value="0" id="DescriptionId_${descriptionsCount}" />
+                                                <input type="text" class="form-control w30" id="DescriptionName_${descriptionsCount}" name="DescriptionName" placeholder="Type Description Title" autocomplete="off" />
+                                                <button class="btn btn-danger remove-description w15" data-id="${descriptionsCount}">Remove</button>
+                                            </div>
+
+                                            <textarea class="summernote" style="height: 200px; width: 100%;" autocomplete="off" name="Description" id="Description_${descriptionsCount}"></textarea>
+                                            <div class="row twobtn_dis">
+                                                       <div class="col-md-4"> <input type="text" class="form-control" id="ButtonText_${descriptionsCount}" name="ButtonText" placeholder="Type Button Text" autocomplete="off" /></div>
+                                                       <div class="col-md-8"> <input type="text" class="form-control" id="ButtonLink_${descriptionsCount}" name="ButtonLink" placeholder="Type Button Link" autocomplete="off" /></div>
+                                                    </div>
+                                        </td>
+
+
+                                    </tr>
+                                `);
+                $('#descriptions-container').append(newRow);
+                initializeSummernote(`#Description_${descriptionsCount}`);
+                descriptionsCount++;
+            };
+
+
+
+
+            function generateDescriptionsField(data) {
+                $('#descriptions-container').empty();
+
+                if (data && data.length === 0) {
+                    addEmptyDescriptionsField();
+                }
+                else {
+                    descriptionsCount = 1;
+                    $.each(data, function (index, item) {
+                        var newRow = $(`
+                                            <tr id="descriptions_${descriptionsCount}">
+                                                <td>
+                                                <div class="w100 twobtn_dis">
+                                                            <input type="hidden" name="DescriptionId" value="${item.descriptionId}" id="DescriptionId_${descriptionsCount}" />
+                                                    <input type="text" class="form-control w30" id="DescriptionName_${descriptionsCount}" name="DescriptionName" value="${item.descriptionTitle}" autocomplete="off" />
+                                                    <button class="btn btn-danger remove-description w15" data-id="${descriptionsCount}">Remove</button>
+                                                    <a target="_blank" href="/Blog/TravelGuideListDesc?DescriptionId=${item.descriptionId}&&DescriptionTitle=${item.descriptionTitle}">
+                                                       <button class="btn btn-success" >Update List Item</button>
+                                                    </a>
+                                                                       
+                                                 </div>
+                                                    <textarea class="summernote" style="height: 200px; width: 100%;" name="Description" autocomplete="off" id="Description_${descriptionsCount}">${item.descriptionDetail}</textarea>
+                                                    <div class="row twobtn_dis">
+                                                       <div class="col-md-4"> <input type="text" class="form-control" id="ButtonText_${descriptionsCount}" name="ButtonText" value="${item.buttonText}" placeholder="Type Button Text" autocomplete="off" /></div>
+                                                       <div class="col-md-8"> <input type="text" class="form-control" id="ButtonLink_${descriptionsCount}" name="ButtonLink" value="${item.buttonLink}" placeholder="Type Button Link" autocomplete="off" /></div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `);
+                        $('#descriptions-container').append(newRow);
+                        initializeSummernote(`#Description_${descriptionsCount}`);
+                        descriptionsCount++;
+                    });
+                }
+            }
+
+
+
+            function initializeSummernote(selector) {
+                $(selector).summernote({
+                    height: 200,
+                    placeholder: 'Type Description Here...',
+                    tabsize: 2
+                });
+            }
+
+            $(document).on('click', '.remove-description', function () {
+                var id = $(this).data('id');
+                $("#descriptions_" + id).remove();
+            });
+
+            window.SaveDescriptions = function () {
+                var data = [];
+                for (var i = 1; i < descriptionsCount; i++) {
+                    var element = $("#descriptions_" + i);
+                    if (element.length) {
+                        var descriptionId = parseInt($("#DescriptionId_" + i).val()) || 0;
+                        var descriptionTitle = $("#DescriptionName_" + i).val().trim(); // Trim to remove spaces
+                        var description = $("#Description_" + i).val().trim(); // Trim to remove spaces
+                        var buttonText = $("#ButtonText_" + i).val();
+                        var buttonLink = $("#ButtonLink_" + i).val();
+
+                        if (descriptionTitle !== '') {
+                            data.push({
+                                descriptionId: descriptionId,
+                                descriptionTitle: descriptionTitle,
+                                descriptionDetail: description,
+                                buttonText: buttonText,
+                                buttonLink: buttonLink,
+                                travelGuideId: travelGuideId
+
+                            });
+                        }
+                    }
+                }
+
+                var pId = parseInt('@ViewBag.TravelGuideId');
+                var packageDescriptionEnt = data;
+
+                $.ajax({
+                    type: "POST",
+                    url: "/Blog/SaveTravelGuideDescription",
+                    data: JSON.stringify(packageDescriptionEnt),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+                        alert(response.message);
+                        if (response.status === "success") {
+                            GetTravelGuideDescriptions(pId);
+                        }
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.log("Error occurred while saving data.");
+                        console.log("Status:", textStatus);
+                        console.log("Error:", errorThrown);
+                    }
+                });
+            };
+        });
+
+    </script>
+}
+

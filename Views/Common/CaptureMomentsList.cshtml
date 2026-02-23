@@ -1,0 +1,137 @@
+﻿@model IEnumerable<CaptureMoments>
+@using NHBackendMigration.Constant
+<div class="page-title btnAndTitle">
+    <h4>Capture Moments</h4>
+    <button class="btn btn-primary" id="addBtn">Add Image</button>
+</div>
+<hr />
+
+<div class="row mb-3">
+    <div class="col-md-3">
+        <select id="filterModule" class="form-control">
+            <option value="">-- All Modules --</option>
+            @foreach (var module in Enum.GetValues(typeof(ProjectModule)))
+            {
+                <option value="@module" selected="@(ViewBag.SelectedModule?.ToString() == module.ToString())">
+                    @module
+                </option>
+
+            }
+        </select>
+    </div>
+</div>
+<table class="table table-bordered table-striped text-center align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Image</th>
+            <th>Module</th>
+            <th>CountryEnum</th>
+            <th>Created Date</th>
+            <th>Status</th>
+            <th style="width:180px;">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr class="@(item.StatusFlag ? "" : "inactive")">
+                <td>
+                    <img src="@item.ImagePath"
+                         style="width: 100px; height: 70px; object-fit: cover; border-radius: 8px;" />
+                </td>
+                <td>@Html.DisplayFor(m => item.Module)</td>
+                <td>@item.CountryEnum.ToString()</td>
+                <td>@item.CreatedDate.ToString("dd-MMM-yyyy HH:mm")</td>
+                <td>
+                    <span class="badge @(item.StatusFlag ? "bg-success" : "bg-secondary")">
+                        @(item.StatusFlag ? "Active" : "Inactive")
+                    </span>
+                </td>
+                <td>
+                    <button class="btn btn-warning btn-sm editBtn" data-id="@item.Id">Edit</button>
+                    <button class="btn btn-danger btn-sm deleteBtn" data-id="@item.Id">Delete</button>
+                    <button class="btn btn-sm toggleBtn @(item.StatusFlag ? "btn-success" : "btn-secondary")"
+                            data-id="@item.Id">
+                        @(item.StatusFlag ? "Disable" : "Enable")
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="modal fade" id="modalForm" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+</div>
+
+<style>
+    .inactive {
+        opacity: 0.5;
+        filter: grayscale(100%);
+    }
+</style>
+
+@section Scripts {
+    <script>
+        $("#addBtn").click(function () {
+            loadModal("/Common/CaptureMomentsCreateOrEdit");
+        });
+
+        $(document).on("click", ".editBtn", function () {
+            loadModal("/Common/CaptureMomentsCreateOrEdit?id=" + $(this).data("id"));
+        });
+
+        function loadModal(url) {
+            $("#modalContent").load(url, function () {
+                $("#modalForm").modal("show");
+            });
+        }
+        $("#filterModule").change(function () {
+            var module = $(this).val();
+            if (module)
+                window.location.href = "/Common/CaptureMomentsList?module=" + module;
+            else
+                window.location.href = "/Common/CaptureMomentsList";
+        });
+
+        $(document).on("submit", "#captureForm", function (e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+
+            $.ajax({
+                url: "/Common/SaveCaptureMoments",
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    if (res.status === "Success") {
+                        $("#modalForm").modal("hide");
+                        location.reload();
+                    } else {
+                        alert(res.message);
+                    }
+                }
+            });
+        });
+
+
+        $(document).on("click", ".deleteBtn", function () {
+            if (!confirm("Delete this image?")) return;
+
+            $.post("/Common/DeleteCaptureMoment", { id: $(this).data("id") }, function (res) {
+                if (res.status === "Success") location.reload();
+                else alert(res.message);
+            });
+        });
+
+        $(document).on("click", ".toggleBtn", function () {
+            $.post("/Common/ToggleStatusCaptureMoment", { id: $(this).data("id") }, function (res) {
+                if (res.status === "Success") location.reload();
+                else alert(res.message);
+            });
+        });
+    </script>
+}

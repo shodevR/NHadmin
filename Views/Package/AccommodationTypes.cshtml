@@ -1,0 +1,169 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Accommodation Types";
+}
+
+<style>
+    .table-sticky thead th {
+        position: sticky;
+        top: 0;
+        background: #090b53;
+        z-index: 10;
+        text-align: center;
+    }
+
+    td {
+        text-align: center;
+    }
+</style>
+<div class="row">
+    <div class="col-md-6">
+        <form id="packageAccommodationTypeForm">
+            <input type="hidden" id="PackageAccommodationTypeId" />
+            <div class="form-group">
+                <label for="PackageAccommodationTypeName">Package Accommodation Types Name</label>
+                <input type="text" class="form-control" id="PackageAccommodationTypeName" placeholder="Enter Package Accommodation Types Name" required autocomplete="off" />
+            </div>
+
+            <button id="savebtton" type="submit" class="btn btn-primary">Save</button>
+            <button type="reset" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 10%;">
+                Reset
+            </button>
+
+        </form>
+    </div>
+
+    <div class="col-md-12">
+        <br />
+        <div class="panel panel-white">
+            <div class="panel-heading clearfix">
+                <h4 class="panel-title">Package Accommodation Types List</h4>
+            </div>
+            <div class="panel-body">
+                <div class="table-responsive">
+                    <table class="table table-sticky ">
+                        <thead>
+                            <tr>
+                                <th class="w5" style="color:white;">S.NO</th>
+                                <th class="w10" style="color:white;">Package Accommodation Types Name</th>
+                                <th class="w10" style="color:white;">Actions</th>
+
+                            </tr>
+                        </thead>
+                    </table>
+                    <div class="scroll_this">
+                        <table class="table" id="tableBodyData">
+                            <tbody>
+                                <tr><td colspan="3" style="font-size: 18px;font-weight: 800;" class="text-center">No package Accommodation Types found...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        $(document).ready(function () {
+            loadPackageAccommodationType(); // Load Data when Page Loads
+
+            // Save or Update Package Type
+                   $("#packageAccommodationTypeForm").submit(function (e) {
+            e.preventDefault();
+
+            var $saveBtn = $("#savebtton");
+            $saveBtn.prop("disabled", true).text("Saving...");
+
+            var AId = $("#PackageAccommodationTypeId").val();
+            var AName = ($("#PackageAccommodationTypeName").val()).trim();
+
+            // if (AName === '') {
+            //     alert('Package Accommodation Types Name cannot be empty!');
+            //     $saveBtn.prop("disabled", false).text("Save");
+            //     return;
+            // }
+
+            $.ajax({
+                url: "/Package/SaveAccommodationTypes",
+                type: "POST",
+                data: {
+                    AccommodationTypesId: AId,
+                    AccommodationTypesName: AName
+                },
+                success: function (response) {
+                    if (response.status === "success") {
+                        alert(response.message);
+                        loadPackageAccommodationType();
+                        resetForm();
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    alert("An error occurred while saving.");
+                },
+                complete: function () {
+                    // Always re-enable the button, success or fail
+                    $saveBtn.prop("disabled", false).text("Save");
+                }
+            });
+        });
+
+        });
+
+        // Load CancellationPolicy
+        function loadPackageAccommodationType() {
+            $.ajax({
+                url: "/Package/GetAccommodationTypes",
+                type: "GET",
+                success: function (data) {
+                    var tbody = $("#tableBodyData tbody");
+                    tbody.empty(); // Clear existing rows
+
+                    if (data.length > 0) {
+                        $.each(data, function (index, item) {
+                            var row = `<tr>
+                                <td class="w5" >${index + 1}</td>
+                                                <td class="w10">${item.accommodationTypesName}</td>
+                                <td class="w10">
+                                                    <button class="btn btn-sm btn-warning" onclick="editAccommodationTypes(${item.accommodationTypesId})">Edit</button>
+                                </td>
+                                        </tr>`;
+                            tbody.append(row);
+                        });
+                    }
+                    else
+                    {
+                        tbody.append(`<tr><td colspan="3" style="font-size: 18px;font-weight: 800;" class="text-center">No package Accommodation Types found...</td></tr>`);
+                    }
+                }
+            });
+        }
+
+        // Edit Package Type
+        function editAccommodationTypes(id) {
+            $.ajax({
+                url: "/Package/GetAccommodationTypesById?id=" + id,
+                type: "GET",
+                success: function (data)
+                {
+                    $("#PackageAccommodationTypeId").val(data.accommodationTypesId);
+                    $("#PackageAccommodationTypeName").val(data.accommodationTypesName);
+                    // Scroll to top smoothly
+                    $("html, body").animate({ scrollTop: 0 }, "slow");
+                }
+            });
+        }
+
+        // Reset Form
+        function resetForm() {
+            $("#PackageAccommodationTypeId").val("");
+            $("#PackageAccommodationTypeName").val("");
+        }
+    </script>
+}

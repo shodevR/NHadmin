@@ -1,0 +1,389 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "SEO Panel";
+}
+
+<style>
+    #myModal1 {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    body.modal-open {
+        overflow: hidden;
+    }
+
+    .modal-content {
+        border: 1px solid #626262 !important;
+        margin-top: 15%;
+    }
+
+    .modal-dialog {
+        width: 800px;
+        margin: 30px auto;
+    }
+
+    .table {
+        margin-bottom: -1px;
+    }
+</style>
+
+<div class="page-title">
+    <h3 class="breadcrumb-header" id="packageTitle">Create SEO Title</h3>
+</div>
+
+<div class="row">
+    <div class=" col-md-2">
+        <label for="CountryEnumSearch" class="control-label">Country Origin</label>
+        <select class="form-control" id="CountryEnumSearch" name="CountryEnumSearch" onchange="loadSEOTitles()">
+            <option value="0"> All </option>
+            @foreach (var type in ViewBag.CountryEnum)
+            {
+                <option value="@type.Value">@type.Text</option>
+            }
+        </select>
+    </div>
+
+    @* <div class="col-md-2">
+        <label for="ModuleTypeEnumSearch" class="control-label">Module Type </label>
+        <select class="form-control" id="ModuleTypeEnumSearch" name="Module Type Search" onchange="loadSEOTitles()">
+        <select class="form-control" id="ModuleTypeEnumSearch" name="Module Type Search" onchange="loadSEOTitles()">
+            <option value="0"> All </option>
+            @foreach (var type in ViewBag.SEOModuleEnumList)
+            {
+                <option value="@type.Value"> @type.Text </option>
+            }
+        </select>
+    </div> *@
+
+    <div class="col-md-2">
+        <div class="form-group">
+            <label for="TitleName">Title</label>
+            <input type="text" class="form-control" id="TitleSearch" placeholder="Enter Title" />
+        </div>
+    </div>
+
+    <div class="col-md-2">
+        <div class="form-group">
+            <label for="URL">URL</label>
+            <input type="text" class="form-control" id="URLSearch" placeholder="Enter URL" />
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <button type="button" class="btn btn-primary" style="margin-top: 24px;" onclick="loadSEOTitles()"> Search </button>
+        <button type="button" class="btn btn-primary" style="margin-top: 24px;" onclick="CreatSEO()"> Create+</button>
+    </div>
+</div>
+
+<div class="row">
+    <div id="myModal1" class="" role="dialog">
+        <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" id="closeTopBtn" class="close" onclick="closeSEO()">&times;</button>
+                    <h4 class="modal-title" id="hedingModel">Create SEO</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class=" col-md-3">
+                            <label for="CountryEnum" class="control-label">Country Origin</label>
+                            <select class="form-control" id="CountryEnum" name="CountryEnum">
+                                <option value="0"> All </option>
+                                @foreach (var type in ViewBag.CountryEnum)
+                                {
+                                    <option value="@type.Value">@type.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <input type="hidden" id="PageId" value="0" />
+                            <div class="form-group">
+                                <label for="TitleName">Title</label>
+                                <input type="text" class="form-control" id="Title" placeholder="Enter Title" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                      
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="URL">URL</label>
+                                <input type="text" class="form-control" id="URL" placeholder="Enter URL" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="RedirectURL">Redirect URL</label>
+                                <input type="text" class="form-control" id="RedirectURL" placeholder="Enter Redirect URL" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="URL">Title for SEO</label>
+                                <input type="text" class="form-control" id="Titleseo" placeholder="Enter SEO Title" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="URL">Description for SEO</label>
+                                <input type="text" class="form-control" id="Description" placeholder="Enter Description" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="MetaDescription">Meta Tags</label>
+                                <textarea type="text" class="form-control" id="MetaDescription" placeholder="Enter Meta Tags" rows="3"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" onclick="SaveSeo()" id="saveBtn">Save</button>
+                    <button type="button" class="btn btn-secondary" id="resetBtn" onclick="resetForm()">Reset</button>
+                    <button type="button" class="btn btn-default" id="closebtn" onclick="closeSEO()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <div class="col-md-12">
+            <div class="panel panel-white">
+                <div class="panel-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="w10">S.NO</th>
+                                    <th class="w40">Title</th>
+                                    <th class="w30">URL</th>
+                                    <th class="w10">Status</th>
+                                    <th class="w10">Actions</th>
+                                </tr>
+                            </thead>
+                        </table>
+                        <div class="scroll_this">
+                            <table class="table" id="tableBodyData">
+                                <tbody>
+
+                                   
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () 
+        {
+            loadSEOTitles();
+        });
+
+        function CreatSEO() {
+            $('#myModal1').show();
+            $('body').addClass('modal-open');
+        }
+
+        function closeSEO() 
+        {
+            $('#myModal1').hide();
+            $('body').removeClass('modal-open');
+            resetForm();
+        }
+
+        function SaveSeo()
+        {
+            let countryOrigin= parseInt($("#CountryEnum").val()) || 0;
+            let moduleType= parseInt($("#ModuleTypeEnum").val()) || 0;
+            let pageId= parseInt($("#PageId").val()) || 0;
+            let url= $("#URL").val().trim();
+            let title=$("#Title").val().trim();
+            let titleseo = $("#Titleseo").val().trim();
+            let description = $("#Description").val().trim();
+            let metaDescription=$("#MetaDescription").val().trim();
+            let redirectURL= $("#RedirectURL").val().trim();
+            let status=true;
+
+            if(countryOrigin==0)
+            {
+                alert("please select Country Origin...");
+                return;
+            }
+            // if(moduleType==0)
+            // {
+            //     alert("please select Module Type...");
+            //     return;
+            // }
+            if(url=='')
+            {
+                alert("Url can not empty...");
+                return;
+            }
+
+            $('#closeTopBtn, #saveBtn, #resetBtn, #closebtn').prop('disabled', true);
+
+            $.ajax({
+                url: "/Home/SaveSEOTitles",
+                type: 'POST',
+                data: { PageId: pageId, URL: url, Title: title, MetaDescription: metaDescription, RedirectURL: redirectURL, Status: status, CountryOrigin: countryOrigin, Description: description, Titleseo: titleseo},
+                success: function (response) 
+                {
+                    if (response.status === "success") 
+                    {
+                        alert("SEO Title Saved successfully!");
+                        loadSEOTitles();
+                        closeSEO();
+                    }
+                    else
+                    {
+                        alert(response.message);
+                    }
+                    $('#closeTopBtn, #saveBtn, #resetBtn, #closebtn').prop('disabled', false);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error:", error);
+                    alert("An error occurred while saving the Title.");
+                    $('#closeTopBtn, #saveBtn, #resetBtn, #closebtn').prop('disabled', false);
+                }
+            });
+        }
+        
+
+
+        // Load Package Types
+        function loadSEOTitles() 
+        {
+            let countryId = $('#CountryEnumSearch').val();
+            let moduleType = $('#ModuleTypeEnumSearch').val();
+            let titleSearch = $('#TitleSearch').val().trim();
+            let urlSearch = $('#URLSearch').val().trim();
+
+            $.ajax({
+                url: "/Home/GetSEOTitles",
+                type: "GET",
+                data: {
+                    countryId: countryId,
+                    moduleType: moduleType,
+                    title: titleSearch,
+                    url: urlSearch
+                },
+                success: function (data) {
+                    let rows = "";
+                        $.each(data, function (index, item) {
+                            rows += `<tr>
+                                        <td class="w10">${index + 1}</td>
+                                        <td class="w40">${item.title}</td>
+                                        
+                                        <td class="w30">${item.url}</td>
+                                        <td id="cBtn${item.pageId}" class="w10">
+                                            <button class="${item.status === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}"
+                                                onclick="changeStatus(${item.pageId}, '${item.status}')">
+                                                ${item.status}
+                                            </button>
+                                        </td>
+                                        <td class="w10">
+                                            <button class="btn btn-sm btn-warning" onclick="editSEOTitle(${item.pageId})">Edit</button>
+                                        </td>
+                                    </tr>`;
+                        });
+
+                        $("#tableBodyData tbody").html(rows);
+                }
+            });
+        }
+
+
+        // Edit Package Type
+        function editSEOTitle(id) {
+            $.ajax({
+                url: "/Home/GetSEOTitleById?id=" + id,
+                type: "GET",
+                success: function (data) 
+                {
+                    $('#CountryEnum').val(data.data.countryOrigin);
+                    $('#ModuleTypeEnum').val(data.data.moduleType);
+                    $("#PageId").val(data.data.pageId);
+                    $("#Title").val(data.data.title);
+                    $("#Titleseo").val(data.data.titleseo);
+                    $("#Description").val(data.data.description);
+                    $("#URL").val(data.data.url);
+                    $("#MetaDescription").val(data.data.metaDescription);
+                    $("#RedirectURL").val(data.data.redirectURL);
+                    $("#saveBtn").text("Update");
+                    $('#hedingModel').text('Update SEO');
+                    CreatSEO();
+                }
+            });
+        }
+
+        // Reset Form
+        function resetForm()
+        {
+            $('#CountryEnum').val('0');
+            $('#ModuleTypeEnum').val('0');
+            $("#PageId").val("0");
+            $("#Title").val("");
+            $("#Titleseo").val("");
+            $("#Description").val("");
+            $("#URL").val("");
+            $("#MetaDescription").val("");
+            $("#RedirectURL").val("");
+            $("#saveBtn").text("Save");
+            $('#hedingModel').text('Create SEO');
+        }
+
+        function changeStatus(Id, currentStatus) 
+        {
+            const newStatus = currentStatus === "Active" ? false : true;
+            const msg = `Are you sure you want to ${newStatus ? 'Activate' : 'Deactivate'} this SEO Title?`;
+
+            if (!confirm(msg)) {
+                return;
+            }
+
+            $.ajax({
+                url: '/Home/UpdateSEOTitleStatus',
+                type: 'POST',
+                data: { Id: Id, NewStatus: newStatus },
+                success: function (response)
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") {
+                        updateStatusInDOM(Id, newStatus);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while updating the SEO Type status.');
+                }
+            });
+        }
+
+        function updateStatusInDOM(SEOId, newStatus)
+        {
+            const statusElement = document.getElementById(`cBtn${SEOId}`);
+            const newStatusText = newStatus ? 'Active' : 'In-Active';
+            statusElement.innerHTML = `<button class="${newStatusText === 'In-Active' ? 'btn btn-danger' : 'btn btn-success'}" onclick="changeStatus(${SEOId}, '${newStatusText}')">${newStatusText}</button>`;
+        }
+
+    </script>
+}

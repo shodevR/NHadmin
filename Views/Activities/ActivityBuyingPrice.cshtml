@@ -1,0 +1,1110 @@
+﻿@using NHBackendMigration.ViewModel
+@{
+
+    var activityId = ViewBag.activityId;
+    ViewBag.Title = "Activity Buying Price";
+
+    var IsOptionOrTransferAdded = ViewBag.IsOptionOrTransferAdded;
+    var SlabsList = ViewBag.SlabsList;
+    var BuyingPrice = ViewBag.BuyingPrice;
+
+}
+<style>
+    #myModalDynamicPackage {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .scroll_this1 {
+        overflow-y: scroll;
+        height: 251px;
+        scrollbar-width: thin;
+    }
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 2px;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .modal-body {
+        padding: 0 25px 31px;
+    }
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .table-responsive {
+        margin-top: 10px;
+    }
+
+</style>
+
+<div id="main-wrapper">
+    <div class="">
+        @if (activityId != 0)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                        <li role="presentation" class=""><a href="/Activities/ActivityCreate?activityId=@activityId">Basic Details</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityDescription?ActivityId=@activityId">Description</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityIncludes?ActivityId=@activityId">Includes</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityOptions?ActivityId=@activityId">Options</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityTransfers?ActivityId=@activityId">Transfer</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityImages?ActivityId=@activityId">Images</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityInclusionExclusion?ActivityId=@activityId">Inclusion/Exclusion</a></li>
+                        <li role="presentation" class="active"><a href="/Activities/ActivityBuyingPrice?ActivityId=@activityId">Buying Price</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivitySellingPrice?ActivityId=@activityId">Selling Price</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+        <br />
+        <p class="breadcrumb-header">Activity Buying Price</p>
+    </div>
+
+    @if (IsOptionOrTransferAdded)
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <div class="scroll_this">
+                                <div class="mt-4 col-md-12">
+                                    <div class="col-md-3" style="margin-left: -10px;">
+                                        <label>Select Slab</label>
+                                        <select class="form-control" onchange="GetBuyingPrices()" id="slabDroupDown">
+                                            <option value="0">Always</option>
+                                            @foreach (var item in SlabsList)
+                                            {
+                                                <option value=@item.SlabId>@item.SlabName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <br>
+                                    <div class="col-md-9">
+                                        <button disabled class="btn btn-primary" onclick="OpenSlabModel()">Add Slabs</button>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 col-md-12">
+
+                                    <div class="col-md-12">
+                                        <div id="TransferSectionForPriceAllowed">
+                                            @foreach (var transfer in BuyingPrice)
+                                            {
+                                                @if (transfer.TransferId > 0 && transfer.OptionId == 0)
+                                                {
+                                                    @if (transfer.IsPriceAllowed && !transfer.IsPaxAllowed)
+                                                    {
+                                                        <h4 style="margin-left: -10px;">@transfer.TransferName</h4>
+                                                        <table class="table table-bordered">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Transfer Name</th>
+                                                                    <th>Adult Price*</th>
+                                                                    <th>Child Price</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody id="TransferTable-@transfer.TransferId" class="TransferTable_@transfer.TransferId">
+                                                                <tr>
+                                                                    <td>
+                                                                        @transfer.TransferName
+                                                                    </td>
+
+                                                                    <td>
+                                                                        <input name="AdultPrice" type="number" class="form-control" value="@transfer.AdultPrice">
+
+                                                                        @* hiden data *@
+                                                                        <input name="BuyingId" type="hidden" class="form-control" value="@transfer.BuyingId">
+                                                                        <input name="ActivityId" type="hidden" class="form-control" value="@transfer.ActivityId">
+                                                                        <input name="SlabId" type="hidden" class="form-control" value="@transfer.SlabId">
+                                                                        <input name="TransferId" type="hidden" class="form-control" value="@transfer.TransferId">
+                                                                        <input name="IsPriceAllowed" type="hidden" class="form-control" value="@transfer.IsPriceAllowed.ToString().ToLower()">
+                                                                        <input name="IsPaxAllowed" type="hidden" class="form-control" value="@transfer.IsPaxAllowed.ToString().ToLower()">
+                                                                        <input name="TransFromPax" type="hidden" class="form-control" value="@transfer.FromPax">
+                                                                        <input name="TransToPax" type="hidden" class="form-control" value="@transfer.ToPax">
+                                                                        <input name="OptionId" type="hidden" class="form-control" value="@transfer.OptionId">
+                                                                        <input name="Type" type="hidden" class="form-control" value="@transfer.Type">
+                                                                        <input name="TransferName" type="hidden" class="form-control" value="@transfer.TransferName">
+                                                                        <input name="OptionName" type="hidden" class="form-control" value="@transfer.OptionName">
+
+                                                                    </td>
+
+                                                                    <td>
+                                                                        <input name="ChildPrice" type="number" class="form-control" value="@transfer.ChildPrice">
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    }
+
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+
+                                    @{
+                                        var buyingPriceList = ((IEnumerable<ActivitiesBuyingPricesDTO>)BuyingPrice)
+                                        .Where(x => x.TransferId > 0 && x.OptionId == 0 && x.IsPriceAllowed && x.IsPaxAllowed)
+                                        .GroupBy(x => new { x.TransferId, x.TransferName });
+                                    }
+
+                                    <div class="col-md-12">
+                                        <div id="TransferSectionForPricePaxAllowed">
+                                            @foreach (var group in buyingPriceList)
+                                            {
+                                                <h4 style="margin-left: -10px;">@group.Key.TransferName</h4>
+                                                <table class="table table-bordered">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="w20">Transfer Name</th>
+                                                            <th class="w20">From Pax</th>
+                                                            <th class="w20">To Pax</th>
+                                                            <th class="w20">Price*</th>
+                                                            <th class="w20" colspan="2">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="TransferTable-@group.Key.TransferId" class="TransferTable_@group.Key.TransferId">
+                                                        @{
+                                                            var transferList = group.ToList();
+                                                            for (int i = 0; i < transferList.Count; i++)
+                                                            {
+                                                                var transfer = transferList[i];
+                                                                var isLast = (i == transferList.Count - 1);
+
+                                                                <tr id="TransferTableRow-@transfer.BuyingId">
+                                                                    <td class="w20">@transfer.TransferName</td>
+
+                                                                    <td class="w20">
+                                                                        <input name="TransFromPax" type="number" class="form-control" value="@transfer.FromPax" disabled />
+                                                                        <input name="BuyingId" type="hidden" value="@transfer.BuyingId" />
+                                                                        <input name="ActivityId" type="hidden" value="@transfer.ActivityId" />
+                                                                        <input name="SlabId" type="hidden" value="@transfer.SlabId" />
+                                                                        <input name="TransferId" type="hidden" value="@transfer.TransferId" />
+                                                                        <input name="IsPriceAllowed" type="hidden" value="@transfer.IsPriceAllowed.ToString().ToLower()" />
+                                                                        <input name="IsPaxAllowed" type="hidden" value="@transfer.IsPaxAllowed.ToString().ToLower()" />
+                                                                        <input name="OptionId" type="hidden" value="@transfer.OptionId" />
+                                                                        <input name="Type" type="hidden" value="@transfer.Type" />
+                                                                        <input name="TransferName" type="hidden" value="@transfer.TransferName" />
+                                                                        <input name="OptionName" type="hidden" value="@transfer.OptionName" />
+                                                                        <input name="ChildPrice" type="hidden" value="@transfer.ChildPrice" />
+                                                                    </td>
+
+                                                                    <td class="w20">
+                                                                        <input name="TransToPax" type="number" class="form-control" value="@transfer.ToPax" @(i <= transferList.Count - 2 ? "disabled" : "") />
+                                                                    </td>
+                                                                    <td class="w20">
+                                                                        <input name="TransPrice" type="number" class="form-control" value="@transfer.AdultPrice" />
+                                                                    </td>
+                                                                    <td class="w20">
+                                                                        @if (isLast)
+                                                                        {
+                                                                            <button class="btn btn-success"
+                                                                                    onclick="AddTransferPax(@transfer.TransferId, '@transfer.TransferName', 0, @transfer.ActivityId,
+                                                                                    @transfer.SlabId, @transfer.IsPriceAllowed.ToString().ToLower(), @transfer.IsPaxAllowed.ToString().ToLower(),
+                                                                                    @transfer.OptionId, '@transfer.Type', '@transfer.OptionName', @transfer.ChildPrice)">
+                                                                                Add+
+                                                                            </button>
+                                                                            <button class="btn btn-danger" onclick="RemoveTransferPax(@transfer.TransferId, this)">Remove-</button>
+                                                                        }
+
+                                                                    </td>
+                                                                </tr>
+                                                            }
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            }
+                                        </div>
+                                    </div>
+
+
+
+                                    <div class="col-md-12">
+                                        <div>
+                                            <h4 style="margin: 20px 0px 20px -26px;" class="mt-4 col-md-12">Activity Option</h4>
+                                        </div>
+                                        <div id="buyingOption">
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Option Name</th>
+                                                        <th>Adult Price*</th>
+                                                        <th>Child Price</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var option in BuyingPrice)
+                                                    {
+                                                        @if (option.TransferId == 0 && option.OptionId > 0)
+                                                        {
+                                                            <tr>
+                                                                <td>@option.OptionName</td>
+                                                                <td>
+                                                                    <input id="OptionAdult-@option.OptionId" name="AdultOption" type="number" class="form-control" value="@option.AdultPrice">
+
+                                                                    @* hiden data *@
+                                                                    <input name="BuyingId" type="hidden" class="form-control" value="@option.BuyingId">
+                                                                    <input name="ActivityId" type="hidden" class="form-control" value="@option.ActivityId">
+                                                                    <input name="SlabId" type="hidden" class="form-control" value="@option.SlabId">
+                                                                    <input name="TransferId" type="hidden" class="form-control" value="@option.TransferId">
+                                                                    <input name="IsPriceAllowed" type="hidden" class="form-control" value="@option.IsPriceAllowed.ToString().ToLower()">
+                                                                    <input name="IsPaxAllowed" type="hidden" class="form-control" value="@option.IsPaxAllowed.ToString().ToLower()">
+                                                                    <input name="FromPax" type="hidden" class="form-control" value="@option.FromPax">
+                                                                    <input name="ToPax" type="hidden" class="form-control" value="@option.ToPax">
+                                                                    <input name="OptionId" type="hidden" class="form-control" value="@option.OptionId">
+                                                                    <input name="Type" type="hidden" class="form-control" value="@option.Type">
+                                                                    <input name="TransferName" type="hidden" class="form-control" value="@option.TransferName">
+                                                                    <input name="OptionName" type="hidden" class="form-control" value="@option.OptionName">
+                                                                </td>
+                                                                <td>
+                                                                    <input id="OptionChild-@option.OptionId" name="ChildOption" type="number" class="form-control" value="@option.ChildPrice">
+                                                                </td>
+
+                                                            </tr>
+                                                        }
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <input id="ActivityId" name="ActivityId" type="hidden" class="form-control" value="@activityId">
+            <div class="col-md-4 mt-4">
+                <button class="btn btn-primary" onclick="SaveActivityBuyingPrice()" id="btnSave">Save</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="col-md-12" style="color:red; font-weight:bold;">
+            Please add the <a href="/Activities/ActivityTransfers?activityId=@activityId">Transfer Data</a> and
+            <a href="/Activities/ActivityOptions?ActivityId=@activityId">Options Data</a> first.
+            Only then will you be able to add Buying Prices.
+        </div>
+
+    }
+
+
+    <div id="myModalDynamicPackage">
+        <div class="modal-dialog modal-md" style="width:70%; margin: 100px auto;">
+            <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" onclick="closeSlab()">&times;</button>
+                    <h4 class="modal-title">Slabs </h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label>Slab Name*</label>
+                            <input class="form-control" placeholder="Slab Name" id="slabName" Name="SlabName" required autocomplete="off" />
+                            <input type="hidden" value="0" name="slabId" id="slabId" />
+                        </div>
+                        <div class="col-md-2">
+                            <label>From Date*</label>
+                            <input class="form-control" id="dtFrom" Name="FromDate" type="date" />
+                        </div>
+                        <div class="col-md-2">
+                            <label>To Date*</label>
+                            <input class="form-control" id="dtTo" Name="ToDate" type="date" />
+                        </div>
+                        <div class="col-md-2">
+                            <label>Booking From*</label>
+                            <input class="form-control" id="bookingdtFrom" name="FromDate" type="date" onchange="SetMinDateBookingTo()" />
+                        </div>
+
+                        <div class="col-md-2">
+                            <label>Booking To*</label>
+                            <input class="form-control" id="bookingdtTo" name="ToDate" type="date" />
+                        </div>
+
+                        <div class="col-md-1">
+                            <br>
+                            <button class="btn btn-primary" style="margin-top: 5px;" id="btnSave1" onclick="SaveSlab()">
+                                Save
+                            </button>
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div style="max-height: 300px; overflow-y: auto; overflow-x: auto; display: block;">
+                                <table class="table table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="w20">Name</th>
+                                            <th class="w15">From Date</th>
+                                            <th class="w15">To Date</th>
+                                            <th class="w15">Booking From</th>
+                                            <th class="w15">Booking To</th>
+                                            <th class="w20">Action</th>
+                                        </tr>
+                                    </thead>
+                                    
+                                </table>
+                                <div class="scroll_this1">
+                                    <table class="table">
+                                        <tbody id="dslab">
+
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+
+        $(document).ready(function () {
+            GetSlab();
+
+        });
+
+        function SaveActivityBuyingPrice() {
+            var flag = false;
+            $("#btnSave1").prop("disabled", true);
+            $("#btnSave").prop("disabled", true);
+            const BuyingPrice = [];
+
+            // collect data from Transfer Section For Price Allowed
+            const section = document.querySelector('#TransferSectionForPriceAllowed');
+
+            // Find all <tbody> elements inside the section
+            const tables = section.querySelectorAll('tbody');
+
+            tables.forEach(tbody => {
+                const row = tbody.querySelector('tr');
+
+                const data = {
+                    buyingId: parseInt(row.querySelector('input[name="BuyingId"]').value || 0),
+                    activityId: parseInt(row.querySelector('input[name="ActivityId"]').value || 0),
+                    slabId: parseInt(row.querySelector('input[name="SlabId"]').value || 0),
+                    transferId: parseInt(row.querySelector('input[name="TransferId"]').value || 0),
+                    isPriceAllowed: row.querySelector('input[name="IsPriceAllowed"]').value === "true",
+                    isPaxAllowed: row.querySelector('input[name="IsPaxAllowed"]').value === "true",
+                    fromPax: parseInt(row.querySelector('input[name="TransFromPax"]').value || 0),
+                    toPax: parseInt(row.querySelector('input[name="TransToPax"]').value || 0),
+                    optionId: parseInt(row.querySelector('input[name="OptionId"]').value || 0),
+                    type: row.querySelector('input[name="Type"]').value || "",
+                    transferName: row.querySelector('input[name="TransferName"]').value || "",
+                    optionName: row.querySelector('input[name="OptionName"]').value || "",
+                    adultPrice: parseFloat(row.querySelector('input[name="AdultPrice"]').value || 0),
+                    childPrice: parseFloat(row.querySelector('input[name="ChildPrice"]').value || 0)
+                };
+                // if (data.adultPrice == 0) {
+                //     alert('In ' + data.transferName + ' Adult Price con not be 0.');
+                //     flag = true;
+                //     return;
+                // }
+                BuyingPrice.push(data);
+            });
+            if (flag)
+            {
+                $("#btnSave1").prop("disabled", false);
+                $("#btnSave").prop("disabled", false);
+                return;
+            }
+
+            //collect data from  Transfer Section For Price and Pax Allowed
+
+            const section1 = document.querySelector('#TransferSectionForPricePaxAllowed');
+
+            // Get all tbody elements inside the section1
+            const tbodies = section1.querySelectorAll('tbody');
+
+            tbodies.forEach(tbody => {
+                const rows = tbody.querySelectorAll('tr');
+
+                rows.forEach(row => {
+                    const data = {
+                        buyingId: parseInt(row.querySelector('input[name="BuyingId"]').value || 0),
+                        activityId: parseInt(row.querySelector('input[name="ActivityId"]').value || 0),
+                        slabId: parseInt(row.querySelector('input[name="SlabId"]').value || 0),
+                        transferId: parseInt(row.querySelector('input[name="TransferId"]').value || 0),
+                        isPriceAllowed: row.querySelector('input[name="IsPriceAllowed"]').value === "true",
+                        isPaxAllowed: row.querySelector('input[name="IsPaxAllowed"]').value === "true",
+                        fromPax: parseInt(row.querySelector('input[name="TransFromPax"]').value || 0),
+                        toPax: parseInt(row.querySelector('input[name="TransToPax"]').value || 0),
+                        optionId: parseInt(row.querySelector('input[name="OptionId"]').value || 0),
+                        type: row.querySelector('input[name="Type"]').value || "",
+                        transferName: row.querySelector('input[name="TransferName"]').value || "",
+                        optionName: row.querySelector('input[name="OptionName"]').value || "",
+                        childPrice: parseFloat(row.querySelector('input[name="ChildPrice"]').value || 0),
+                        adultPrice: parseFloat(row.querySelector('input[name="TransPrice"]').value || 0)
+                    };
+
+                    // if (data.adultPrice == 0) 
+                    // {
+                    //     alert('In Transfer:-' + data.transferName + ' Adult Price con not be 0.');
+                    //     flag = true;
+                    //     return;
+                    // }
+                    BuyingPrice.push(data);
+                });
+            });
+
+
+            //collect data from buying Option section
+
+            const rows = document.querySelectorAll('#buyingOption tbody tr');
+
+            rows.forEach(row => {
+                const data = {
+                    buyingId: parseInt(row.querySelector('input[name="BuyingId"]').value || 0),
+                    activityId: parseInt(row.querySelector('input[name="ActivityId"]').value || 0),
+                    slabId: parseInt(row.querySelector('input[name="SlabId"]').value || 0),
+                    transferId: parseInt(row.querySelector('input[name="TransferId"]').value || 0),
+                    isPriceAllowed: row.querySelector('input[name="IsPriceAllowed"]').value === "true",
+                    isPaxAllowed: row.querySelector('input[name="IsPaxAllowed"]').value === "true",
+                    fromPax: parseInt(row.querySelector('input[name="FromPax"]').value || 0),
+                    toPax: parseInt(row.querySelector('input[name="ToPax"]').value || 0),
+                    optionId: parseInt(row.querySelector('input[name="OptionId"]').value || 0),
+                    type: row.querySelector('input[name="Type"]').value || "",
+                    transferName: row.querySelector('input[name="TransferName"]').value || "",
+                    optionName: row.querySelector('input[name="OptionName"]').value || "",
+                    adultPrice: parseFloat(row.querySelector('input[name="AdultOption"]').value || 0),
+                    childPrice: parseFloat(row.querySelector('input[name="ChildOption"]').value || 0)
+                };
+                // if (data.adultPrice == 0) 
+                // {
+                //     alert('In Option:-' +data.optionName + ' Adult Price con not be 0.');
+                //     flag = true;
+                //     return;
+                // }
+                BuyingPrice.push(data);
+            });
+
+            if (flag)
+            {
+                $("#btnSave1").prop("disabled", false);
+                $("#btnSave").prop("disabled", false);
+                return;
+            }
+
+            $.ajax({
+                url: "/Activities/SaveActivityBuyingPrice",
+                type: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(BuyingPrice),
+                success: function (response) 
+                {
+                    $("#btnSave1").prop("disabled", false);
+                    $("#btnSave").prop("disabled", false);
+                    alert(response.message);
+                    if (response.status === 'success') 
+                    {
+                        GetBuyingPrices();
+                    }
+                },
+                error: function (xhr) 
+                {
+                    $("#btnSave1").prop("disabled", false);
+                    $("#btnSave").prop("disabled", false);
+                    console.error("Error:", xhr.responseText);
+                }
+            });
+        }
+
+        function showPleaseWaitLoader() {
+            const panelBody = document.querySelector('.panel-body');
+            if (!panelBody) return;
+
+            // Check if loader already exists
+            if (panelBody.querySelector('.please-wait-loader')) {
+                // console.log('Loader already shown');
+                return; // Don't add again
+            }
+
+            // Create loader element
+            const loader = document.createElement('div');
+            loader.className = 'please-wait-loader';
+            loader.style.cssText = `
+                position: absolute;
+                top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(255, 255, 255, 0.7);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-size: 18px;
+                font-weight: bold;
+                color: #333;
+                z-index: 9999;
+            `;
+            loader.innerText = 'Please wait...';
+
+            // Make sure panel-body is position: relative for overlay positioning
+            const panelBodyStyle = getComputedStyle(panelBody);
+            if (panelBodyStyle.position === 'static') 
+            {
+                panelBody.style.position = 'relative';
+            }
+
+            panelBody.appendChild(loader);
+            $("#btnSave").prop("disabled", true);
+        }
+
+        function hidePleaseWaitLoader() {
+            const panelBody = document.querySelector('.panel-body');
+            if (!panelBody) return;
+
+            const loader = panelBody.querySelector('.please-wait-loader');
+            if (loader) {
+                loader.remove();
+            } 
+            else
+            {
+                // console.log('No loader to remove');
+            }
+            $("#btnSave").prop("disabled", false);
+        }
+
+
+
+        function GetBuyingPrices() {
+            showPleaseWaitLoader();
+            const slabId = parseInt($('#slabDroupDown').val());
+            var activityId = parseInt($('#ActivityId').val());
+            // Call the controller method via AJAX
+            $.ajax({
+                url: '/Activities/GetActivityBuyingPrices',
+                type: 'GET',
+                data: {
+                    ActivityId: activityId,
+                    SlabId: slabId
+                },
+                success: function (response)
+                {
+                    // console.log("Success", response);
+                    renderBuyingPrices(response);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error:", error);
+                }
+            });
+        }
+
+        function renderBuyingPrices(data) {
+            // Clear existing content
+            $('#TransferSectionForPriceAllowed').empty();
+            $('#TransferSectionForPricePaxAllowed').empty();
+            $('#buyingOption tbody').empty();
+
+            // 1. TransferSectionForPriceAllowed (TransferId>0 && OptionId==0 && IsPriceAllowed && !IsPaxAllowed)
+            let transfersPriceAllowed = data.filter(t => t.transferId > 0 && t.optionId === 0 && t.isPriceAllowed && !t.isPaxAllowed);
+            // Group by transferId + transferName unique
+            let uniqueTransfersPA = [...new Map(transfersPriceAllowed.map(item => [item.transferId, item])).values()];
+            uniqueTransfersPA.forEach(transfer => {
+                const html = `
+                    <h4 style="margin-left: -10px;">${transfer.transferName}</h4>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Transfer Name</th>
+                                <th>Adult Price*</th>
+                                <th>Child Price</th>
+                            </tr>
+                        </thead>
+                        <tbody id="TransferTable-${transfer.transferId}" class="TransferTable_${transfer.transferId}">
+                            <tr>
+                                <td>${transfer.transferName}</td>
+                                <td>
+                                    <input name="AdultPrice" type="number" class="form-control" value="${transfer.adultPrice}">
+                                    <input name="BuyingId" type="hidden" value="${transfer.buyingId}">
+                                    <input name="ActivityId" type="hidden" value="${transfer.activityId}">
+                                    <input name="SlabId" type="hidden" value="${transfer.slabId}">
+                                    <input name="TransferId" type="hidden" value="${transfer.transferId}">
+                                    <input name="IsPriceAllowed" type="hidden" value="${transfer.isPriceAllowed}">
+                                    <input name="IsPaxAllowed" type="hidden" value="${transfer.isPaxAllowed}">
+                                    <input name="TransFromPax" type="hidden" value="${transfer.fromPax}">
+                                    <input name="TransToPax" type="hidden" value="${transfer.toPax}">
+                                    <input name="OptionId" type="hidden" value="${transfer.optionId}">
+                                    <input name="Type" type="hidden" value="${transfer.type}">
+                                    <input name="TransferName" type="hidden" value="${transfer.transferName}">
+                                    <input name="OptionName" type="hidden" value="${transfer.optionName}">
+                                </td>
+                                <td>
+                                    <input name="ChildPrice" type="number" class="form-control" value="${transfer.childPrice}">
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+                $('#TransferSectionForPriceAllowed').append(html);
+            });
+
+            // 2. TransferSectionForPricePaxAllowed (TransferId>0 && OptionId==0 && IsPriceAllowed && IsPaxAllowed)
+            let transfersPaxAllowed = data.filter(t => t.transferId > 0 && t.optionId === 0 && t.isPriceAllowed && t.isPaxAllowed);
+            // Group by transferId + transferName
+            let grouped = transfersPaxAllowed.reduce((acc, curr) => {
+                let key = curr.transferId;
+                if (!acc[key]) acc[key] = { transferName: curr.transferName, items: [] };
+                acc[key].items.push(curr);
+                return acc;
+            }, {});
+
+            for (const transferId in grouped) {
+                const group = grouped[transferId];
+                let html = `
+                    <h4 style="margin-left: -10px;">${group.transferName}</h4>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th class="w20">Transfer Name</th>
+                                <th class="w20">From Pax</th>
+                                <th class="w20">To Pax</th>
+                                <th class="w20">Price*</th>
+                                <th class="w20" colspan="2">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="TransferTable-${transferId}" class="TransferTable_${transferId}">
+                `;
+
+                group.items.forEach((transfer, index) => {
+                    const isLast = index === group.items.length - 1;
+                    const toPaxDisabledAttr = isLast ? '' : 'disabled';
+                    html += `
+                        <tr id="TransferTableRow-${transfer.buyingId}">
+                            <td class="w20">${transfer.transferName}</td>
+                            <td class="w20">
+                                <input name="TransFromPax" type="number" class="form-control" value="${transfer.fromPax}" disabled />
+                                <input name="BuyingId" type="hidden" value="${transfer.buyingId}" />
+                                <input name="ActivityId" type="hidden" value="${transfer.activityId}" />
+                                <input name="SlabId" type="hidden" value="${transfer.slabId}" />
+                                <input name="TransferId" type="hidden" value="${transfer.transferId}" />
+                                <input name="IsPriceAllowed" type="hidden" value="${transfer.isPriceAllowed}" />
+                                <input name="IsPaxAllowed" type="hidden" value="${transfer.isPaxAllowed}" />
+                                <input name="OptionId" type="hidden" value="${transfer.optionId}" />
+                                <input name="Type" type="hidden" value="${transfer.type}" />
+                                <input name="TransferName" type="hidden" value="${transfer.transferName}" />
+                                <input name="OptionName" type="hidden" value="${transfer.optionName}" />
+                                <input name="ChildPrice" type="hidden" value="${transfer.childPrice}" />
+                            </td>
+                            <td class="w20">
+                                <input name="TransToPax" type="number" class="form-control" value="${transfer.toPax}" ${toPaxDisabledAttr} />
+                            </td>
+                            <td class="w20"><input name="TransPrice" type="number" class="form-control" value="${transfer.adultPrice}" /></td>
+                            <td class="w20">
+                                ${isLast ? `<button class="btn btn-success"
+                                    onclick="AddTransferPax(${transfer.transferId}, '${escapeQuotes(transfer.transferName)}', 0, ${transfer.activityId}, ${transfer.slabId}, ${transfer.isPriceAllowed}, ${transfer.isPaxAllowed}, ${transfer.optionId}, '${escapeQuotes(transfer.type)}', '${escapeQuotes(transfer.optionName)}', ${transfer.childPrice})">Add+</button>
+                                <button class="btn btn-danger" onclick="RemoveTransferPax(${transfer.transferId}, this)">Remove-</button>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table>`;
+                $('#TransferSectionForPricePaxAllowed').append(html);
+            }
+
+            // 3. Activity Option (TransferId == 0 && OptionId > 0)
+            let options = data.filter(o => o.transferId === 0 && o.optionId > 0);
+            options.forEach(option => {
+                let optionRow = `
+                    <tr>
+                        <td>${option.optionName}</td>
+                        <td>
+                            <input id="OptionAdult-${option.optionId}" name="AdultOption" type="number" class="form-control" value="${option.adultPrice}">
+                            <input name="BuyingId" type="hidden" value="${option.buyingId}">
+                            <input name="ActivityId" type="hidden" value="${option.activityId}">
+                            <input name="SlabId" type="hidden" value="${option.slabId}">
+                            <input name="TransferId" type="hidden" value="${option.transferId}">
+                            <input name="IsPriceAllowed" type="hidden" value="${option.isPriceAllowed}">
+                            <input name="IsPaxAllowed" type="hidden" value="${option.isPaxAllowed}">
+                            <input name="FromPax" type="hidden" value="${option.fromPax}">
+                            <input name="ToPax" type="hidden" value="${option.toPax}">
+                            <input name="OptionId" type="hidden" value="${option.optionId}">
+                            <input name="Type" type="hidden" value="${option.type}">
+                            <input name="TransferName" type="hidden" value="${option.transferName}">
+                            <input name="OptionName" type="hidden" value="${option.optionName}">
+                        </td>
+                        <td>
+                            <input id="OptionChild-${option.optionId}" name="ChildOption" type="number" class="form-control" value="${option.childPrice}">
+                        </td>
+                    </tr>
+                `;
+                $('#buyingOption tbody').append(optionRow);
+            });
+            hidePleaseWaitLoader();
+        }
+
+        // Utility to safely escape quotes in strings for inline JS handlers
+        function AddTransferPax(transferId, transferName, buyingId, activityId, slabId, isPriceAllowed, isPaxAllowed, optionId, type, optionName, childPrice) {
+            const tableBody = document.querySelector(`#TransferTable-${transferId}`);
+            const rows = tableBody.querySelectorAll('tr');
+            const lastRow = rows[rows.length - 1];
+
+            const toPaxInput = lastRow.querySelector('input[name="TransToPax"]');
+            const fromPaxInput = lastRow.querySelector('input[name="TransFromPax"]');
+
+            if (!toPaxInput.value || toPaxInput.value.trim() === '' || toPaxInput.value == 0) {
+                alert("Please fill 'To Pax' in the last row before adding a new row.");
+                return;
+            }
+
+            if (parseInt(fromPaxInput.value) > parseInt(toPaxInput.value)) {
+                alert("'To Pax' must be greater than or equal to 'From Pax'.");
+                return;
+            }
+            const newFromPax = parseInt(toPaxInput.value) + 1;
+
+            // Disable all TransToPax inputs except for new row
+            rows.forEach(row => {
+                const input = row.querySelector('input[name="TransToPax"]');
+                if (input) input.disabled = true;
+            });
+
+            // Clear existing action cell
+            const actionCell = lastRow.querySelector('td:last-child');
+            actionCell.innerHTML = '';
+
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td class="w20">${transferName}</td>
+                <td class="w20">
+                    <input name="TransFromPax" type="number" class="form-control" value="${newFromPax}" disabled>
+                    <input name="BuyingId" type="hidden" value="${buyingId}">
+                    <input name="ActivityId" type="hidden" value="${activityId}">
+                    <input name="SlabId" type="hidden" value="${slabId}">
+                    <input name="TransferId" type="hidden" value="${transferId}">
+                    <input name="IsPriceAllowed" type="hidden" value="${isPriceAllowed}">
+                    <input name="IsPaxAllowed" type="hidden" value="${isPaxAllowed}">
+                    <input name="OptionId" type="hidden" value="${optionId}">
+                    <input name="Type" type="hidden" value="${type}">
+                    <input name="TransferName" type="hidden" value="${transferName}">
+                    <input name="OptionName" type="hidden" value="${optionName}">
+                    <input name="ChildPrice" type="hidden" value="${childPrice}">
+                </td>
+                <td class="w20"><input name="TransToPax" type="number" class="form-control" value=""></td>
+                <td class="w20"><input name="TransPrice" type="number" class="form-control" value=""></td>
+                <td class="w20">
+                    <button class="btn btn-success" onclick="AddTransferPax(${transferId}, '${escapeQuotes1(transferName)}', ${buyingId}, ${activityId}, ${slabId}, '${isPriceAllowed}', '${isPaxAllowed}', ${optionId}, '${escapeQuotes(type)}', '${escapeQuotes(optionName)}', ${childPrice})">Add+</button>
+                    <button class="btn btn-danger" onclick="RemoveTransferPax(${transferId}, this)">Remove-</button>
+                </td>
+            `;
+
+            tableBody.appendChild(newRow);
+        }
+
+
+        function RemoveTransferPax(transferId, btn)
+        {
+            const tableBody = document.querySelector(`#TransferTable-${transferId}`);
+            const rows = tableBody.querySelectorAll('tr');
+
+            if (rows.length === 1)
+            {
+                alert("At least one row must remain.");
+                return;
+            }
+
+            const row = btn.closest('tr');
+            row.remove();
+
+            const newRows = tableBody.querySelectorAll('tr');
+            const lastRow = newRows[newRows.length - 1];
+            const actionCell = lastRow.querySelector('td:last-child');
+
+            const transferName = lastRow.querySelector('input[name="TransferName"]').value;
+            const buyingId = lastRow.querySelector('input[name="BuyingId"]').value;
+            const activityId = lastRow.querySelector('input[name="ActivityId"]').value;
+            const slabId = lastRow.querySelector('input[name="SlabId"]').value;
+            const isPriceAllowed = lastRow.querySelector('input[name="IsPriceAllowed"]').value;
+            const isPaxAllowed = lastRow.querySelector('input[name="IsPaxAllowed"]').value;
+            const optionId = lastRow.querySelector('input[name="OptionId"]').value;
+            const type = lastRow.querySelector('input[name="Type"]').value;
+            const optionName = lastRow.querySelector('input[name="OptionName"]').value;
+            const childPrice = lastRow.querySelector('input[name="ChildPrice"]').value;
+
+            // Enable the TransToPax input for the new last row
+            const toPaxInput = lastRow.querySelector('input[name="TransToPax"]');
+            if (toPaxInput) toPaxInput.disabled = false;
+                actionCell.innerHTML = `
+                    <button class="btn btn-success" onclick="AddTransferPax(${transferId}, '${escapeQuotes(transferName)}', ${buyingId}, ${activityId}, ${slabId}, '${isPriceAllowed}', '${isPaxAllowed}', ${optionId}, '${escapeQuotes(type)}', '${escapeQuotes(optionName)}', ${childPrice})">Add+</button>
+                    ${newRows.length > 1
+                        ? `<button class="btn btn-danger" onclick="RemoveTransferPax(${transferId}, this)">Remove-</button>`
+                        : ''
+                    }
+                `;
+        }
+
+        function escapeQuotes1(str) {
+            return str.replace(/'/g, "\\'");
+        }
+
+        function escapeQuotes(str) {
+            return str.replace(/"/g, '\\"').replace(/'/g, "\\'");
+        }
+
+
+        function formatDate(dateStr) 
+        {
+            const date = new Date(dateStr);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}-${month}-${year}`;
+            // return `${year}-${month}-${day}`;
+        }
+        function EditSlab(slabId, fromDate, toDate, bookingfromDate, bookingtoDate, slabName)
+        {
+            // Strip time portion if present
+            const formatDateOnly = (dateStr) => dateStr.split('T')[0];
+
+            $('#slabId').val(slabId);
+            $('#slabName').val(slabName);
+            $('#dtFrom').val(formatDateOnly(fromDate));
+            $('#dtTo').val(formatDateOnly(toDate));
+            $('#bookingdtFrom').val(formatDateOnly(bookingfromDate));
+            $('#bookingdtTo').val(formatDateOnly(bookingtoDate));
+        }
+        function SetMinDateBookingTo() 
+        {
+            const fromDateInput = document.getElementById("bookingdtFrom");
+            const toDateInput = document.getElementById("bookingdtTo");
+
+            const fromDate = new Date(fromDateInput.value);
+            const toDate = new Date(toDateInput.value);
+
+            // Set min attribute of bookingdtTo
+            if (fromDateInput.value)
+            {
+                toDateInput.min = fromDateInput.value;
+
+                if (toDate < fromDate) 
+                {
+                    alert("Booking To Date cannot be earlier than Booking From Date.");
+                    toDateInput.value = '';
+                }
+            }
+        }
+        function closeSlab() {
+            ClearSlabForm();
+            $("#myModalDynamicPackage").hide();
+            $("body").removeClass('modal-open');
+        }
+        function OpenSlabModel() {
+            let myModalSlab = $("#myModalDynamicPackage");
+            myModalSlab.show();
+
+            // Block overflow when modal opens
+            $("body").addClass('modal-open');
+
+            let today = new Date().toISOString().split('T')[0];
+            $('#dtFrom').attr('min', today);
+            $('#dtTo').attr('min', today);
+            $('#dtFrom, #dtTo').on('input', function () {
+                var selectedDate = new Date($(this).val());
+                if (selectedDate < new Date()) {
+                    if (selectedDate.toISOString().split('T')[0] !== today) {
+                        $(this).val('');
+                        alert('Please select a date equal to or after today.');
+                    }
+                }
+            });
+        }
+        
+        function GetSlab() 
+        {
+            var ActivityId = parseInt($('#ActivityId').val());
+            $.ajax({
+                url: '/Activities/GetActivityDynamicSlabs?activityId=' + ActivityId,
+                type: 'GET',
+                dataType: 'json',
+                success: function (response) {
+                    let tbody = $('#dslab');
+                    tbody.empty();
+
+                    if (response && response.length > 0) {
+                        let selectDropdown = $('#slabDroupDown');
+                        var rows = "";
+
+                        $.each(response, function (index, item) {
+                            rows += `<tr>
+                                <td class="w20">${item.slabName}</td>
+                                <td class="w15">${formatDate(item.fromDate)}</td>
+                                <td class="w15">${formatDate(item.toDate)}</td>
+                                <td class="w15">${formatDate(item.bookingFromDate)}</td>
+                                <td class="w15">${formatDate(item.bookingToDate)}</td>
+                                <td class="w20">
+                                    <button class="btn btn-primary"
+                                        onclick="EditSlab(${item.slabId}, '${item.fromDate}', '${item.toDate}', '${item.bookingFromDate}', '${item.bookingToDate}', '${item.slabName.replace(/'/g, "\\'")}')">
+                                        Edit
+                                    </button>
+                                    &nbsp;
+                                    <button class="btn btn-danger" onclick="DeleteSlab(${item.slabId})">Delete</button>
+                                </td>
+                            </tr>`;
+                        });
+                        tbody.html(rows);
+                    } else {
+                        tbody.html('<tr><td colspan="6">No records Found</td></tr>');
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while fetching the slabs.');
+                }
+            });
+        }
+        function SaveSlab() 
+        {
+            let ActivityId = parseInt($('#ActivityId').val());
+            let slabId = parseInt($('#slabId').val()) || 0;
+            let slabName = $('#slabName').val().trim();
+            let fromDate = $('#dtFrom').val();
+            let toDate = $('#dtTo').val();
+            let BookingfromDate = $('#bookingdtFrom').val();
+            let BookingtoDate = $('#bookingdtTo').val();
+
+            // Validation
+            if (!slabName) {
+                alert('Slab Name is required.');
+                return;
+            }
+
+            if (!fromDate || !toDate) {
+                alert('Both From Date and To Date are required.');
+                return;
+            }
+
+            if (!BookingfromDate || !BookingtoDate) {
+                alert('Both Booking From Date and Booking To Date are required.');
+                return;
+            }
+
+            let fromDateObj = new Date(fromDate);
+            let toDateObj = new Date(toDate);
+            let bookingFromDateObj = new Date(BookingfromDate);
+            let bookingToDateObj = new Date(BookingtoDate);
+
+            if (isNaN(fromDateObj.getTime()) || isNaN(toDateObj.getTime())) {
+                alert('Invalid activity date format.');
+                return;
+            }
+
+            if (toDateObj < fromDateObj) {
+                alert('To Date cannot be smaller than From Date.');
+                $('#dtFrom, #dtTo').val('');
+                return;
+            }
+
+            if (isNaN(bookingFromDateObj.getTime()) || isNaN(bookingToDateObj.getTime())) {
+                alert('Invalid booking date format.');
+                return;
+            }
+
+            if (bookingToDateObj < bookingFromDateObj) {
+                alert('Booking To Date cannot be smaller than Booking From Date.');
+                $('#bookingdtFrom, #bookingdtTo').val('');
+                return;
+            }
+
+            // Format dates as YYYY-MM-DD
+            let formattedFromDate = fromDateObj.toISOString().split('T')[0];
+            let formattedToDate = toDateObj.toISOString().split('T')[0];
+            let formattedBookingFromDate = bookingFromDateObj.toISOString().split('T')[0];
+            let formattedBookingToDate = bookingToDateObj.toISOString().split('T')[0];
+
+            $("#btnSave1").prop("disabled", true);
+            
+
+            $.ajax({
+                url: '/Activities/SaveActivitySlab',
+                type: 'POST',
+                data: {
+                    SlabId: slabId,
+                    SlabName: slabName,
+                    FromDate: formattedFromDate,
+                    ToDate: formattedToDate,
+                    ActivityId: ActivityId,
+                    BookingFromDate: formattedBookingFromDate,
+                    BookingToDate: formattedBookingToDate
+                },
+                success: function (response) 
+                {
+                    $("#btnSave1").prop("disabled", false);
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") {
+                        ClearSlabForm();
+                        GetSlab();
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while saving the slab.');
+                    $("#btnSave1").prop("disabled", false);
+                }
+            });
+        }
+        function DeleteSlab(SlabId)
+        {
+            if (!confirm('Are you sure you want to delete this Slab?')) return;
+            $.ajax({
+                url: '/Activities/DeleteActivitySlab',
+                type: 'POST',
+                data: { SlabId: SlabId },
+                success: function (response) 
+                {
+                    alert(response.message);
+                    if (response.status.toLowerCase() === "success") 
+                    {
+                        GetSlab();
+                    }
+                },
+                error: function () 
+                {
+                    alert('An error occurred while deleting the Slab.');
+                }
+            });
+        }
+        function ClearSlabForm() {
+            $("#slabId").val("");
+            $("#slabName").val("");
+            $("#dtFrom").val("");
+            $("#dtTo").val("");
+            $("#bookingdtFrom").val("");
+            $("#bookingdtTo").val("");
+        }
+
+    </script>
+}

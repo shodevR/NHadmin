@@ -1,0 +1,100 @@
+﻿@model IEnumerable<SmartHolidayExperience>
+
+@{
+    var mode = ViewBag.Mode as string ?? "Create";
+    var edit = ViewBag.EditItem as SmartHolidayExperience;
+
+    bool isChecked = true; // default for create
+    if (edit != null) isChecked = edit.IsActive;
+
+    int page = ViewBag.Page;
+    int totalPages = ViewBag.TotalPages;
+}
+
+<div class="container mt-4">
+
+    <h3 class="mb-3">Holiday Experience</h3>
+
+    <!-- Create / Edit Form -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form asp-action="SaveSmartHolidayExperience" method="post">
+
+                <input type="hidden" name="Id" value="@(edit?.Id ?? 0)" />
+
+                <div class="row">
+
+                    <div class="col-md-4">
+                        <label>Name</label>
+                        <input name="Name" class="form-control" required
+                               value="@(edit?.Name)" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label>Active</label><br />
+
+                        <!-- HIDDEN renamed so binder does NOT read false first -->
+                        <input type="hidden" name="IsActiveHidden" value="false" />
+
+                        <input type="checkbox"
+                               name="IsActive"
+                               value="true"
+                               @(isChecked ? "checked" : "") />
+                    </div>
+
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button class="btn btn-primary w-100">@mode</button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- List Table -->
+    <table class="table table-bordered table-sm">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th style="width:150px;">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@(item.IsActive ? "Active" : "Inactive")</td>
+
+                    <td>
+                        <a asp-action="EditSmartHolidayExperience"
+                           asp-route-id="@item.Id"
+                           class="btn btn-sm btn-warning">Edit</a>
+
+                        <a asp-action="DeleteSmartHolidayExperience"
+                           asp-route-id="@item.Id"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Deactivate this experience?');">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <a class="page-link" href="?page=@i">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+
+</div>

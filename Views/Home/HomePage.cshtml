@@ -1,0 +1,2420 @@
+﻿@using NHBackendMigration.Constant
+@{
+	ViewBag.Title = "Home Page";
+
+	var PageList = ViewBag.PageList;
+	var selectedpackage = "";
+	ViewBag.SkipJQueryLoad = true;
+}
+<style>
+	.autocomplete-suggestions {
+		border: 1px solid #ccc;
+		max-height: 150px;
+		overflow-y: auto;
+		background: white;
+		position: relative;
+		z-index: 1000;
+		padding: 5px;
+	}
+
+	.autocomplete-item {
+		padding: 6px;
+		cursor: pointer;
+	}
+
+	#countrySection {
+		display: none;
+	}
+
+	.autocomplete-item:hover {
+		background-color: #f1f1f1;
+	}
+
+	.selected-module {
+		display: inline-block;
+		padding: 6px 10px;
+		background-color: #007bff;
+		color: white;
+		border-radius: 3px;
+		margin: 2px;
+	}
+
+	activity {
+		padding: 5px;
+		background: #00062b;
+		color: white;
+		border-radius: 5px;
+		display: inline-block;
+		margin-top: 10px;
+		cursor: pointer;
+		margin-right: 10px;
+	}
+
+	.ui-widget.ui-widget-content {
+		z-index: 9999;
+	}
+
+</style>
+<div id="main-wrapper">
+	<div class="page-title btnAndTitle">
+		<p class="breadcrumb-header">Home Page</p>
+	</div>
+	<div class="col-md-3">
+		<label>Country Origin </label>
+		<select name="CountryEnum" class="form-control" id="CountryEnum">
+			<option value="">Select Origin</option>
+			@foreach (var type in ViewBag.CountryEnum)
+			{
+				<option value="@type.Value" selected="@(Model?.CountryEnum == (CountryOriginEnum)Enum.Parse(typeof(CountryOriginEnum), type.Value) ? "selected" : null)">
+					@type.Text
+				</option>
+			}
+		</select>
+	</div>
+	<div class="col-md-12">
+		<table class="table mt-12" id="dataTable">
+			<thead>
+				<tr>
+					<th>S.NO</th>
+					<th>Sections</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody id="india" style="display:none">
+				<tr>
+					<td>1</td>
+					<td>Top Featured Destinations</td>
+					<td>
+						@* <button onclick="openDestinationsModal(@((int)DestinationType.Domestic))" class="btn btn-primary">Add / Edit Destinations for Domestic</button>
+						<button onclick="openDestinationsModal(@((int)DestinationType.International))" class="btn btn-primary">Add / Edit Destinations for International</button> *@
+						<button onclick="openDestinationsModal()" class="btn btn-primary">Add / Edit Destinations</button>
+					</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>Discover the Trending Holiday Packages</td>
+					<td>
+						<button onclick="openPackageModal()" class="btn btn-primary">Add / Edit Packages</button>
+					</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>Banner Image</td>
+					<td style="display:flex">
+						<button onclick="openTopBannerModal()" class="btn btn-primary" style="margin-right: 20px;">Add / Edit Top Banner</button>
+						<button onclick="openBannerModal(0)" class="btn btn-primary">Add / Mid New Banner</button>
+					</td>
+
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>Heading</td>
+					<td>
+						<button onclick="openHeadingModal()" class="btn btn-primary">Add / Edit Heading</button>
+					</td>
+				</tr>
+			</tbody>
+			<tbody id="uae" style="display:none">
+				<tr>
+					<td>1</td>
+					<td>Top Featured Destinations</td>
+					<td>
+						@* 		<button onclick="openDestinationsModal(@((int)DestinationType.Domestic))" class="btn btn-primary">Add / Edit Destinations for Domestic</button>
+						<button onclick="openDestinationsModal(@((int)DestinationType.International))" class="btn btn-primary">Add / Edit Destinations for International</button> *@
+						<button onclick="openDestinationsModal()" class="btn btn-primary">Add / Edit Destinations</button>
+					</td>
+				</tr>
+				<tr>
+					<td>2</td>
+					<td>Staycations in your City Breaks</td>
+					<td>
+						<button onclick="openCityBreaksModal()" class="btn btn-primary">Add / Edit City Breaks</button>
+					</td>
+				</tr>
+				<tr>
+					<td>3</td>
+					<td>Discover the Trending Holiday Packages</td>
+					<td>
+						<button onclick="openPackageModal()" class="btn btn-primary">Add / Edit Packages</button>
+					</td>
+				</tr>
+				<tr>
+					<td>4</td>
+					<td>Banner Image</td>
+					<td style="display:flex">
+						<button onclick="openTopBannerModal()" class="btn btn-primary" style="margin-right: 20px;">Add / Edit Top Banner</button>
+						<button onclick="openBannerModal()" class="btn btn-primary">Add / Edit Mid Banner</button>
+					</td>
+				</tr>
+				<tr>
+					<td>5</td>
+					<td>Activities</td>
+					<td>
+						<button onclick="openActivityModal()" class="btn btn-primary">Add / Edit Activities</button>
+					</td>
+				</tr>
+				<tr>
+					<td>6</td>
+					<td>Visa Assistance</td>
+					<td>
+						<button onclick="openVisaModal()" class="btn btn-primary">Add / Edit Visa</button>
+					</td>
+				</tr>
+				<tr>
+					<td>7</td>
+					<td>Heading</td>
+					<td>
+						<button onclick="openHeadingModal()" class="btn btn-primary">Add / Edit Heading</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+<input id="hiddenId" type="hidden" />
+
+<!--Heading Modal -->
+<div class="modal fade" id="HeadingModal" tabindex="-1" role="dialog" aria-labelledby="HeadingModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="HeadingModalLabel">Heading</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<form id="HeadingForm">
+					<div class="row">
+						<div class="form-group col-md-12">
+							<label for="Title">Title</label>
+							<input type="text" class="form-control" id="HeadingTitle" placeholder="Enter Title">
+						</div>
+						<div class="form-group col-md-12">
+							<label for="Description">Description</label>
+							<textarea class="form-control" required style="height: 200px; width: 99%;" id="Description" name="Description"></textarea>
+						</div>
+						<input type="hidden" id="HeadingId" />
+					</div>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" onclick="SaveHeading()">Save changes</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+@* Top banner *@
+<div class="modal fade" id="TopBannerModal" tabindex="-1" role="dialog" data-backdrop="static">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+
+			<div class="modal-header">
+				<h5 class="modal-title">Top Banner Images / Video</h5>
+				<button type="button" class="close" data-dismiss="modal">
+					<span>&times;</span>
+				</button>
+			</div>
+
+			<div class="modal-body">
+
+				<div class="row">
+
+					<!-- Media Type -->
+					<div class="form-group col-md-12">
+						<label>Types Of Media</label>
+						<select class="form-control" id="MediaType" onchange="onMediaTypeChange()">
+							@foreach (var types in ViewBag.MediaTypeEnum)
+							{
+								<option value="@types.Value">@types.Text</option>
+							}
+						</select>
+					</div>
+
+					<!-- ================= IMAGE SECTION ================= -->
+					<div class="col-md-12" id="imageMediaSection">
+
+						<!-- ================ IMAGE 1 - WEB ================= -->
+						<div class="row border p-2 mb-2">
+							<input type="hidden" id="WebImage1Id" value="0" />
+							<input type="hidden" id="HiddenWebImage1Url" />
+							<div class="col-md-5">
+								<div class="d-flex">
+									<label>Web Image #1</label>
+									<a id="WebOldImage1Url" href="#" target="_blank"
+									   style="display:none;margin-right:10px;font-weight:600;">View Old</a>
+								</div>
+								<input type="file" class="form-control" id="WebImage1File" accept="image/*">
+							</div>
+							<div class="col-md-5">
+								<label>Web Alt Text #1</label>
+								<input type="text" class="form-control" id="WebImage1Alt" placeholder="Enter Web Image Alt">
+							</div>
+
+
+						</div>
+
+						<!-- ================ IMAGE 1 - MOBILE ================= -->
+						<div class="row border p-2 mb-2">
+
+							<input type="hidden" id="MobileImage1Id" value="0" />
+							<input type="hidden" id="HiddenMobileImage1Url" />
+
+
+							<div class="col-md-5">
+								<div class="d-flex">
+									<label>Mobile Image #1</label>
+									<a id="MobileOldImage1Url" href="#" target="_blank"
+									   style="display:none;margin-right:10px;font-weight:600;">View Old</a>
+								</div>
+								<input type="file" class="form-control" id="MobileImage1File" accept="image/*">
+							</div>
+
+							<div class="col-md-5">
+								<label>Mobile Alt Text #1</label>
+								<input type="text" class="form-control" id="MobileImage1Alt" placeholder="Enter Mobile Image Alt">
+							</div>
+							<div class="col-md-2">
+								<button type="button" class="btn btn-danger btn-sm" onclick="ClearTopBannerSlotFull(1)">Clear Both</button>
+							</div>
+						</div>
+
+						<hr />
+						<!-- ================ IMAGE 2 - WEB ================= -->
+						<div class="row border p-2 mb-2">
+
+							<input type="hidden" id="WebImage2Id" value="0" />
+							<input type="hidden" id="HiddenWebImage2Url" />
+
+							<div class="col-md-5">
+								<div class="d-flex">
+									<label>Web Image #2</label>
+									<a id="WebOldImage2Url" href="#" target="_blank"
+									   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+
+								</div>
+								<input type="file" class="form-control" id="WebImage2File" accept="image/*">
+							</div>
+
+							<div class="col-md-5">
+								<label>Web Alt Text #2</label>
+								<input type="text" class="form-control" id="WebImage2Alt" placeholder="Enter Web Alt Text">
+							</div>
+
+						</div>
+
+						<!-- ================ IMAGE 2 - MOBILE (optional) ================= -->
+
+						<div class="row border p-2 mb-2">
+
+							<input type="hidden" id="MobileImage2Id" value="0" />
+							<input type="hidden" id="HiddenMobileImage2Url" />
+
+							<div class="col-md-5">
+								<div class="d-flex">
+									<label>Mobile Image #2</label>
+									<a id="MobileOldImage2Url" href="#" target="_blank"
+									   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+
+								</div>
+								<input type="file" class="form-control" id="MobileImage2File" accept="image/*">
+							</div>
+
+							<div class="col-md-5">
+								<label>Mobile Alt Text #2</label>
+								<input type="text" class="form-control" id="MobileImage2Alt" placeholder="Enter Mobile Image Alt">
+							</div>
+							<div class="col-md-2">
+								<button type="button" class="btn btn-danger btn-sm" onclick="ClearTopBannerSlotFull(2)">Clear Both</button>
+							</div>
+
+						</div>
+						<hr />
+						<!-- ================ IMAGE 3 - WEB ================= -->
+						<div class="row border p-2 mb-2">
+
+							<input type="hidden" id="WebImage3Id" value="0" />
+							<input type="hidden" id="HiddenWebImage3Url" />
+
+							<div class="col-md-5">
+								<div class="d-flex">
+									<label>Web Image #3</label>
+									<a id="WebOldImage3Url" href="#" target="_blank"
+									   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+								</div>
+								<input type="file" class="form-control" id="WebImage3File" accept="image/*">
+							</div>
+
+							<div class="col-md-5">
+								<label>Web Alt Text #3</label>
+								<input type="text" class="form-control" id="WebImage3Alt" placeholder="Enter Web Alt Text">
+							</div>
+
+						</div>
+
+						<!-- ================ IMAGE 3 - MOBILE (optional) ================= -->
+
+						<div class="row border p-2 mb-2">
+
+							<input type="hidden" id="MobileImage3Id" value="0" />
+							<input type="hidden" id="HiddenMobileImage3Url" />
+
+							<div class="col-md-5">
+								<div class="d-flex">
+									<label>mobile image #3</label>
+									<a id="MobileOldImage3Url" href="#" target="_blank"
+									   style="display:none;margin-left:15px;font-weight:600;">View Old</a>
+								</div>
+								<input type="file" class="form-control" id="MobileImage3File" accept="image/*">
+							</div>
+
+							<div class="col-md-5">
+								<label>mobile alt text #3</label>
+								<input type="text" class="form-control" id="MobileImage3Alt" placeholder="enter mobile alt text">
+							</div>
+							<div class="col-md-2">
+								<button type="button" class="btn btn-danger btn-sm" onclick="ClearTopBannerSlotFull(3)">Clear Both</button>
+							</div>
+						</div>
+
+
+					</div>
+
+
+					<!-- ================= VIDEO SECTION ================= -->
+
+					<div class="col-md-12" id="videoMediaSection" style="display:none;">
+						<input type="hidden" id="VideoId" value="0" />
+
+						<div class="col-md-12">
+							<label>Video Iframe URL Web</label>
+							<textarea id="VideoIframeUrl" class="form-control"
+									  rows="4"
+									  placeholder="Paste YouTube/Vimeo iframe embed code here For Web"></textarea>
+						</div>
+
+						<div class="col-md-12">
+							<label>Video Iframe URL Mobile</label>
+							<textarea id="VideoIframeUrlMob" class="form-control"
+									  rows="4"
+									  placeholder="Paste YouTube/Vimeo iframe embed code here For Mobile"></textarea>
+						</div>
+
+
+					</div>
+
+
+				</div>
+
+			</div>
+
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				<button type="button" class="btn btn-primary" id="SaveTopBannerBtn" onclick="SaveTopBanner()">Save Top Banner</button>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+
+
+<!-- mid Banner Manager Modal -->
+<div class="modal fade" id="BannerModal" tabindex="-1">
+	
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+
+			<div class="modal-header">
+				<h5 class="modal-title">Mid Manage Banners</h5>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+
+			<div class="modal-body">
+
+				<!-- SECTION A -> BANNER TABLE -->
+				<div id="bannerListSection">
+					<div class="mb-2 text-right">
+						<button class="btn btn-primary" onclick="showBannerForm(0)">
+							+ Add Mid New Banner
+						</button>
+					</div>
+
+					<table class="table table-bordered" id="BannerTable">
+						<thead>
+							<tr>
+								<th>#</th>
+								<th>Title</th>
+								<th>Desktop</th>
+								<th>Mobile</th>
+								<th>Redirect URL</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody></tbody>
+					</table>
+				</div>
+
+				<!-- SECTION B -> BANNER FORM -->
+				<div id="bannerFormSection" style="display:none;">
+					<h5 id="BannerFormHeading">Add Banner</h5>
+
+					<form id="BannerForm">
+						<input type="hidden" id="BannerId">
+
+						<div class="form-group">
+							<label>Title</label>
+							<input type="text" id="Title" class="form-control">
+						</div>
+
+						<div class="row">
+							<div class="col-md-6">
+								<label>Desktop Image</label>
+								<input type="file" id="ImagePath" class="form-control">
+								<a href="#" id="oldimgurl" target="_blank" style="display:none;">View Existing</a>
+							</div>
+
+							<div class="col-md-6">
+								<label>Mobile Image</label>
+								<input type="file" id="ImagePathMobile" class="form-control">
+								<a href="#" id="oldimgurlMobile" target="_blank" style="display:none;">View Existing</a>
+							</div>
+						</div>
+
+						<div class="form-group mt-2">
+							<label>Redirect URL</label>
+							<input type="text" id="RedirectUrl" class="form-control">
+						</div>
+
+						<button type="button" class="btn btn-success" onclick="SaveBanner()">Save</button>
+						<button type="button" class="btn btn-secondary" onclick="returnToBannerList()">Cancel</button>
+					</form>
+				</div>
+
+			</div>
+
+		</div>
+	</div>
+</div>
+
+
+
+<div ng-app="myApp">
+	<!--Activity Modal -->
+	<div class="modal fade" id="ActivityModal" tabindex="-1" role="dialog" aria-labelledby="ActivityModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="ActivityModalLabel">Activity</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body" ng-controller="HomeActivityController">
+					<form id="ActivityForm">
+						<div class="row">
+							<div class="form-group col-md-12">
+								<label for="ActivityTitle">Title</label>
+								<input type="text" class="form-control" id="ActivityTitle" placeholder="Enter Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="ActivitySubTitle">Sub Title</label>
+								<input type="text" class="form-control" id="ActivitySubTitle" placeholder="Enter Sub Title">
+							</div>
+							<!-- Search input -->
+							<div class="form-group col-md-12 position-relative">
+								<input type="text" ng-model="moduleSearchActivity" class="form-control" placeholder="Search Activity..." ng-keyup="filterActivityModules()">
+
+								<!-- Suggestions -->
+								<div class="autocomplete-suggestions" ng-show="filteredActivityModules.length > 0">
+									<div class="autocomplete-suggestion"
+										 ng-repeat="module in filteredActivityModules"
+										 ng-click="selectActivityModule(module)">
+										{{ getActivityModuleName(module) }}
+									</div>
+								</div>
+							</div>
+
+							<!-- Selected modules -->
+							<div id="selectedActivityModulesContainer" class="mt-2 form-group col-md-12">
+								<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedActivityModules">
+									{{ module.name }}
+									<span style="cursor:pointer;" ng-click="removeActivityModule(module.id)">&times;</span>
+								</div>
+							</div>
+							<input type="hidden" id="ActivityId" />
+						</div>
+					</form>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveActivity()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!--Discover Package Modal -->
+	<div class="modal fade" id="PackageModal" tabindex="-1" role="dialog" aria-labelledby="PackageModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="PackageModalLabel">Package</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body" ng-controller="HomeController">
+					<form id="PackageForm">
+						<div class="row">
+							<div class="form-group col-md-12">
+								<label for="PackageTitle">Title</label>
+								<input type="text" class="form-control" id="PackageTitle" placeholder="Enter Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="PackageSubTitle">Sub Title</label>
+								<input type="text" class="form-control" id="PackageSubTitle" placeholder="Enter Sub Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="PackageViewAllLink">ViewAll Button Link</label>
+								<input type="text" class="form-control" id="PackageViewAllLink" placeholder="Enter ViewAll Button Link">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="PackageViewAllLink">Expiry Date</label>
+								<input type="date" class="form-control" id="ExpiryDate">
+							</div>
+							<!-- Search input -->
+							<div class="form-group col-md-12 position-relative">
+								<input type="text" ng-model="moduleSearch" class="form-control" placeholder="Search Module..." ng-keyup="filterModules()">
+
+								<!-- Suggestions -->
+								<div class="autocomplete-suggestions" ng-show="filteredModules.length > 0">
+									<div class="autocomplete-suggestion"
+										 ng-repeat="module in filteredModules"
+										 ng-click="selectModule(module)">
+										{{ getModuleName(module) }}
+									</div>
+								</div>
+							</div>
+
+							<!-- Selected modules -->
+							<div id="selectedModulesContainer" class="mt-2 form-group col-md-12">
+								<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedModules">
+									{{ module.name }}
+									<span style="cursor:pointer;" ng-click="removeModule(module.id)">&times;</span>
+								</div>
+							</div>
+							<input type="hidden" id="PackageId" />
+						</div>
+					</form>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SavePackage()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!--Visa Modal -->
+	<div class="modal fade" id="VisaModal" tabindex="-1" role="dialog" aria-labelledby="VisaModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="VisaModalLabel">Visa</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body" ng-controller="HomeVisaController">
+					<form id="VisaForm">
+						<div class="row">
+							<div class="form-group col-md-12">
+								<label for="VisaTitle">Title</label>
+								<input type="text" class="form-control" id="VisaTitle" placeholder="Enter Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="VisaSubTitle">Sub Title</label>
+								<input type="text" class="form-control" id="VisaSubTitle" placeholder="Enter Sub Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="VisaViewAllLink">ViewAll Button Link</label>
+								<input type="text" class="form-control" id="VisaViewAllLink" placeholder="Enter ViewAll Button Link">
+							</div>
+							<!-- Search input -->
+							<div class="form-group col-md-12 position-relative">
+								<input type="text" ng-model="moduleSearchVisa" class="form-control" placeholder="Search Visa..." ng-keyup="filterVisaModules()">
+
+								<!-- Suggestions -->
+								<div class="autocomplete-suggestions" ng-show="filteredVisaModules.length > 0">
+									<div class="autocomplete-suggestion"
+										 ng-repeat="module in filteredVisaModules"
+										 ng-click="selectVisaModule(module)">
+										{{ getVisaModuleName(module) }}
+									</div>
+								</div>
+							</div>
+
+							<!-- Selected modules -->
+							<div id="selectedModulesContainerVisa" class="mt-2 form-group col-md-12">
+								<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedVisaModules">
+									{{ module.name }}
+									<span style="cursor:pointer;" ng-click="removeVisaModule(module.id)">&times;</span>
+								</div>
+							</div>
+							<input type="hidden" id="VisaId" />
+						</div>
+					</form>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveVisa()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!--Staycations in your City Breaks Modal -->
+	<div class="modal fade" id="CityBreaksModal" tabindex="-1" role="dialog" aria-labelledby="CityBreaksModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="CityBreaksModalLabel">Staycations in your City Breaks</h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body" ng-controller="HomeCityBreaksController">
+					<form id="CityBreaksForm">
+						<div class="row">
+							<div class="form-group col-md-12">
+								<label for="CityBreaksTitle">Title</label>
+								<input type="text" class="form-control" id="CityBreaksTitle" placeholder="Enter Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="CityBreaksSubTitle">Sub Title</label>
+								<input type="text" class="form-control" id="CityBreaksSubTitle" placeholder="Enter Sub Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="CityBreaksViewAllLink">ViewAll Button Link</label>
+								<input type="text" class="form-control" id="CityBreaksViewAllLink" placeholder="Enter ViewAll Button Link">
+							</div>
+							<!-- Search input -->
+							<div class="form-group col-md-12 position-relative">
+								<input type="text" ng-model="moduleSearchCityBreaks" class="form-control" placeholder="Search Cities..." ng-keyup="filterCityBreaksModules()">
+
+								<!-- Suggestions -->
+								<div class="autocomplete-suggestions" ng-show="filteredCityBreaksModules.length > 0">
+									<div class="autocomplete-suggestion"
+										 ng-repeat="module in filteredCityBreaksModules"
+										 ng-click="selectCityBreaksModule(module)">
+										{{ getCityBreaksModuleName(module) }}
+									</div>
+								</div>
+							</div>
+
+							<!-- Selected modules -->
+							<div id="selectedModulesContainerCityBreaks" class="mt-2 form-group col-md-12">
+								<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedCityBreaksModules">
+									{{ module.name }}
+									<span style="cursor:pointer;" ng-click="removeCityBreaksModule(module.id)">&times;</span>
+								</div>
+							</div>
+							<input type="hidden" id="CityBreaksId" />
+						</div>
+					</form>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveCityBreaks()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!--Top Featured Destinations Modal -->
+	<div class="modal fade" id="DestinationsModal" tabindex="-1" role="dialog" aria-labelledby="DestinationsModalLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="DestinationsModalLabel">Top Featured Destinations </h5>
+					<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+						<span aria-hidden="true">&times;</span>
+					</button>
+				</div>
+				<div class="modal-body" ng-controller="HomeDestinationsController">
+					<form id="DestinationsForm">
+						<div class="row">
+							<div class="form-group col-md-12">
+								<label for="DestinationsTitle">Title</label>
+								<input type="text" class="form-control" id="DestinationsTitle" placeholder="Enter Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="DestinationsSubTitle">Sub Title</label>
+								<input type="text" class="form-control" id="DestinationsSubTitle" placeholder="Enter Sub Title">
+							</div>
+							<div class="form-group col-md-12">
+								<label for="DestinationType">Destination Type</label>
+								<select id="DestinationType" class="form-control" onchange="getDestinationsModaldata()" ng-model="selectedDestinationType">
+									@* <option value="0">NA</option> *@
+									<option value="@((int)DestinationType.Domestic)">Domestic</option>
+									<option value="@((int)DestinationType.International)">International</option>
+								</select>
+							</div>
+							<!-- Search input -->
+							<div class="form-group col-md-12 position-relative">
+								<label>City Only</label>
+								<input type="text" ng-model="moduleSearchDestinations" class="form-control" placeholder="Search Cities..." ng-keyup="filterDestinationsModules()">
+
+								<!-- Suggestions -->
+								<div class="autocomplete-suggestions" ng-show="filteredDestinationsModules.length > 0">
+									<div class="autocomplete-suggestion"
+										 ng-repeat="module in filteredDestinationsModules"
+										 ng-click="selectDestinationsModule(module)">
+										{{ getDestinationsModuleName(module) }}
+									</div>
+								</div>
+							</div>
+
+							<!-- Selected modules -->
+							<div id="selectedModulesContainerDestinations" class="mt-2 form-group col-md-12">
+								<div class="selected-module badge badge-primary mr-1" ng-repeat="module in selectedDestinationsModules">
+									{{ module.name }}
+									<span style="cursor:pointer;" ng-click="removeDestinationsModule(module.id)">&times;</span>
+								</div>
+							</div>
+
+							<div class="col-md-12" id="countrySection">
+								<label>Country Only</label>
+								<input class="form-control" id="countryInput" />
+
+							</div>
+
+							<div ng-show="DataArray.length > 0">
+								<div class="col-md-12">
+									<activity class="activity-tag" ng-repeat="ds in DataArray track by $index" ng-click="RemoveFromDataArray(DataArray, $index)">
+										{{ds.Name}} &times;
+									</activity>
+								</div>
+							</div>
+
+
+							<input type="hidden" id="DestinationsId" />
+						</div>
+					</form>
+				</div>
+
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+					<button type="button" class="btn btn-primary" onclick="SaveDestinations()">Save changes</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js" integrity="sha512-KZmyTq3PLx9EZl0RHShHQuXtrvdJ+m35tuOiwlcZfs/rE7NZv29ygNA8SFCkMXTnYZQK2OX0Gm2qKGfvWEtRXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script>
+	function openTopBannerModal()
+	{
+		let countryEnum = $("#CountryEnum").val();
+
+		if (!countryEnum || countryEnum === "0") {
+			alert("countryEnum ID missing");
+			return;
+		}
+		$.ajax({
+			url: "/Home/GetTopBannerByPageId",
+			type: "GET",
+			data: { CountryEnum: countryEnum },
+			success: function (res) {
+
+				if (res.status === "success" && res.data && res.data.length > 0) {
+
+					resetTopBannerForm();
+
+					let list = res.data;
+
+					// console.log(list);
+
+					let images = list.filter(x => x.mediaType === 1);
+					let video = list.find(x => x.mediaType === 2);
+
+					if (video)
+					{
+						$("#MediaType").val("2");
+						$("#imageMediaSection").hide();
+						$("#videoMediaSection").show();
+
+						$("#VideoId").val(video.id);
+						$("#VideoIframeUrl").val(video.videoIframe);
+						$("#VideoIframeUrlMob").val(video.mobileVideoIframe);
+					}
+					else
+					{
+						$("#MediaType").val("1");
+						$("#imageMediaSection").show();
+						$("#videoMediaSection").hide();
+					}
+
+					images.forEach((img, index) => {
+
+						let slot = index + 1;
+
+						// WEB
+						$("#WebImage" + slot + "Id").val(img.id);
+						$("#WebImage" + slot + "Alt").val(img.webAltTag);
+						$("#HiddenWebImage" + slot + "Url").val(img.webImageUrl);
+
+						if (img.webImageUrl)
+							$("#WebOldImage" + slot + "Url").show().attr("href", img.webImageUrl);
+
+						// MOBILE
+						$("#MobileImage" + slot + "Id").val(img.id);
+						$("#MobileImage" + slot + "Alt").val(img.mobileAltTag);
+						$("#HiddenMobileImage" + slot + "Url").val(img.mobileImageUrl);
+
+						if (img.mobileImageUrl)
+							$("#MobileOldImage" + slot + "Url").show().attr("href", img.mobileImageUrl);
+					});
+				}
+				else
+				{
+					resetTopBannerForm();
+				}
+				$("#TopBannerModal").modal("show");
+			}
+		});
+	}
+
+
+	function ClearTopBannerSlotFull(slot)
+	{
+		$("#WebImage" + slot + "File").val("");
+		$("#WebImage" + slot + "Id").val("0");
+		$("#HiddenWebImage" + slot + "Url").val("");
+		$("#WebImage" + slot + "Alt").val("");
+		$("#WebOldImage" + slot + "Url").hide().attr("href", "#");
+
+		$("#MobileImage" + slot + "File").val("");
+		$("#MobileImage" + slot + "Id").val("0");
+		$("#HiddenMobileImage" + slot + "Url").val("");
+		$("#MobileImage" + slot + "Alt").val("");
+		$("#MobileOldImage" + slot + "Url").hide().attr("href", "#");
+
+	}
+
+	function resetTopBannerForm() {
+
+		$("#MediaType").val("1");
+		$("#imageMediaSection").show();
+		$("#videoMediaSection").hide();
+
+
+		// Reset all 3 web & mobile slots
+		for (let i = 1; i <= 3; i++) {
+
+			$("#WebImage" + i + "Id").val("0");
+			$("#MobileImage" + i + "Id").val("0");
+			$("#WebImage" + i + "File").val("");
+			$("#MobileImage" + i + "File").val("");
+
+			$("#WebImage" + i + "Alt").val("");
+			$("#MobileImage" + i + "Alt").val("");
+
+			$("#HiddenWebImage" + i + "Url").val("");
+			$("#HiddenMobileImage" + i + "Url").val("");
+
+			$("#WebOldImage" + i + "Url").hide().attr("href", "#");
+			$("#MobileOldImage" + i + "Url").hide().attr("href", "#");
+		}
+
+		// reset video
+		$("#VideoId").val("0");
+		$("#VideoIframeUrl").val("");
+		$("#VideoIframeUrlMob").val("");
+	}
+
+	
+	function SaveTopBanner()
+	{
+		let countryEnum = $("#CountryEnum").val();
+		if (!countryEnum || countryEnum === "0") 
+		{
+			alert("countryEnum ID missing");
+			return;
+		}
+
+		let mediaType = $("#MediaType").val();
+
+		let formData = new FormData();
+
+		let dtoList = [];
+
+		// ---------------------------- IMAGE MODE ----------------------------
+		if (mediaType === "1") {
+
+			for (let i = 1; i <= 3; i++) {
+
+				let dto = {
+					Id: $("#WebImage" + i + "Id").val() || 0,
+					CountryEnum: countryEnum,
+					MediaType: 1,
+					WebImageUrl: $("#HiddenWebImage" + i + "Url").val() || "",
+					WebAltTag: $("#WebImage" + i + "Alt").val() || "",
+					MobileImageUrl: $("#HiddenMobileImage" + i + "Url").val() || "",
+					MobileAltTag: $("#MobileImage" + i + "Alt").val() || "",
+					VideoIframe: ""
+				};
+
+				dtoList.push(dto);
+
+				// WEB FILE
+				formData.append("WebImageFile_" + i, $("#WebImage" + i + "File")[0].files[0] || null);
+
+				// MOBILE FILE (✔ FIXED: Correct ID for image 3)
+				formData.append("MobileImageFile_" + i, $("#MobileImage" + i + "File")[0].files[0] || null);
+
+
+			}
+		}
+
+		// ---------------------------- VIDEO MODE ----------------------------
+		if (mediaType === "2") {
+			let dtoVideo = {
+				Id: $("#VideoId").val() || 0,
+				CountryEnum: countryEnum,
+				MediaType: 2,
+				WebImageUrl: "",
+				WebAltTag: "",
+				MobileImageUrl: "",
+				MobileAltTag: "",
+				VideoIframe: $("#VideoIframeUrl").val() || "",
+				MobileVideoIframe: $("#VideoIframeUrlMob").val() || ""
+			};
+
+			dtoList.push(dtoVideo);
+		}
+
+		// Append DTO list as JSON
+		formData.append("dtoList", JSON.stringify(dtoList));
+
+		// console.log("====== TOP BANNER PAYLOAD ======");
+		// console.log(dtoList);
+		// console.log("================================");
+
+
+		// ---------------------------- API CALL ----------------------------
+		
+		$("#SaveTopBannerBtn").text("Saving...").prop("disabled", true);
+		$.ajax({
+			url: "/Home/SaveTopBannerList",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (res) {
+				if (res.status === "success") {
+					alert(res.message);
+					$("#TopBannerModal").modal("hide");
+				} else {
+					alert(res.message);
+				}
+			},
+			error: function (xhr, status, error) {
+				console.error("SaveTopBanner error:", error);
+				alert("Something went wrong. Please try again.");
+			},
+			complete: function () 
+			{
+				$("#SaveTopBannerBtn")
+					.text("Save Top Banner")
+					.prop("disabled", false);
+			}
+		});
+	}
+
+	function onMediaTypeChange()
+	{
+		let type = $("#MediaType").val(); // 1 = Image, 2 = Video
+
+		if (type == "1")
+		{
+			$("#imageMediaSection").show();
+			$("#videoMediaSection").hide();
+		}
+		else
+		{
+			$("#imageMediaSection").hide();
+			$("#videoMediaSection").show();
+		}
+	}
+
+
+
+	var selectedpackage = "";
+	var selectedactivity = "";
+	var selectedvisa = "";
+	var selectedcitybreaks = "";
+	var selecteddestinations = "";
+	var SelectedCountryDataId = "";
+
+
+	  angular.module('myApp', [])
+	.controller('HomeController', function($scope, $http) 
+	{	
+		$scope.moduleSearch = '';
+		 $http.get('/Home/GetSelectedModulesForPackage')  // Replace with your real API URL
+		.then(function(response) 
+		{
+			// debugger
+			// $scope.modules = response.data;
+			  if (response.data.status === "success" && response.data.data) {
+							$scope.modules = response.data.data;
+						}
+		}, function(error) {
+			console.error('Error loading modules:', error);
+		});
+		$scope.filteredModules = [];
+		$scope.selectedModules = [];
+
+		$scope.filterModules = function () {
+			const search = ($scope.moduleSearch || '').toLowerCase();
+			$scope.filteredModules = $scope.modules.filter(module =>
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedModules.find(m => m.id === module.id) // avoid duplicates
+			);
+		};
+
+		$scope.selectModule = function (module) {
+			if (!$scope.selectedModules.find(m => m.id === module.id)) {
+				$scope.selectedModules.push(module);
+				// selectedpackage+=module.id+",";
+				let idWithComma = module.id + ",";
+				// if (!selectedpackage.includes(idWithComma)) {
+				// 	selectedpackage += idWithComma;
+				// }
+				let regex = new RegExp(`(^|,)${module.id},`);
+				if (!regex.test(selectedpackage)) {
+					selectedpackage += module.id + ",";
+				}
+			}
+			$scope.moduleSearch = '';
+			$scope.filteredModules = [];
+		};
+
+		$scope.removeModule = function (id) {
+			$scope.selectedModules = $scope.selectedModules.filter(m => m.id !== id);
+				 selectedpackage = selectedpackage.replace(id + ",", "");
+		};
+
+		$scope.getModuleName = function (module) {
+			return module.name;
+		};
+	})
+	.controller('HomeActivityController', function($scope, $http) {
+	  $scope.moduleSearchActivity = '';
+		 $http.get('/Home/GetSelectedModulesForActivity')  // Replace with your real API URL
+		.then(function(response) {
+
+			// $scope.modules = response.data;
+			  if (response.data.status === "success" && response.data.data) {
+							$scope.modules = response.data.data;
+						}
+		}, function(error) {
+			console.error('Error loading modules:', error);
+		});
+		$scope.filteredActivityModules = [];
+		$scope.selectedActivityModules = [];
+
+		$scope.filterActivityModules = function () {
+			const search = ($scope.moduleSearchActivity || '').toLowerCase();
+			$scope.filteredActivityModules = $scope.modules.filter(module =>
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedActivityModules.find(m => m.id === module.id) // avoid duplicates
+			);
+		};
+
+		$scope.selectActivityModule = function (module) {
+			if (!$scope.selectedActivityModules.find(m => m.id === module.id)) {
+				$scope.selectedActivityModules.push(module);
+				let idWithComma = module.id + ",";
+				// if (!selectedactivity.includes(idWithComma)) {
+				// 	selectedactivity += idWithComma;
+				// }
+				let regex = new RegExp(`(^|,)${module.id},`);
+				if (!regex.test(selectedactivity)) {
+					selectedactivity += module.id + ",";
+				}
+			}
+			$scope.moduleSearchActivity = '';
+			$scope.filteredActivityModules = [];
+		};
+
+		$scope.removeActivityModule = function (id) {
+			$scope.selectedActivityModules = $scope.selectedActivityModules.filter(m => m.id !== id);
+				 selectedactivity = selectedactivity.replace(id + ",", "");
+		};
+
+		$scope.getActivityModuleName = function (module) {
+			return module.name;
+		};
+	})
+	.controller('HomeVisaController', function($scope, $http) {
+		// debugger;
+	  $scope.moduleSearchVisa = '';
+		 $http.get('/Home/GetSelectedModulesForVisa')  // Replace with your real API URL
+		.then(function(response) {
+			// debugger
+			// $scope.modules = response.data;
+			  if (response.data.status === "success" && response.data.data) {
+							$scope.modules = response.data.data;
+						}
+		}, function(error) {
+			console.error('Error loading modules:', error);
+		});
+		$scope.filteredVisaModules = [];
+		$scope.selectedVisaModules = [];
+
+		$scope.filterVisaModules = function () {
+			const search = ($scope.moduleSearchVisa || '').toLowerCase();
+			$scope.filteredVisaModules = $scope.modules.filter(module =>
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedVisaModules.find(m => m.id === module.id) // avoid duplicates
+			);
+		};
+
+		$scope.selectVisaModule = function (module) {
+			if (!$scope.selectedVisaModules.find(m => m.id === module.id)) {
+				$scope.selectedVisaModules.push(module);
+				let idWithComma = module.id + ",";
+				// if (!selectedvisa.includes(idWithComma)) {
+				// 	selectedvisa += idWithComma;
+				// }
+					let regex = new RegExp(`(^|,)${module.id},`);
+					if (!regex.test(selectedvisa)) {
+						selectedvisa += module.id + ",";
+					}
+			}
+			$scope.moduleSearchVisa = '';
+			$scope.filteredVisaModules = [];
+		};
+
+		$scope.removeVisaModule = function (id) {
+			$scope.selectedVisaModules = $scope.selectedVisaModules.filter(m => m.id !== id);
+				 selectedvisa = selectedvisa.replace(id + ",", "");
+		};
+
+		$scope.getVisaModuleName = function (module) {
+			return module.name;
+		};
+	})
+	.controller('HomeCityBreaksController', function($scope, $http) {
+	  $scope.moduleSearchCityBreaks = '';
+		 $http.get('/Home/GetSelectedModulesForStaycationsCityBreaks')  // Replace with your real API URL
+		.then(function(response) {
+			// debugger
+			// $scope.modules = response.data;
+			  if (response.data.status === "success" && response.data.data) {
+							$scope.modules = response.data.data;
+						}
+		}, function(error) {
+			console.error('Error loading modules:', error);
+		});
+		$scope.filteredCityBreaksModules = [];
+		$scope.selectedCityBreaksModules = [];
+
+		$scope.filterCityBreaksModules = function () {
+			const search = ($scope.moduleSearchCityBreaks || '').toLowerCase();
+			$scope.filteredCityBreaksModules = $scope.modules.filter(module =>
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedCityBreaksModules.find(m => m.id === module.id) // avoid duplicates
+			);
+		};
+
+		$scope.selectCityBreaksModule = function (module) {
+			if (!$scope.selectedCityBreaksModules.find(m => m.id === module.id)) {
+				$scope.selectedCityBreaksModules.push(module);
+				let idWithComma = module.id + ",";
+				// if (!selectedcitybreaks.includes(idWithComma)) {
+				// 	selectedcitybreaks += idWithComma;
+				// }
+				let regex = new RegExp(`(^|,)${module.id},`);
+				if (!regex.test(selectedcitybreaks)) {
+					selectedcitybreaks += module.id + ",";
+				}
+			}
+			$scope.moduleSearchCityBreaks = '';
+			$scope.filteredCityBreaksModules = [];
+		};
+
+		$scope.removeCityBreaksModule = function (id) {
+			$scope.selectedCityBreaksModules = $scope.selectedCityBreaksModules.filter(m => m.id !== id);
+				 selectedcitybreaks = selectedcitybreaks.replace(id + ",", "");
+		};
+
+		$scope.getCityBreaksModuleName = function (module) {
+			return module.name;
+		};
+	})
+		// ------------------- DESTINATIONS CONTROLLER -------------------
+	.controller('HomeDestinationsController', function($scope, $http) {
+		$scope.moduleSearchDestinations = '';
+		$scope.filteredDestinationsModules = [];
+		$scope.selectedDestinationsModules = [];
+		$scope.selectedDestinationType = 0; // Default to Domestic
+		$scope.modules = [];
+
+		//country
+		$scope.DataArray = [];
+
+		// Utility function to sync the SelectedCountryDataId string from DataArray
+		function UpdateSelectedCountryDataIdFromScope(scope) {
+			SelectedCountryDataId = scope.DataArray.map(function (item) {
+				return item.Id;
+			}).join(",");
+		}
+
+		$scope.GetCountryDataList = function ()
+		{
+			var CountryEnum = document.getElementById("CountryEnum").value;
+			if (CountryEnum == "0") {
+				alert('Select Origin');
+				return;
+			}
+			var destinationtype = document.getElementById("DestinationType").value;
+			if (destinationtype == "0") {
+				alert('Select Destination Type');
+				return;
+			}
+
+			if ((CountryEnum == "1" && destinationtype == "2") || CountryEnum == "2")
+			{
+				$("#countrySection").show();
+				$("#countryInput").val('');
+			}
+			else
+			{
+				$("#countrySection").hide();
+				$("#countryInput").val('');
+			}
+
+			$scope.DataArray = [];
+			SelectedCountryDataId = "";
+			var result = AjaxCallGet('/Home/GetHomePageTopFeaturedDestinationsCountry?Destinationtype=' + destinationtype + '&CountryEnum=' + CountryEnum);
+
+			$.each(result, function (u, v) {
+				// Check for duplicates before adding
+				if (!$scope.DataArray.some(item => item.Id === v.id)) {
+					$scope.DataArray.push({ Name: v.name, Id: v.id });
+				}
+			});
+
+			// Update the global string from the DataArray
+			UpdateSelectedCountryDataIdFromScope($scope);
+
+			$scope.CreateAutoComplete();
+			$scope.$apply();
+		};
+
+		$scope.CreateAutoComplete = function () {
+			setTimeout(function () {
+				if ($("#countryInput").data("ui-autocomplete"))
+				{
+					$("#countryInput").autocomplete("destroy");
+				}
+				$("#countryInput").autocomplete({
+					delay: 1000,
+					appendTo: "body", // Important for visibility
+					source: function (request, response) {
+						var CountryEnum = document.getElementById("CountryEnum").value;
+						if (CountryEnum == "0") {
+							alert('Select Origin');
+							return;
+						}
+						$.ajax({
+							url: '/Home/GetHolidaysCountryData?Prefix=' + request.term + '&CountryEnum=' + CountryEnum,
+							contentType: "application/json; charset=utf-8",
+							type: "GET",
+							async: true,
+							success: function (data) {
+								response($.map(data, function (item) {
+									return {
+										label: item.name,
+										Id: item.id
+									};
+								}));
+							}
+						});
+					},
+					select: function (event, ui)
+					{
+						// Avoid duplicates
+						if (!$scope.DataArray.some(item => item.Id === ui.item.Id)) {
+							$scope.DataArray.push({ Name: ui.item.label, Id: ui.item.Id });
+							UpdateSelectedCountryDataIdFromScope($scope); // Sync IDs
+						}
+						$(event.target).val('');
+						$scope.$apply();
+					}
+				});
+			}, 300);
+		};
+
+
+		$scope.RemoveFromDataArray = function (sn, index) {
+			sn.splice(index, 1);
+			UpdateSelectedCountryDataIdFromScope($scope); // Sync after remove
+		};
+
+
+
+		// Load destination modules based on selected destination type
+		$scope.loadDestinationsModules = function(destinationType)
+		{
+			const selectedCountry = $('#CountryEnum').val();
+
+			if (!selectedCountry) {
+				console.warn('CountryEnum not selected');
+				$scope.modules = [];
+				return;
+			}
+
+			$http.get('/Home/GetSelectedModulesForTopFeaturedDestinations', {
+				params: {
+					countryEnum: selectedCountry,
+					destinationType: destinationType
+				}
+			}).then(function(response) {
+				if (response.data.status === "success" && response.data.data) {
+					$scope.modules = response.data.data;
+
+					// If editing, try to re-select previously selected modules
+					if (selecteddestinations) {
+						const selectedModuleIds = selecteddestinations.split(',').filter(x => x);
+						$scope.selectedDestinationsModules = [];
+
+						selectedModuleIds.forEach(function(id) {
+							const matched = $scope.modules.find(m => m.id == id);
+							if (matched) {
+								$scope.selectedDestinationsModules.push(matched);
+							}
+						});
+					}
+				} else {
+					$scope.modules = [];
+				}
+			}, function(error) {
+				console.error('Error loading destination modules:', error);
+			});
+		};
+
+		// Filter cities as user types
+		$scope.filterDestinationsModules = function() {
+			const search = ($scope.moduleSearchDestinations || '').toLowerCase();
+			$scope.filteredDestinationsModules = $scope.modules.filter(module =>
+				module.name.toLowerCase().includes(search) &&
+				!$scope.selectedDestinationsModules.find(m => m.id === module.id)
+			);
+		};
+
+		// Add module to selected list
+		$scope.selectDestinationsModule = function(module) {
+			if (!$scope.selectedDestinationsModules.find(m => m.id === module.id)) {
+				$scope.selectedDestinationsModules.push(module);
+				const idWithComma = module.id + ",";
+				// if (!selecteddestinations.includes(idWithComma)) {
+				// 	selecteddestinations += idWithComma;
+				// }
+				let regex = new RegExp(`(^|,)${module.id},`);
+				if (!regex.test(selecteddestinations)) {
+					selecteddestinations += module.id + ",";
+				}
+			}
+			$scope.moduleSearchDestinations = '';
+			$scope.filteredDestinationsModules = [];
+		};
+
+		// Remove module from selected list
+		$scope.removeDestinationsModule = function(id) {
+			$scope.selectedDestinationsModules = $scope.selectedDestinationsModules.filter(m => m.id !== id);
+			selecteddestinations = selecteddestinations.replace(id + ",", "");
+		};
+
+		// Display name
+		$scope.getDestinationsModuleName = function(module) {
+			return module.name;
+		};
+
+		// Watch destination type change to reload modules and reset search
+		$scope.$watch('selectedDestinationType', function(newValue, oldValue) {
+			if (newValue !== oldValue) {
+				$scope.moduleSearchDestinations = '';
+				$scope.filteredDestinationsModules = [];
+				$scope.loadDestinationsModules(newValue);
+
+				// Optionally focus input after short delay
+				setTimeout(() => {
+					document.querySelector('[ng-model="moduleSearchDestinations"]')?.focus();
+				}, 100);
+			}
+		});
+
+		// Initial load
+		$scope.loadDestinationsModules($scope.selectedDestinationType);
+	});
+
+
+
+
+
+	 $(document).ready(function () 
+	 {
+		$("#CountryEnum").change(function () {
+			// debugger
+			var selectedValue = $(this).val();
+
+			// Hide all tbody sections initially
+			$("#india, #uae").hide();
+
+			// Show the relevant section based on the selected value
+			if (selectedValue === "1")
+			{
+				$("#india").show();
+			} else if (selectedValue === "2")
+			{
+				$("#uae").show();
+			}
+		});
+
+		$('#Description').summernote({
+			placeholder: 'Add Description here...',
+			tabsize: 2,
+			height: 200
+		});
+
+	 });
+
+	function openBannerModal() {
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		$.ajax({
+			url: "/Home/GetHomePageBannerImage",
+			type: "GET",
+			data: { CountryEnum: CountryEnum},
+			dataType: "json",
+			success: function (data) {
+				// debugger;
+				if(data!=null)
+				{
+					
+					document.getElementById("BannerId").value = data.id;
+					document.getElementById("Title").value = data.title;
+					document.getElementById("RedirectUrl").value = data.redirectUrl;
+
+						if (data.imagePath && data.imagePath.trim() !== "") 
+						{
+							document.getElementById("oldimgurl").href = data.imagePath;
+							document.getElementById("oldimgurl").style.display = "block";
+						} 
+						else
+						{
+							document.getElementById("oldimgurl").style.display = "none";
+						}
+
+						if (data.mobileImagePath && data.mobileImagePath.trim() !== "") 
+						{
+							document.getElementById("oldimgurlMobile").href = data.mobileImagePath;
+							document.getElementById("oldimgurlMobile").style.display = "block";
+						} 
+						else 
+						{
+							document.getElementById("oldimgurlMobile").style.display = "none";
+						}
+				}
+				else
+				{
+					$('#BannerId').val('');
+					$("#BannerForm")[0].reset();
+					document.getElementById("oldimgurl").style.display = "none";
+					document.getElementById("oldimgurlMobile").style.display = "none";
+				}
+			},
+			error: function (error) {
+				console.log("Error fetching Banner data:", error);
+			}
+		});
+		$('#BannerModal').modal('show');
+	}
+
+	function openActivityModal() {
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		$.ajax({
+			url: "/Home/GetHomePageActivities",
+			type: "GET",
+			data: { CountryEnum: CountryEnum},
+			dataType: "json",
+			success: function (data) {
+				// ✅ Get AngularJS scope from the controller element
+				var scope = angular.element(document.querySelector('[ng-controller="HomeActivityController"]')).scope();
+				if(data!=null && data!==undefined){
+					document.getElementById("ActivityId").value = data.id;
+					selectedactivity = (data.data || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedactivity.split(',');
+						scope.selectedActivityModules = []; // Clear previous selection
+
+						selectedModuleIds.forEach(function (moduleId) {
+							const module = scope.modules.find(m => m.id == moduleId);
+							if (module) {
+								scope.selectActivityModule(module);
+							}
+						});
+
+						document.getElementById("ActivityTitle").value = data.title;
+						document.getElementById("ActivitySubTitle").value = data.subTitle;
+					});
+				}
+				else
+				{
+					selectedactivity = "";
+					$('#ActivityId').val('');
+					$("#ActivityForm")[0].reset();
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedactivity.split(',');
+						scope.selectedActivityModules = []; // Clear previous selection
+					});
+				}
+				$('#ActivityModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Activity data:", error);
+			}
+		});
+	}
+	function openHeadingModal() {
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		$.ajax({
+			url: "/Home/GetHomePageHeading",
+			type: "GET",
+			data: { CountryEnum: CountryEnum},
+			dataType: "json",
+			success: function (data) {
+				if(data!=null){
+				document.getElementById("HeadingId").value = data.id;
+				$('#Description').summernote('code', data.description);
+				document.getElementById("HeadingTitle").value = data.title;
+				}
+				else
+				{
+					$('#Description').summernote('code', '');
+					$('#HeadingId').val('');
+					$("#HeadingForm")[0].reset();
+				}
+				$('#HeadingModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Heading data:", error);
+			}
+		});
+	}
+	function openPackageModal() {
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		$.ajax({
+			url: "/Home/GetHomePageDiscoverPackages",
+			type: "GET",
+			data: { CountryEnum: CountryEnum},
+			dataType: "json",
+			success: function (data) {
+				// ✅ Get AngularJS scope from the controller element
+				var scope = angular.element(document.querySelector('[ng-controller="HomeController"]')).scope();
+				if(data!=null && data!==undefined){
+					document.getElementById("PackageId").value = data.id;
+					selectedpackage = (data.data || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedpackage.split(',');
+						scope.selectedModules = []; // Clear previous selection
+
+						selectedModuleIds.forEach(function (moduleId) {
+							const module = scope.modules.find(m => m.id == moduleId);
+							if (module) {
+								scope.selectModule(module);
+							}
+						});
+
+						document.getElementById("PackageTitle").value = data.title;
+						document.getElementById("PackageSubTitle").value = data.subTitle;
+						document.getElementById("PackageViewAllLink").value = data.viewAllLink;
+						document.getElementById("ExpiryDate").value = data.expiryDate!=null?data.expiryDate.toString().slice(0, 10):"";
+					});
+				}
+				else
+				{
+					selectedpackage = "";
+					$('#PackageId').val('');
+					$("#PackageForm")[0].reset();
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedpackage.split(',');
+						scope.selectedModules = []; // Clear previous selection
+					});
+				}
+				$('#PackageModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Package data:", error);
+			}
+		});
+	}
+	function openVisaModal() {
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		$.ajax({
+			url: "/Home/GetHomePageVisaAssistance",
+			type: "GET",
+			data: { CountryEnum: CountryEnum},
+			dataType: "json",
+			success: function (data) {
+				// ✅ Get AngularJS scope from the controller element
+				var scope = angular.element(document.querySelector('[ng-controller="HomeVisaController"]')).scope();
+				if(data!=null && data!==undefined){
+					document.getElementById("VisaId").value = data.id;
+					selectedvisa = (data.data || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedvisa.split(',');
+						scope.selectedVisaModules = []; // Clear previous selection
+
+						selectedModuleIds.forEach(function (moduleId) {
+							const module = scope.modules.find(m => m.id == moduleId);
+							if (module) {
+								scope.selectVisaModule(module);
+							}
+						});
+
+						document.getElementById("VisaTitle").value = data.title;
+						document.getElementById("VisaSubTitle").value = data.subTitle;
+						document.getElementById("VisaViewAllLink").value = data.viewAllLink;
+					});
+				}
+				else
+				{
+					selectedvisa = "";
+					$('#VisaId').val('');
+					$("#VisaForm")[0].reset();
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedvisa.split(',');
+						scope.selectedVisaModules = []; // Clear previous selection
+					});
+				}
+				$('#VisaModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching Visa data:", error);
+			}
+		});
+	}
+	function openCityBreaksModal() {
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		$.ajax({
+			url: "/Home/GetHomePageStaycationsCityBreaks",
+			type: "GET",
+			data: { CountryEnum: CountryEnum},
+			dataType: "json",
+			success: function (data) {
+				// ✅ Get AngularJS scope from the controller element
+				var scope = angular.element(document.querySelector('[ng-controller="HomeCityBreaksController"]')).scope();
+				if(data!=null && data!==undefined){
+					document.getElementById("CityBreaksId").value = data.id;
+					selectedcitybreaks = (data.data || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedcitybreaks.split(',');
+						scope.selectedCityBreaksModules = []; // Clear previous selection
+
+						selectedModuleIds.forEach(function (moduleId) {
+							const module = scope.modules.find(m => m.id == moduleId);
+							if (module) {
+								scope.selectCityBreaksModule(module);
+							}
+						});
+
+						document.getElementById("CityBreaksTitle").value = data.title;
+						document.getElementById("CityBreaksSubTitle").value = data.subTitle;
+						document.getElementById("CityBreaksViewAllLink").value = data.viewAllLink;
+					});
+				}
+				else
+				{
+					selectedcitybreaks = "";
+					$('#CityBreaksId').val('');
+					$("#CityBreaksForm")[0].reset();
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						var selectedModuleIds = selectedcitybreaks.split(',');
+						scope.selectedCityBreaksModules = []; // Clear previous selection
+					});
+				}
+				$('#CityBreaksModal').modal('show');
+			},
+			error: function (error) {
+				console.log("Error fetching City Breaks data:", error);
+			}
+		});
+	}
+	function openDestinationsModal()
+	{
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		$.ajax({
+			url: "/Home/GetHomePageTopFeaturedDestinations",
+			type: "GET",
+			data: { destinationtype: 0, CountryEnum: CountryEnum },
+			dataType: "json",
+			success: function (data)
+			{
+
+				if (data != null && data !== undefined) {
+					// Update form fields
+					// document.getElementById("DestinationsId").value = data.id;
+					document.getElementById("DestinationsTitle").value = data.title;
+					document.getElementById("DestinationsSubTitle").value = data.subTitle;
+
+				} else {
+					$('#DestinationsTitle').val('');
+					$('#DestinationsSubTitle').val('');
+				}
+				// Get the Angular scope and call the function
+				var scope = angular.element(document.querySelector('[ng-controller="HomeDestinationsController"]')).scope();
+				scope.GetCountryDataList();
+
+
+			},
+			error: function (error) {
+				console.log("Error fetching Destinations data:", error);
+			}
+		});
+		$('#DestinationsModal').modal('show');
+
+	}
+	function getDestinationsModaldata() {
+
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		var destinationtype = document.getElementById("DestinationType").value;
+		if (destinationtype == "0") {
+			alert('Select Destination Type');
+			return;
+		}
+		var scope = angular.element(document.querySelector('[ng-controller="HomeDestinationsController"]')).scope();
+		$.ajax({
+			url: "/Home/GetHomePageTopFeaturedDestinations",
+			type: "GET",
+			data: { destinationtype: destinationtype, CountryEnum: CountryEnum },
+			dataType: "json",
+			success: function (data) {
+				// ✅ Get AngularJS scope from the controller element
+
+				if (data != null && data !== undefined) {
+					// Update form fields
+					document.getElementById("DestinationsId").value = data.id;
+					selecteddestinations = (data.data || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+
+
+					scope.GetCountryDataList();
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function ()
+					{
+						var selectedModuleIds = selecteddestinations.split(',');
+						scope.selectedDestinationsModules = [];
+
+						// Add modules to selectedDestinationsModules based on the selected IDs
+						selectedModuleIds.forEach(function (moduleId) {
+							const module = scope.modules.find(m => m.id == moduleId);
+							if (module) {
+								scope.selectedDestinationsModules.push(module);
+							}
+						});
+						// // Update the form fields
+						// document.getElementById("DestinationsTitle").value = data.title;
+						// document.getElementById("DestinationsSubTitle").value = data.subTitle;
+					});
+				}
+				else
+				{
+					selecteddestinations = "";
+					$('#DestinationsId').val('');
+					// $('#DestinationsTitle').val('');
+					// $('#DestinationsSubTitle').val('');
+					scope.GetCountryDataList();
+
+					// ✅ Wrap updates in $apply to notify Angular
+					scope.$apply(function () {
+						scope.selectedDestinationsModules = []; // Clear previous selection
+					});
+				}
+			},
+			error: function (error)
+			{
+				scope.GetCountryDataList();
+				console.log("Error fetching Destinations data:", error);
+			}
+		});
+
+	}
+
+
+	// function getDestinationsModaldata() {
+	// 	debugger
+	// 	var CountryEnum = document.getElementById("CountryEnum").value;
+	// 	if (CountryEnum == "0") {
+	// 		alert('Select Origin');
+	// 		return;
+	// 	}
+	// 	var destinationtype = document.getElementById("DestinationType").value;
+	// 	if (destinationtype == "0") {
+	// 		alert('Select Destination Type');
+	// 		return;
+	// 	}
+	// 	$.ajax({
+	// 		url: "/Home/GetHomePageTopFeaturedDestinations",
+	// 		type: "GET",
+	// 		data: { destinationtype: destinationtype, CountryEnum: CountryEnum},
+	// 		dataType: "json",
+	// 		success: function (data) {
+	// 			// ✅ Get AngularJS scope from the controller element
+	// 			var scope = angular.element(document.querySelector('[ng-controller="HomeDestinationsController"]')).scope();
+	// 			if(data!=null && data!==undefined){
+	// 				document.getElementById("DestinationsId").value = data.id;
+	// 				selecteddestinations = (data.data || "").split(',').filter(x => x.trim() !== '').join(',') + ',';
+	// 				// ✅ Wrap updates in $apply to notify Angular
+	// 				scope.$apply(function () {
+	// 					var selectedModuleIds = selecteddestinations.split(',');
+	// 					scope.selectedDestinationsModules = []; // Clear previous selection
+
+	// 					selectedModuleIds.forEach(function (moduleId) {
+	// 						const module = scope.modules.find(m => m.id == moduleId);
+	// 						if (module) {
+	// 							scope.selectDestinationsModule(module);
+	// 						}
+	// 					});
+
+	// 					document.getElementById("DestinationsTitle").value = data.title;
+	// 					document.getElementById("DestinationsSubTitle").value = data.subTitle;
+	// 					// document.getElementById("DestinationType").value = data.destinationType;
+	// 				});
+	// 			}
+	// 			else
+	// 			{
+	// 				selectedcitybreaks = "";
+	// 				$('#DestinationsId').val('');
+	// 				$('#DestinationsTitle').val('');
+	// 				$('#DestinationsSubTitle').val('');
+	// 				// $("#DestinationsForm")[0].reset();
+	// 				// ✅ Wrap updates in $apply to notify Angular
+	// 				scope.$apply(function () {
+	// 					var selectedModuleIds = selecteddestinations.split(',');
+	// 					scope.selectedDestinationsModules = []; // Clear previous selection
+	// 				});
+	// 			}
+	// 			// document.getElementById("DestinationType").value = destinationtype;
+	// 			// document.getElementById("DestinationType").disabled = true;
+	// 			// $('#DestinationsModal').modal('show');
+	// 		},
+	// 		error: function (error) {
+	// 			console.log("Error fetching Destinations data:", error);
+	// 		}
+	// 	});
+	// }
+
+	function SaveBanner() {
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		var BannerId = ($("#BannerId").val() || "").trim();
+		var Title = ($("#Title").val() || "").trim();
+		var RedirectUrl = ($("#RedirectUrl").val() || "").trim();
+		var imageFile = $("#ImagePath")[0].files[0];
+		var mobileImageFile = $("#ImagePathMobile")[0].files[0];
+		var oldimgurl = $("#oldimgurl").attr("href");
+		var mobileOldimgurl = $("#oldimgurlMobile").attr("href");
+		if (Title == '') {
+			alert('Title is required.');
+			return;
+		}
+		if (RedirectUrl == '') {
+			alert('Redirect Url is required.');
+			return;
+		}
+		if(oldimgurl == undefined || oldimgurl == '')
+		{
+			if (imageFile == undefined) {
+				alert('Choose Image file.');
+				return;
+			}
+		}
+
+		if(mobileOldimgurl == undefined || mobileOldimgurl == '')
+		{
+			if (mobileImageFile == undefined) 
+			{
+				alert('Choose Image file.');
+				return;
+			}
+		}
+		var formData = new FormData();
+		formData.append("Id", BannerId);
+		formData.append("Title", Title);
+		formData.append("RedirectUrl", RedirectUrl);
+		formData.append("Image", imageFile);
+		formData.append("MobileImagePath", mobileImageFile);
+		formData.append("CountryEnum", CountryEnum);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/Home/HomePageBannerImage",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#BannerForm")[0].reset();
+					$("#BannerModal").modal("hide");
+					//window.location.reload();
+				} 
+				else
+				{
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveActivity() {
+		// debugger
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		var PackageTitle = ($("#ActivityTitle").val() || "").trim();
+		var PackageSubTitle = ($("#ActivitySubTitle").val() || "").trim();
+		var Data = selectedactivity;
+		var PackageId =document.getElementById("ActivityId").value;
+
+		if (PackageTitle == '' || PackageSubTitle == '' || Data == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", PackageId);
+		formData.append("Title", PackageTitle);
+		formData.append("SubTitle", PackageSubTitle);
+		formData.append("Data", Data);
+		formData.append("CountryEnum", CountryEnum);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/Home/HomePageActivities",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#ActivityForm")[0].reset();
+					$("#ActivityModal").modal("hide");
+					//window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveHeading() {
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		var HeadingTitle = ($("#HeadingTitle").val() || "").trim();
+		var Description = ($("#Description").val() ||"");
+		var headingId =document.getElementById("HeadingId").value;
+		if (HeadingTitle == '' || Description == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", headingId);
+		formData.append("Title", HeadingTitle);
+		formData.append("Description", Description);
+		formData.append("CountryEnum", CountryEnum);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/Home/HomePageHeading",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#HeadingForm")[0].reset();
+					$("#HeadingModal").modal("hide");
+					//window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SavePackage() {
+		// debugger
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		var PackageTitle = ($("#PackageTitle").val() || "").trim();
+		var PackageSubTitle = ($("#PackageSubTitle").val() || "").trim();
+		var PackageViewAllLink = ($("#PackageViewAllLink").val() || "").trim();
+		var Data = selectedpackage;
+		var PackageId =document.getElementById("PackageId").value;
+		var ExpDate =document.getElementById("ExpiryDate").value;
+
+		if (PackageTitle == '' || PackageSubTitle == '' || PackageViewAllLink == '' || Data == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", PackageId);
+		formData.append("Title", PackageTitle);
+		formData.append("SubTitle", PackageSubTitle);
+		formData.append("ViewAllLink", PackageViewAllLink);
+		formData.append("Data", Data);
+		formData.append("CountryEnum", CountryEnum);
+		formData.append("statusflag", true);
+		formData.append("expiryDate", ExpDate);
+			$.ajax({
+			url: "/Home/HomePageDiscoverPackages",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#PackageForm")[0].reset();
+					$("#PackageModal").modal("hide");
+					//window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveVisa() {
+		debugger;
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		var VisaTitle = ($("#VisaTitle").val() || "").trim();
+		var VisaSubTitle = ($("#VisaSubTitle").val() || "").trim();
+		var VisaViewAllLink = ($("#VisaViewAllLink").val() || "").trim();
+		var Data = selectedvisa;
+		var VisaId =document.getElementById("VisaId").value;
+
+		if (VisaTitle == '' || VisaSubTitle == '' || VisaViewAllLink == '' || Data == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", VisaId);
+		formData.append("Title", VisaTitle);
+		formData.append("SubTitle", VisaSubTitle);
+		formData.append("ViewAllLink", VisaViewAllLink);
+		formData.append("Data", Data);
+		formData.append("CountryEnum", CountryEnum);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/Home/HomePageVisaAssistance",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#VisaForm")[0].reset();
+					$("#VisaModal").modal("hide");
+					//window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveCityBreaks() {
+		// debugger
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+		var CityBreaksTitle = ($("#CityBreaksTitle").val() || "").trim();
+		var CityBreaksSubTitle = ($("#CityBreaksSubTitle").val() || "").trim();
+		var CityBreaksViewAllLink = ($("#CityBreaksViewAllLink").val() || "").trim();
+		var Data = selectedcitybreaks;
+		var CityBreaksId =document.getElementById("CityBreaksId").value;
+
+		if (CityBreaksTitle == '' || CityBreaksSubTitle == '' || CityBreaksViewAllLink == '' || Data == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", CityBreaksId);
+		formData.append("Title", CityBreaksTitle);
+		formData.append("SubTitle", CityBreaksSubTitle);
+		formData.append("ViewAllLink", CityBreaksViewAllLink);
+		formData.append("Data", Data);
+		formData.append("CountryEnum", CountryEnum);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/Home/HomePageStaycationsCityBreaks",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response) {
+				if (response.status === "success") {
+					alert(response.message);
+					$("#CityBreaksForm")[0].reset();
+					$("#CityBreaksModal").modal("hide");
+					//window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+	function SaveDestinations()
+	{
+		var CountryEnum = document.getElementById("CountryEnum").value;
+		if (CountryEnum == "0") {
+			alert('Select Origin');
+			return;
+		}
+
+
+		var DestinationsTitle = ($("#DestinationsTitle").val() || "").trim();
+		var DestinationsSubTitle = ($("#DestinationsSubTitle").val() || "").trim();
+		var DestinationType = document.getElementById("DestinationType").value;
+		var Data = selecteddestinations;
+		var DestinationsId =document.getElementById("DestinationsId").value;
+
+		if (DestinationsTitle == '' || DestinationsSubTitle == '' || DestinationType == '') {
+			alert('All fields are required.');
+			return;
+		}
+		var formData = new FormData();
+		formData.append("Id", DestinationsId);
+		formData.append("Title", DestinationsTitle);
+		formData.append("SubTitle", DestinationsSubTitle);
+		formData.append("DestinationType", DestinationType);
+		formData.append("Data", Data);
+		formData.append("CountryData", SelectedCountryDataId);
+		formData.append("CountryEnum", CountryEnum);
+		formData.append("statusflag", true);
+			$.ajax({
+			url: "/Home/HomePageTopFeaturedDestinations",
+			type: "POST",
+			data: formData,
+			processData: false,
+			contentType: false,
+			success: function (response)
+			{
+				if (response.status === "success") {
+					alert(response.message);
+					$("#DestinationsForm")[0].reset();
+					$("#DestinationsModal").modal("hide");
+					//window.location.reload();
+				} else {
+					alert(response.message);
+				}
+			}
+		});
+	}
+
+	function isValidRating(value) {
+		const num = parseFloat(value);
+		return !isNaN(num) && num >= 0.1 && num <= 5;
+	}
+	// Load all banners for selected country
+	function loadBanners() {
+		$.get("/Home/GetHomePageBannerImage", { CountryEnum: $("#CountryEnum").val() }, function (data) {
+
+			var tbody = $("#BannerTable tbody");
+			tbody.empty();
+
+			if (!data || data.length === 0) return;
+
+			data.forEach((b, index) => {
+				tbody.append(`
+					<tr>
+						<td>${index + 1}</td>
+						<td>${b.title}</td>
+						<td><img src="${b.imagePath}" width="80"></td>
+						<td><img src="${b.mobileImagePath}" width="80"></td>
+						<td>${b.redirectUrl}</td>
+						<td>
+							<button class="btn btn-sm btn-info" onclick="showBannerForm(${b.id})">Edit</button>
+							<button class="btn btn-sm btn-danger" onclick="deleteBanner(${b.id})">Delete</button>
+						</td>
+					</tr>
+				`);
+			});
+		});
+	}
+
+
+	// Open modal for Add (id=0) or Edit (id>0)
+	function openBannerModal(id) 
+	{
+		$("#BannerForm")[0].reset();
+		$("#BannerId").val(id);
+		$("#oldimgurl, #oldimgurlMobile").hide();
+
+		// Add mode
+		if (id === 0) {
+			$("#BannerModalLabel").text("Add Mid New Banner");
+			$("#BannerModal").modal("show");
+			return;
+		}
+
+		// Edit mode - load existing banner
+		$.ajax({
+			url: "/Home/GetHomePageBannerImage",
+			type: "GET",
+			data: { CountryEnum: $("#CountryEnum").val() },
+			success: function (list) {
+				const data = list.find(x => x.id == id);
+
+				$("#Title").val(data.title);
+				$("#RedirectUrl").val(data.redirectUrl);
+
+				if (data.imagePath) $("#oldimgurl").attr("href", data.imagePath).show();
+				if (data.mobileImagePath) $("#oldimgurlMobile").attr("href", data.mobileImagePath).show();
+
+				$("#BannerModalLabel").text("Edit Banner");
+				$("#BannerModal").modal("show");
+			}
+		});
+	}
+
+
+	function deleteBanner(id) {
+		if (!confirm("Are you sure?")) return;
+
+		$.post("/Home/DeleteBanner", { id: id }, function (res) {
+			if (res.status === "success") {
+				loadBanners();
+			} else {
+				alert(res.message);
+			}
+		});
+	}
+
+	function openBannerModal() {
+		var CountryEnum = $("#CountryEnum").val();
+		if (CountryEnum == "0" || CountryEnum == "") {
+			alert("Select Origin");
+			return;
+		}
+
+		// show list section
+		$("#bannerFormSection").hide();
+		$("#bannerListSection").show();
+
+		loadBanners();
+		$("#BannerModal").modal("show");
+	}
+	function showBannerForm(id) {
+		$("#bannerListSection").hide();
+		$("#bannerFormSection").show();
+
+		$("#BannerForm")[0].reset();
+		$("#oldimgurl, #oldimgurlMobile").hide();
+		$("#BannerId").val(id);
+
+		if (id === 0) {
+			$("#BannerFormHeading").text("Add Mid New Banner");
+			return;
+		}
+
+		// Load banner data for edit
+		$.get("/Home/GetHomePageBannerImage", { CountryEnum: $("#CountryEnum").val() }, function (list) {
+			const banner = list.find(b => b.id == id);
+
+			$("#Title").val(banner.title);
+			$("#RedirectUrl").val(banner.redirectUrl);
+
+			if (banner.imagePath) $("#oldimgurl").attr("href", banner.imagePath).show();
+			if (banner.mobileImagePath) $("#oldimgurlMobile").attr("href", banner.mobileImagePath).show();
+
+			$("#BannerFormHeading").text("Edit Banner");
+		});
+	}
+	function returnToBannerList() {
+		$("#bannerFormSection").hide();
+		$("#bannerListSection").show();
+	}
+
+
+
+		
+
+
+</script>

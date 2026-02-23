@@ -1,0 +1,112 @@
+﻿@model CityDataFromCountryAndType
+@{
+    ViewData["Title"] = "Create Hotel Info";
+}
+
+<h2>Create Hotel Info</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div class="col-md-3">
+        <label>Country</label>
+        <select asp-for="CountryCode" id="countrySelect" class="form-control" asp-items="ViewBag.Countries">
+            <option value="">--Select Country--</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label>Type</label>
+        <select asp-for="Kind" id="typeSelect" class="form-control">
+            <option value="">--Select Type--</option>
+            @if (ViewBag.Types != null)
+            {
+                foreach (var type in ViewBag.Types)
+                {
+                    <option value="@type" selected="@(Model?.Kind == type ? "selected" : null)">@type</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label>City</label>
+        <select asp-for="CityName" id="citySelect" class="form-control">
+            <option value="">--Select City--</option>
+            @if (ViewBag.Cities != null)
+            {
+                foreach (var city in ViewBag.Cities)
+                {
+                    <option value="@city" selected="@(Model?.CityName == city ? "selected" : null)">@city</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label>City Image</label>
+        @if (!string.IsNullOrEmpty(Model?.CityImage))
+        {
+            <img src="@Model.CityImage" alt="City" width="100" height="80" class="mb-2" />
+        }
+        <input type="file" name="cityImageFile" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label>Mobile Image</label>
+        @if (!string.IsNullOrEmpty(Model?.MobileImage))
+        {
+            <img src="@Model.MobileImage" alt="City" width="100" height="80" class="mb-2" />
+        }
+        <input type="file" name="cityMobileImageFile" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label>Average Price</label>
+        <input asp-for="AvgPrice" class="form-control" />
+    </div>
+
+    <div class="col-md-3 mt-3">
+        <button type="submit" class="btn btn-primary">Save</button>
+
+        <a asp-action="List" class="btn btn-secondary">Cancel</a>
+
+        <button type="button" id="clearForm" class="btn btn-warning">Clear</button>
+    </div>
+
+</form>
+
+@section Scripts {
+    <script>
+            $("#countrySelect").change(function () {
+            let countryCode = $(this).val();
+            if (countryCode) {
+                $.getJSON("/Hotel/GetTypes?countryCode=" + countryCode, function (data) {
+                    $("#typeSelect").empty().append('<option value="">--Select Type--</option>');
+                    $.each(data, function (i, val) {
+                        $("#typeSelect").append('<option value="' + val + '">' + val + '</option>');
+                    });
+                });
+
+                $("#citySelect").empty().append('<option value="">--Select City--</option>');
+            }
+        });
+
+        $("#typeSelect").change(function () {
+            let countryCode = $("#countrySelect").val();
+            let type = $(this).val();
+
+            if (countryCode && type) {
+                $.getJSON("/Hotel/GetCity?countryCode=" + countryCode + "&type=" + type, function (data) {
+                    $("#citySelect").empty().append('<option value="">--Select City--</option>');
+                    $.each(data, function (i, city) {
+                        $("#citySelect").append('<option value="' + city + '">' + city + '</option>');
+                    });
+                });
+            }
+        });
+
+             $("#clearForm").click(function () {
+            $("form")[0].reset();
+
+            $("#typeSelect").empty().append('<option value="">--Select Type--</option>');
+            $("#citySelect").empty().append('<option value="">--Select City--</option>');
+        });
+    </script>
+}

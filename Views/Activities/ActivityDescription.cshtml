@@ -1,0 +1,260 @@
+﻿@using NHBackendMigration.ViewModel
+@{
+    var activityId = ViewBag.activityId;
+    ViewBag.Title = "Activity Description";
+    var Description = ViewBag.ActivitiesDescription;
+}
+<style>
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 8px;
+    }
+
+    .table-responsive {
+        margin-top: 10px;
+    }
+</style>
+
+<div id="main-wrapper">
+    <div class="">
+        @if (activityId != null && activityId != 0)
+        {
+            <div class="row">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Activitytabl">
+                        <li role="presentation" class=""><a href="/Activities/ActivityCreate?activityId=@activityId">Basic Details</a></li>
+                        <li role="presentation" class="active"><a href="/Activities/ActivityDescription?ActivityId=@activityId">Description</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityIncludes?ActivityId=@activityId">Includes</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityOptions?ActivityId=@activityId">Options</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityTransfers?ActivityId=@activityId">Transfer</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityImages?ActivityId=@activityId">Images</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityInclusionExclusion?ActivityId=@activityId">Inclusion/Exclusion</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivityBuyingPrice?ActivityId=@activityId">Buying Price</a></li>
+                        <li role="presentation" class=""><a href="/Activities/ActivitySellingPrice?ActivityId=@activityId">Selling Price</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
+        <div class="page-title btnAndTitle">
+            <p class="breadcrumb-header">
+                Description
+            </p>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="panel panel-white">
+                    <div class="panel-body">
+                        <div class="table-responsive">
+                            <div class="scroll_this">
+                                @if (Description != null)
+                                {
+                                    <input type="hidden" id="DescriptionsId" value="@Description.DescriptionId" name="DescriptionId" />
+                                    <div class="col-md-12">
+                                        <h4><b>Highlights Description</b></h4>
+                                        <textarea class="Tnc" id="HighlightsDescription" name="HighlightsDescription" required style="height: 200px; width: 99%;" placeholder="Enter highlights description">@Description.HighlightsDescription</textarea>
+                                        <hr>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <h4><b>Additional Information</b></h4>
+                                        <textarea class="Tnc" id="AdditionalInformation" name="AdditionalInformation" required style="height: 200px; width: 99%;" placeholder="Enter additional information">@Description.AdditionalInformation</textarea>
+                                        <hr>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <h4><b>Terms And Conditions</b></h4>
+                                        <textarea class="Tnc" id="TermsAndConditions" name="TermsAndConditions" required style="height: 200px; width: 99%;" placeholder="Enter terms and conditions">@Description.TermsAndConditions</textarea>
+                                        <hr>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <h4><b>How to Redeem</b></h4>
+                                        <textarea class="Tnc" id="HowToRedeem" name="HowToRedeem" required style="height: 200px; width: 99%;" placeholder="Enter how to redeem">@Description.HowToRedeem</textarea>
+                                        <hr>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <h4><b>Cancellation Policies</b></h4>
+                                        <textarea class="Tnc" id="CancellationPolicies" name="CancellationPolicies" required style="height: 200px; width: 99%;" placeholder="Enter cancellation policies">@Description.CancellationPolicies</textarea>
+                                        <hr>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <h4><b>Disciplinary Measures</b></h4>
+                                        <textarea class="Tnc" id="DisciplinaryMeasures" name="DisciplinaryMeasures" required style="height: 200px; width: 99%;" placeholder="Enter disciplinary measures">@Description.DisciplinaryMeasures</textarea>
+                                        <hr>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <h4><b>FAQ's</b></h4>
+                                        <textarea class="Tnc" id="FAQs" name="FAQs" required style="height: 200px; width: 99%;" placeholder="Enter FAQs">@Description.FAQs</textarea>
+                                        <hr>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <h4><b>Important Information</b></h4>
+                                        <textarea class="Tnc" id="ImportantInformation" name="ImportantInformation" required style="height: 200px; width: 99%;" placeholder="Enter important information">@Description.ImportantInformation</textarea>
+                                        <hr>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <h4><b>Itinerary Description</b></h4>
+                                        <textarea class="Tnc" id="ItineraryDescription" name="ItineraryDescription" required style="height: 200px; width: 99%;" placeholder="Enter itinerary description">@Description.ItineraryDescription</textarea>
+                                        <hr>
+                                    </div>
+
+
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+
+        <div class="col-md-4">
+            <input type="hidden" id="ActivityId" name="ActivityId" value="@activityId" />
+            <button type="button" class="btn btn-primary" id="submitButton">
+                @(Description?.DescriptionId > 0 ? "Update" : "Save")
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            $('#HighlightsDescription').summernote({
+                placeholder: 'Type Highlights Description here',
+                tabsize: 2,
+                height: 200
+            });
+
+            $('#AdditionalInformation').summernote({
+                placeholder: 'Type Additional Information here',
+                tabsize: 2,
+                height: 200
+            });
+
+            $('#TermsAndConditions').summernote({
+                placeholder: 'Type Terms and Conditions here',
+                tabsize: 2,
+                height: 200
+            });
+
+            $('#HowToRedeem').summernote({
+                placeholder: 'Type How to Redeem instructions here',
+                tabsize: 2,
+                height: 200
+            });
+
+            $('#CancellationPolicies').summernote({
+                placeholder: 'Type Cancellation Policies here',
+                tabsize: 2,
+                height: 200
+            });
+
+            $('#DisciplinaryMeasures').summernote({
+                placeholder: 'Type Disciplinary Measures here',
+                tabsize: 2,
+                height: 200
+            });
+
+            $('#FAQs').summernote({
+                placeholder: 'Type FAQs here',
+                tabsize: 2,
+                height: 200
+            });
+
+            $('#ImportantInformation').summernote({
+                placeholder: 'Type Important Information here',
+                tabsize: 2,
+                height: 200
+            });
+
+            $('#ItineraryDescription').summernote({
+                placeholder: 'Type Itinerary Description here',
+                tabsize: 2,
+                height: 200
+            });
+        });
+
+
+        $('#submitButton').click(function (event)
+        {
+            event.preventDefault(); // Prevents the default form submission behavior (if inside a form)
+            $("#submitButton").prop("disabled", true);
+            // Trimmed values
+            const activityId = $('#ActivityId').val();
+            const descriptionId = $('#DescriptionsId').val() || 0;
+
+            const description = {
+                ActivityId: parseInt(activityId),
+                DescriptionId: parseInt(descriptionId),
+    
+                HighlightsDescription: $('#HighlightsDescription').val()?.trim(),
+                AdditionalInformation: $('#AdditionalInformation').val()?.trim(),
+                TermsAndConditions: $('#TermsAndConditions').val()?.trim(),
+                HowToRedeem: $('#HowToRedeem').val()?.trim(),
+                CancellationPolicies: $('#CancellationPolicies').val()?.trim(),
+                DisciplinaryMeasures: $('#DisciplinaryMeasures').val()?.trim(),
+                FAQs: $('#FAQs').val()?.trim(),
+                ImportantInformation: $('#ImportantInformation').val()?.trim(),
+                ItineraryDescription: $('#ItineraryDescription').val()?.trim()
+            };
+
+            
+            $.ajax({
+                url: "/Activities/SaveActivityDescription",
+                type: "POST",
+                async: false,
+                dataType: 'json',
+                data: description,
+                success: function (response) 
+                {
+                    alert(response.message);
+                    if (response.status === "success") 
+                    {
+                        window.location.href = "/Activities/ActivityDescription?ActivityId=" + response.data;
+                    }
+                    $("#submitButton").prop("disabled", false);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error:", error);
+                    alert("An error occurred while saving the Activity Highlights / Additional Information.");
+                    $("#submitButton").prop("disabled", false);
+                }
+            });
+
+           
+        });
+    </script>
+}

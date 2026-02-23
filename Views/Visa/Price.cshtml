@@ -1,0 +1,283 @@
+﻿@{
+    ViewBag.Title = "Price";
+}
+<style>
+    .table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+        .table thead th {
+            position: sticky;
+            top: 0;
+            background: #003366;
+            color: #ffffff !important;
+            font-weight: bold;
+            font-size: 12px;
+            z-index: 2;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .table th:first-child,
+        .table td:first-child {
+            width: 5%;
+            text-align: center;
+        }
+
+        .table th:nth-child(2),
+        .table td:nth-child(2) {
+            width: 40%;
+        }
+
+        .table th:nth-child(3),
+        .table td:nth-child(3) {
+            width: 25%;
+        }
+
+        .table th:nth-child(4),
+        .table td:nth-child(4) {
+            width: 30%;
+        }
+
+        .table tbody {
+            display: block;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+            .table thead, .table tbody tr {
+                display: table;
+                width: 100%;
+                table-layout: fixed;
+            }
+
+
+    .nav-pills li a {
+        color: black;
+        padding: 10px 15px;
+        border-radius: 5px;
+        transition: all 0.3s ease-in-out;
+    }
+
+        .nav-pills li a:hover {
+            background-color: navy !important;
+            color: white !important;
+        }
+
+    .nav-pills li.active a {
+        background-color: navy !important;
+        color: white !important;
+    }
+
+    html.swal2-shown, body.swal2-shown {
+        height: 100% !important;
+        overflow: hidden !important;
+        padding-right: 0 !important;
+    }
+</style>
+
+<div id="main-wrapper">
+    <div class="">
+        <div class="row" id="visaTabsContainer" style="display: none;">
+            <div class="col-md-12">
+                <ul class="nav nav-pills" role="tablist">
+                    <li role="presentation"><a href="/Visa/Create?visaid=@ViewBag.VisaId">Basic Details</a></li>
+                    <li role="presentation"><a href="/Visa/Description?visaid=@ViewBag.VisaId">Description</a></li>
+                    <li role="presentation"><a href="/Visa/FAQ?visaid=@ViewBag.VisaId" id="">FAQs</a></li>
+                    <li role="presentation"><a href="/Visa/Image?visaid=@ViewBag.VisaId">Images</a></li>
+                    <li role="presentation"><a href="/Visa/Options?visaid=@ViewBag.VisaId">Options</a></li>
+                    <li role="presentation" class="active"><a href="/Visa/Price?visaid=@ViewBag.VisaId">Price</a></li>
+                    <li role="presentation"><a href="/Visa/VisaFacilityMap?visaid=@ViewBag.VisaId" id="mapFacilityTab">Map Facilities</a></li>
+                </ul>
+                <br>
+            </div>
+        </div>
+
+        <div class="page-title">
+            <h3 class="breadcrumb-header">Visa Price</h3>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12" id="priceContainer" style="display: none;">
+                <label>Private Transfer</label>
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAll" /></th>
+                            <th>Visa Option Name</th>
+                            <th>Type</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody id="priceTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="col-md-3">
+                <button class="btn btn-primary" id="savePrice">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts {
+    @* <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> *@
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            var visaId = getParameterByName("visaid");
+            var buyingPriceData = [];
+
+            if (visaId) {
+                $("#visaTabsContainer").show();
+                updateTabLinks(visaId);
+
+                $.get('/Visa/GetVisaBuying?VisaId=' + visaId, function (data) {
+                    buyingPriceData = data.length ? data : [];
+                    renderPriceTable();
+                });
+            }
+
+            function renderPriceTable() {
+                var tbody = $("#priceTableBody");
+                tbody.empty();
+
+                if (buyingPriceData.length > 0) {
+                    $("#priceContainer").show();
+                } else {
+                    $("#priceContainer").hide();
+                }
+
+                buyingPriceData.forEach(function (price, index) {
+                    var row = `<tr>
+                                <td><input type="checkbox" class="row-checkbox" data-index="${index}" /></td>
+                                <td>${price.visaOptionName}</td>
+                                <td>${price.type}</td>
+                                <td><input type="text" class="form-control price-input" value="${price.buyingPrice}" /></td>
+                            </tr>`;
+                    tbody.append(row);
+                });
+            }
+
+            // Optional: Restrict input to numeric values only (with 2 decimal places)
+            $(document).on('input', '.price-input', function () {
+                let val = $(this).val();
+                if (!/^\d*\.?\d{0,2}$/.test(val)) {
+                    $(this).val(val.slice(0, -1));
+                }
+            });
+
+            $("#savePrice").click(function () {
+                var selectedData = [];
+                var unchangedRows = [];
+                var currentindex = 0;
+                var priceval = 0.00;
+                var isValid = true;
+
+                $("#priceTableBody tr").each(function () {
+                    let checkbox = $(this).find(".row-checkbox");
+
+                    if (checkbox.is(":checked")) {
+                        let priceInput = $(this).find(".price-input");
+                        let priceValue = priceInput.val().trim();
+                        priceval = priceValue;
+                        let index = $(this).index();
+                        currentindex = index;
+
+                        // Validate numeric value
+                        if (!/^\d+(\.\d{1,2})?$/.test(priceValue)) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Invalid Price',
+                                text: `Please enter a valid numeric price for Visa Name: ${buyingPriceData[index].visaOptionName}, Type: ${buyingPriceData[index].type}`
+                            });
+                            isValid = false;
+                            return false; // break loop
+                        }
+
+                        if (parseFloat(priceValue) === parseFloat(buyingPriceData[index].buyingPrice)) {
+                            unchangedRows.push(index + 1);
+                        } else {
+                            selectedData.push({
+                                VisaBuyingId: buyingPriceData[index].visaBuyingId,
+                                VisaOptionId: buyingPriceData[index].visaOptionId,
+                                Type: buyingPriceData[index].type,
+                                BuyingPrice: parseFloat(priceValue),
+                                VisaOptionName: buyingPriceData[index].visaOptionName
+                            });
+                        }
+                    }
+                });
+
+                if (!isValid) return;
+
+                if (selectedData.length === 0 && unchangedRows.length > 0) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'No changes made',
+                        text: `Price already set to ${priceval} for Visa Name: ${buyingPriceData[currentindex].visaOptionName}, Type: ${buyingPriceData[currentindex].type}`
+                    });
+                    return;
+                }
+
+                if (selectedData.length > 0 && unchangedRows.length > 0) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Partial change detected',
+                        text: `Some prices remain unchanged. Price already set to ${priceval} for Visa Name: ${buyingPriceData[currentindex].visaOptionName}, Type: ${buyingPriceData[currentindex].type}`
+                    });
+                    return;
+                }
+
+                if (selectedData.length === 0) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'No selection',
+                        text: "Please select at least one row to save."
+                    });
+                    return;
+                }
+
+                var payload = {
+                    VisaId: parseInt(visaId),
+                    data: selectedData
+                };
+
+                $.post('/Visa/SaveVisaBuying', payload, function (response) {
+                    Swal.fire({
+                        icon: response.status > 0 ? 'success' : 'error',
+                        title: response.status > 0 ? 'Success' : 'Failed',
+                        text: response.message
+                    }).then(() => {
+                        if (response.status > 0) {
+                            location.reload();
+                        }
+                    });
+                });
+            });
+
+            $("#selectAll").change(function () {
+                $(".row-checkbox").prop("checked", this.checked);
+            });
+
+            function getParameterByName(name) {
+                var url = window.location.href;
+                name = name.replace(/[\[\]]/g, "\\$&");
+                var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+                    results = regex.exec(url);
+                return results ? decodeURIComponent(results[2].replace(/\+/g, " ")) : null;
+            }
+
+            function updateTabLinks(visaId) {
+                $("#basicDetailsTab").attr("href", `/Visa/Create?visaid=${visaId}`);
+                $("#descriptionTab").attr("href", `/Visa/Description?visaid=${visaId}`);
+                $("#FAQ").attr("href", `/Visa/FAQ?visaid=${visaId}`);
+                $("#imagesTab").attr("href", `/Visa/Image?visaid=${visaId}`);
+                $("#optionsTab").attr("href", `/Visa/Options?visaid=${visaId}`);
+                $("#priceTab").attr("href", `/Visa/Price?visaid=${visaId}`);
+            }
+        });
+    </script>
+}
+

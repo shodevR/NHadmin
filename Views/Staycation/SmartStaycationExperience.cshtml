@@ -1,0 +1,144 @@
+﻿@model List<SmartStaycationExperience>
+
+@{
+    ViewData["Title"] = "Smart Staycation Experience";
+
+    var edit = ViewBag.EditItem as SmartStaycationExperience;
+    bool isEdit = edit != null;
+    bool isChecked = isEdit ? edit.IsActive : true; // default true
+}
+
+<div class="container mt-4">
+    <h3>Smart Staycation Experience</h3>
+    <hr />
+
+    <!-- CREATE / UPDATE FORM -->
+    <div class="card p-3 mb-4">
+        <form asp-action="SmartStaycationExperienceSave" method="post">
+
+            @if (isEdit)
+            {
+                <input type="hidden" name="Id" value="@edit.Id" />
+            }
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Name</label>
+                    <input type="text" name="Name" value="@(isEdit? edit.Name: "")"
+                           class="form-control" required />
+                </div>
+
+                <div class="col-md-2 mb-3">
+                    <label>Active</label><br />
+
+                    <input type="hidden" name="IsActiveHidden" value="false" />
+
+                    <input type="checkbox"
+                           name="IsActive"
+                           value="true"
+                           @(isChecked ? "checked" : "") />
+                </div>
+
+                <div class="col-md-3 mb-3 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        @(isEdit ? "Update" : "Create")
+                    </button>
+
+                    @if (isEdit)
+                    {
+                        <a asp-action="SmartStaycationExperience" class="btn btn-secondary">Cancel</a>
+                    }
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- TABLE LIST -->
+    <div class="card p-3">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th width="10%">ID</th>
+                    <th>Name</th>
+                    <th width="10%">Active</th>
+                    <th width="20%">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.Name</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Inactive</span>
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="SmartStaycationExperience"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-warning">Edit</a>
+
+                            <form asp-action="SmartStaycationExperienceDelete"
+                                  method="post"
+                                  style="display:inline-block">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Soft delete this?')">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- PAGINATION -->
+        <div class="text-center">
+            <nav>
+                <ul class="pagination">
+
+                    @if (ViewBag.PageNumber > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link"
+                               asp-action="SmartStaycationExperience"
+                               asp-route-page="@(ViewBag.PageNumber - 1)">Previous</a>
+                        </li>
+                    }
+
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.PageNumber ? "active" : "")">
+                            <a class="page-link"
+                               asp-action="SmartStaycationExperience"
+                               asp-route-page="@i">@i</a>
+                        </li>
+                    }
+
+                    @if (ViewBag.PageNumber < ViewBag.TotalPages)
+                    {
+                        <li class="page-item">
+                            <a class="page-link"
+                               asp-action="SmartStaycationExperience"
+                               asp-route-page="@(ViewBag.PageNumber + 1)">Next</a>
+                        </li>
+                    }
+
+                </ul>
+            </nav>
+        </div>
+
+    </div>
+
+</div>

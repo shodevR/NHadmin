@@ -1,0 +1,295 @@
+﻿@{
+    ViewBag.Title = "Selling Price";
+    var staycationId = ViewBag.StaycationId;
+    List<Slab> Slabs = ViewBag.Slabs;
+}
+<style>
+    #myModal1, #myModalEditText {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: none;
+        z-index: 1050;
+        overflow: hidden;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    body.modal-open {
+        overflow: hidden;
+    }
+
+    .modal-content {
+        border: 1px solid #626262 !important;
+        margin-top: 20%;
+    }
+
+    .btn-danger {
+        border-color: #ff0014 !important;
+        background-color: #ff0014 !important;
+        transition: all .2sease-in-out;
+    }
+
+    .panel {
+        padding: 12px;
+        padding-top: 0px;
+    }
+
+    .panel-white {
+        margin-top: 10px;
+    }
+
+    .page-inner {
+        margin-top: -25px;
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .breadcrumb-header {
+        margin-bottom: 12px;
+    }
+
+    .btnAndTitle {
+        display: flex;
+        justify-content: stretch;
+        align-items: center;
+        padding: 10px;
+    }
+</style>
+
+<div id="main-wrapper">
+    <div class="">
+        @if (staycationId != 0)
+        {
+            <div class="row" ng-if="isshowtabs">
+                <div class="col-md-12">
+                    <ul class="nav nav-pills" role="tablist" id="Packagetabl">
+                        <li role="presentation"><a href="/Staycation/Create?StaycationId=@staycationId" id="basicDetails">Basic Details</a></li>
+                        <li role="presentation"><a href="/Staycation/Description?StaycationId=@staycationId" id="description">Description</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomOption?StaycationId=@staycationId" id="roomOption">Room Option</a></li>
+                        <li role="presentation"><a href="/Staycation/HouseRule?StaycationId=@staycationId" id="houseRule">House Rules</a></li>
+                        <li role="presentation"><a href="/Staycation/MealsMap?StaycationId=@staycationId" id="mealsMap">Map Meals</a></li>
+                        <li role="presentation"><a href="/Staycation/StaycationFacilityMap?StaycationId=@staycationId" id="facilityMap">Map Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/RoomFacilityMap?StaycationId=@staycationId&RoomId=0" id="roomfacilityMap">Map Room Facility</a></li>
+                        <li role="presentation"><a href="/Staycation/Images?StaycationId=@staycationId" id="images">Images</a></li>
+                        <li role="presentation"><a href="/Staycation/PropertyImages?StaycationId=@staycationId" id="propertyimages"> Property Images</a></li>
+                        <li role="presentation"><a href="/Staycation/BuyingPrice?StaycationId=@staycationId" id="buyingPrice">Buying Price</a></li>
+                        <li role="presentation" class="active"><a href="/Staycation/SellingPrice?StaycationId=@staycationId" id="sellingPrice">Selling Price</a></li>
+                    </ul>
+                    <br>
+                </div>
+            </div>
+        }
+        <div class="page-title">
+            <h3 class="breadcrumb-header"> Buying Price</h3>
+        </div>
+        <div class="row">
+            <div class="col-md-3 m-b-lg">
+                <label>Select Slab</label>
+                <select class="form-control" id="drpSlabId" name="drpSlabId" onchange="BindMealsNRooms(this)">
+                    <option value="">-- Select Slab --</option>
+                    @if (ViewBag.Slabs != null)
+                    {
+                        foreach (var slab in Slabs)
+                        {
+                            <option value="@slab.SlabId">
+                                @slab.SlabName
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-12 m-b-lg">
+                <label>Meal</label>
+                <table class="table table-striped table-bordered" id="TableMeal">
+                    <thead>
+                        <tr>
+                            <th>Meal Name</th>
+                            <th>Adult Cost</th>
+                            <th>Child Cost</th>
+                            <th>Type</th>
+                            <th>Adult Markup</th>
+                            <th>Adult Price</th>
+                            <th>Child Markup</th>
+                            <th>Child Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-12 m-b-lg">
+                <label>Room Options</label>
+                <table class="table table-striped table-bordered" id="TableRoom">
+                    <thead>
+                        <tr>
+                            <th>Option Name</th>
+                            <th>Description</th>
+                            <th>Cost</th>
+                            <th>Type</th>
+                            <th>Markup</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary" onclick="Save()" id="btnSave">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts {
+    <script type="text/javascript" src="//code.jquery.com/ui/1.9.2/jquery-ui.js"></script>
+    <link rel="stylesheet" type="text/css" href="//code.jquery.com/ui/1.9.2/themes/base/jquery-ui.css">
+    <script>
+        // $(document).ready(function () {
+        //     debugger;
+        //     BindSlabs();
+        // });
+
+           function BindMealsNRooms() {
+            var StaycationId="@ViewBag.StaycationId";
+            //var SlabId= selectElement.value;
+            var SlabId=parseInt($("#drpSlabId").val())||0;
+            $.ajax({
+                url: "/Staycation/GetSellingPrices",
+                type: "GET",
+                data: {staycationId: StaycationId, slabId:SlabId},
+                success: function (response) {
+                     if (response.status === "Success") {
+                    var Mealrows = "";
+                    let markupOptions = "";
+                    $.each(response.data.meals, function (index, item) {
+                        Mealrows += `<tr>
+                                   <td>${item.mealName}<input type="hidden" class="form-control" value=${item.sellingId} id="SellingId" />
+                                   <input type="hidden" class="form-control" value=${item.mealId} id="MealId" />
+                                   </td>
+                                    <td><input type="number" class="form-control" value=${item.adultPrice} id="AdultPrice" readonly /></td>
+                                    <td><input type="number" class="form-control" value=${item.childPrice} id="ChildPrice" readonly />
+                                    <input type="hidden" class="form-control" value="${item.mealName}" id="MealName" />
+                                    </td>
+                                    <td><select class="form-control" id="MarkupType">
+                                    <option value="Amount" ${item.markupType === "Amount" ? "selected" : ""}>Amount</option>
+                                    <option value="Percentage" ${item.markupType === "Percentage" ? "selected" : ""}>Percentage</option>
+                                    </select></td>
+                                    <td><input type="number" class="form-control" value=${item.adultMarkup} id="AdultMarkup" /></td>
+                                    <td><input type="number" class="form-control" value="0" id="AdultPriceAM" readonly /></td>
+                                    <td><input type="number" class="form-control" value=${item.childMarkup} id="ChildMarkup" /></td>
+                                    <td><input type="number" class="form-control" value="0" id="ChildPriceAM" readonly /></td>
+                                </tr>`;
+                    });
+                    $("#TableMeal tbody").html(Mealrows);
+                      var Roomrows = "";
+                    $.each(response.data.options, function (index, item) {
+                        Roomrows += `<tr>
+                                   <td>${item.optionName}<input type="hidden" class="form-control" value=${item.sellingId} id="SellingId" />
+                                   <input type="hidden" class="form-control" value=${item.optionId} id="OptionId" />
+                                   </td>
+                                   <td>${item.description}</td>
+                                   <td><input type="number" class="form-control" value=${item.adultPrice} id="AdultPrice" readonly />
+                                   <input type="hidden" class="form-control" value="${item.optionName}" id="OptionName" />
+                                   </td>
+                                    <td><select class="form-control" id="MarkupType">
+                                    <option value="Amount" ${item.markupType === "Amount" ? "selected" : ""}>Amount</option>
+                                    <option value="Percentage" ${item.markupType === "Percentage" ? "selected" : ""}>Percentage</option>
+                                    </select></td>
+                                     <td><input type="number" class="form-control" value=${item.adultMarkup} id="AdultMarkup" /></td>
+                                    <td><input type="number" class="form-control" value="0" id="AdultPriceAM" readonly />
+                                    <input type="hidden" class="form-control" value=${item.roomOptionId} />
+                                    <input type="hidden" class="form-control" value="${item.description}" />
+                                    </td>
+                                </tr>`;
+                    });
+                    $("#TableRoom tbody").html(Roomrows);
+                    }
+                     else {
+                            alert(response.message);
+                        }
+                }
+            });
+          }
+
+        function Save(){
+                var StaycationId=parseInt("@ViewBag.StaycationId");
+                var SlabId=parseInt($("#drpSlabId").val())||0;
+                let Prices = [];
+                $("#TableMeal tbody tr").each(function () {
+                    var price= parseFloat($(this).find("input").eq(2).val());
+                    if(price>0)
+                    {
+                        Prices.push({
+                            SellingId: parseInt($(this).find("input").eq(0).val())||0,
+                            StaycationId: StaycationId||0,
+                            SlabId: SlabId,
+                            Type: "Meal",
+                            OptionId:0,
+                            MealId:parseInt($(this).find("input").eq(1).val())||0,
+                            AdultPrice:parseFloat($(this).find("input").eq(2).val())||0,
+                            ChildPrice:parseFloat($(this).find("input").eq(3).val())||0,
+                            FromPax:0,
+                            ToPax:0,
+                            MealName:$(this).find("input").eq(4).val()||'',
+                            OptionName:"",
+                            MarkupType: $(this).find("select").eq(0).val()||0,
+                            AdultMarkup:parseFloat($(this).find("input").eq(5).val())||0,
+                            ChildMarkup:parseFloat($(this).find("input").eq(7).val())||0,
+                            Status: "true",
+                            RoomOptionId:0,
+                            Description:""
+                        });
+                    }
+                });
+                 $("#TableRoom tbody tr").each(function () {
+                     var price= parseFloat($(this).find("input").eq(2).val());
+                    if(price>0)
+                    {
+                        Prices.push({
+                            SellingId:parseInt($(this).find("input").eq(0).val())||0,
+                            StaycationId: StaycationId||0,
+                            SlabId: SlabId,
+                            Type: "Option",
+                            OptionId:parseInt($(this).find("input").eq(1).val())||0,
+                            MealId:0,
+                            AdultPrice: parseFloat($(this).find("input").eq(2).val())||0,
+                            ChildPrice:0,
+                            FromPax:0,
+                            ToPax:0,
+                            MealName:"",
+                            OptionName:$(this).find("input").eq(3).val()||'',
+                            MarkupType: $(this).find("select").eq(0).val()||0,
+                            AdultMarkup:parseFloat($(this).find("input").eq(4).val())||0,
+                            ChildMarkup:0,
+                            Status: "true",
+                            RoomOptionId:parseInt($(this).find("input").eq(6).val())||0,
+                            Description:$(this).find("input").eq(7).val()||''
+                        });
+                    }
+                });
+                 let requestData = {
+                                     SellingPrice:Prices
+                                   };
+                $.ajax({
+                    url: "/Staycation/AddOrUpdateSellingPrice",
+                    type: "POST",
+                    dataType: "json",  // ✅ Expect JSON response
+                    data: requestData,
+                    success: function (response) {
+                        if (response.status === "Success") {
+                            alert("Selling Price Saved successfully!");
+                           BindMealsNRooms($("#drpSlabId"));
+                        } else {
+                            alert(response.message);
+                        }
+                    }
+                });
+            }
+    </script>
+}
